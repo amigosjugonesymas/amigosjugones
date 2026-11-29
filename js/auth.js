@@ -563,6 +563,7 @@
       }
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['"<>&]/g, c => ({'\'':'&#39;','"':'&quot;','<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
       const meses = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -615,11 +616,11 @@
             <div id="aj-cumple-ok" style="display:none; font-size:0.75rem; color:#4ade80; background:rgba(74,222,128,0.12); padding:9px 12px; border-radius:8px; border:1px solid rgba(74,222,128,0.3);"></div>
 
             <!-- Botones -->
-            <button id="aj-cumple-btn-guardar" onclick="AuthManager._guardarCumpleanos('${nick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #ec4899 0%, #7c3aed 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(236,72,153,0.35); transition:transform 0.15s ease;">
+            <button id="aj-cumple-btn-guardar" onclick="AuthManager._guardarCumpleanos('${safeNick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #ec4899 0%, #7c3aed 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(236,72,153,0.35); transition:transform 0.15s ease;">
               💾 Guardar mi Cumpleaños
             </button>
 
-            <button id="aj-cumple-btn-borrar" onclick="AuthManager._borrarCumpleanos('${nick}')" style="display:none; width:100%; padding:10px; background:transparent; border:1px solid rgba(239,68,68,0.35); color:#f87171; font-weight:700; border-radius:10px; font-size:0.78rem; cursor:pointer; transition:all 0.15s ease;">
+            <button id="aj-cumple-btn-borrar" onclick="AuthManager._borrarCumpleanos('${safeNick}')" style="display:none; width:100%; padding:10px; background:transparent; border:1px solid rgba(239,68,68,0.35); color:#f87171; font-weight:700; border-radius:10px; font-size:0.78rem; cursor:pointer; transition:all 0.15s ease;">
               🗑️ Eliminar mi fecha de cumpleaños
             </button>
           </div>
@@ -817,6 +818,7 @@
       }
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
       const user = this.getUser() || {};
       const igPre = user.instagram || '';
 
@@ -894,7 +896,7 @@
             <div id="aj-merc-error" style="display:none; font-size:0.75rem; color:#f87171; background:rgba(239,68,68,0.12); padding:9px 12px; border-radius:8px; border:1px solid rgba(239,68,68,0.3);"></div>
             <div id="aj-merc-ok" style="display:none; font-size:0.75rem; color:#4ade80; background:rgba(74,222,128,0.12); padding:9px 12px; border-radius:8px; border:1px solid rgba(74,222,128,0.3);"></div>
 
-            <button id="aj-merc-btn-submit" onclick="AuthManager._guardarMercado('${nick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #7c3aed 0%, #ec4899 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(124,58,237,0.35); transition:transform 0.15s ease;">
+            <button id="aj-merc-btn-submit" onclick="AuthManager._guardarMercado('${safeNick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #7c3aed 0%, #ec4899 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(124,58,237,0.35); transition:transform 0.15s ease;">
               💾 Publicar en el Mercado Jugón
             </button>
           </div>
@@ -991,6 +993,7 @@
       }
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
 
       const diasSemana = [
         { key: 'LUNES', short: 'LUN', emoji: '🌙', label: 'Lunes' },
@@ -1102,11 +1105,11 @@
             <div id="aj-radar-ok" style="display:none; font-size:0.75rem; color:#4ade80; background:rgba(74,222,128,0.12); padding:9px 12px; border-radius:8px; border:1px solid rgba(74,222,128,0.3);"></div>
 
             <!-- Botones de Acción -->
-            <button id="aj-radar-btn-submit" onclick="AuthManager._guardarRadar('${nick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(14,165,233,0.35); transition:transform 0.15s ease;">
+            <button id="aj-radar-btn-submit" onclick="AuthManager._guardarRadar('${safeNick}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.92rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(14,165,233,0.35); transition:transform 0.15s ease;">
               💾 Guardar mi Disponibilidad
             </button>
 
-            <button id="aj-radar-btn-borrar" onclick="AuthManager._eliminarRadar('${nick}')" style="display:none; width:100%; min-height:36px; background:transparent; color:#f87171; font-weight:700; border:1px solid rgba(239,68,68,0.3); border-radius:8px; font-size:0.78rem; cursor:pointer;">
+            <button id="aj-radar-btn-borrar" onclick="AuthManager._eliminarRadar('${safeNick}')" style="display:none; width:100%; min-height:36px; background:transparent; color:#f87171; font-weight:700; border:1px solid rgba(239,68,68,0.3); border-radius:8px; font-size:0.78rem; cursor:pointer;">
               🗑️ Eliminar mi Ficha del Radar
             </button>
           </div>
@@ -1399,6 +1402,7 @@
       }
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
       const fechaHoy = new Date().toISOString().slice(0, 10);
 
       // Desafíos estándar de la tarjeta diaria
@@ -1481,10 +1485,10 @@
                 <div style="font-size:0.72rem; color:#94a3b8;">Revisado por <strong>${ent.admin_revisor || 'Admin'}</strong> · Pruebas purgadas con éxito.</div>
               </div>
               <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-                <button onclick="AuthManager.descargarTarjetaMision('${nick}', '${fechaHoy}', ${ent.puntos_otorgados || 7})" style="width:100%; min-height:44px; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; border-radius:10px; font-weight:800; font-size:0.84rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <button onclick="AuthManager.descargarTarjetaMision('${safeNick}', '${fechaHoy}', ${ent.puntos_otorgados || 7})" style="width:100%; min-height:44px; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; border-radius:10px; font-weight:800; font-size:0.84rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                   📸 Descargar Tarjeta de Victoria (PNG)
                 </button>
-                <button onclick="AuthManager.compartirTarjetaMisionWhatsApp('${nick}', '${fechaHoy}', ${ent.puntos_otorgados || 7})" style="width:100%; min-height:44px; background:rgba(37,211,102,0.15); border:1px solid #25d366; color:#25d366; border-radius:10px; font-weight:800; font-size:0.84rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <button onclick="AuthManager.compartirTarjetaMisionWhatsApp('${safeNick}', '${fechaHoy}', ${ent.puntos_otorgados || 7})" style="width:100%; min-height:44px; background:rgba(37,211,102,0.15); border:1px solid #25d366; color:#25d366; border-radius:10px; font-weight:800; font-size:0.84rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                   📲 Compartir en WhatsApp (Imagen)
                 </button>
               </div>
@@ -1544,7 +1548,7 @@
           <div id="aj-mis-error" style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:8px 12px; border-radius:8px; font-size:0.76rem; font-weight:600; margin-bottom:10px; text-align:center;"></div>
           <div id="aj-mis-ok" style="display:none; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; padding:8px 12px; border-radius:8px; font-size:0.78rem; font-weight:700; margin-bottom:10px; text-align:center;"></div>
 
-          <button id="aj-mis-btn-submit" onclick="AuthManager._guardarEntregaMision('${nick}', '${fechaHoy}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.9rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(16,185,129,0.35); transition:transform 0.15s ease;">
+          <button id="aj-mis-btn-submit" onclick="AuthManager._guardarEntregaMision('${safeNick}', '${fechaHoy}')" style="width:100%; min-height:48px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-weight:800; border:none; border-radius:10px; font-size:0.9rem; cursor:pointer; letter-spacing:0.3px; box-shadow:0 4px 16px rgba(16,185,129,0.35); transition:transform 0.15s ease;">
             🚀 Enviar los 7 Retos Cumplidos (+7 PTS)
           </button>
         `;
@@ -1681,7 +1685,7 @@
             <div id="aj-sec-pos-ok"    style="display:none; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; padding:6px 10px; border-radius:8px; font-size:0.76rem; font-weight:700; margin-bottom:8px; text-align:center;"></div>
 
             <button id="aj-sec-pos-btn"
-              onclick="AuthManager._guardarEntregaMisionSecretaTipo('${nick}', '${nickHoy}', '${misionPos.id || 'MIS-POS'}', ${ptsPos}, 'positiva')"
+              onclick="AuthManager._guardarEntregaMisionSecretaTipo('${safeNick}', '${nickHoy}', '${misionPos.id || 'MIS-POS'}', ${ptsPos}, 'positiva')"
               style="width:100%; min-height:42px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-weight:800; border:none; border-radius:8px; font-size:0.84rem; cursor:pointer; letter-spacing:0.2px; box-shadow:0 3px 12px rgba(16,185,129,0.3);">
               ✨ Enviar Prueba Positiva (+${ptsPos} PTS)
             </button>
@@ -1717,7 +1721,7 @@
             <div id="aj-sec-atq-ok"    style="display:none; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:6px 10px; border-radius:8px; font-size:0.76rem; font-weight:700; margin-bottom:8px; text-align:center;"></div>
 
             <button id="aj-sec-atq-btn"
-              onclick="AuthManager._guardarEntregaMisionSecretaTipo('${nick}', '${nickHoy}', '${misionAtq.id || 'MIS-ATQ'}', ${ptsAtq}, 'ataque')"
+              onclick="AuthManager._guardarEntregaMisionSecretaTipo('${safeNick}', '${nickHoy}', '${misionAtq.id || 'MIS-ATQ'}', ${ptsAtq}, 'ataque')"
               style="width:100%; min-height:42px; background:linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color:#fff; font-weight:800; border:none; border-radius:8px; font-size:0.84rem; cursor:pointer; letter-spacing:0.2px; box-shadow:0 3px 12px rgba(220,38,38,0.35);">
               🐢 Disparar Caparazón Azul (-${ptsAtq} PTS Cascada)
             </button>
@@ -2572,6 +2576,7 @@
       ];
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
       const modalId = 'aj-proyecto-modal';
 
       let modal = document.getElementById(modalId);
@@ -2652,7 +2657,7 @@
               rows="2" style="width:100%; padding:10px 12px; background:#181530; border:1px solid #3b3563; border-radius:10px; color:#fff; font-size:0.85rem; outline:none; resize:vertical; box-sizing:border-box; font-family:inherit;" maxlength="400"></textarea>
           </div>
 
-          <button id="aj-proy-btn" type="submit" onclick="AuthManager._submitProyecto('${nick}')"
+          <button id="aj-proy-btn" type="submit" onclick="AuthManager._submitProyecto('${safeNick}')"
             style="width:100%; min-height:48px; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; border:none; border-radius:10px; font-size:0.92rem; font-weight:800; cursor:pointer; letter-spacing:0.4px; text-transform:uppercase; transition:opacity 0.2s; box-shadow:0 4px 16px rgba(124,58,237,0.35); margin-top:4px;">
             ⭐ Enviar Solicitud de Ficha
           </button>
@@ -2741,6 +2746,7 @@
       this.closeModal();
 
       const nick = this.getNick();
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
       const modalId = 'aj-evento-modal';
 
       let modal = document.getElementById(modalId);
@@ -2870,7 +2876,7 @@
             </label>
           </div>
 
-          <button id="aj-evt-btn" type="submit" onclick="AuthManager._submitEvento('${nick}')"
+          <button id="aj-evt-btn" type="submit" onclick="AuthManager._submitEvento('${safeNick}')"
             style="width:100%; min-height:48px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#000; border:none; border-radius:10px; font-size:0.92rem; font-weight:900; cursor:pointer; letter-spacing:0.4px; text-transform:uppercase; transition:opacity 0.2s; box-shadow:0 4px 16px rgba(245,158,11,0.35); margin-top:6px;">
             👑 Publicar Evento / Concurso
           </button>

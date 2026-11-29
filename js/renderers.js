@@ -1095,6 +1095,7 @@ function renderInstagramGrid(items, title) {
 }
 
 function renderInstagramCard(p) {
+  const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
   const badgeMap = {
     'partidas': { icon: '🎲', label: 'Partida' },
     'reels': { icon: '🎬', label: 'Reel' },
@@ -1104,8 +1105,14 @@ function renderInstagramCard(p) {
   const cat = badgeMap[p.categoria] || { icon: '📸', label: 'Post' };
   const expNivel = p._expInfo?.nivel || 'ok';
   const expLabel = p._expInfo?.label || '⏳ 7 días';
-  const igHandle = p.ig_user ? `@${p.ig_user.replace('@', '')}` : '@amigosjugones';
-  const igLink = p.link || `https://www.instagram.com/${p.ig_user ? p.ig_user.replace('@', '') : ''}`;
+  const _igRaw = p.ig_user ? p.ig_user.replace('@', '') : '';
+  const igHandle = _esc(`@${_igRaw || 'amigosjugones'}`);
+  const _igLinkRaw = p.link || `https://www.instagram.com/${_igRaw}`;
+  const igLink = /^https:\/\/(www\.)?instagram\.com\//.test(_igLinkRaw) ? _igLinkRaw : '#';
+  const safeNick = _esc(p.nick || 'Jugón');
+  const safeTitulo = _esc(p.titulo || '');
+  const safeDesc = _esc(p.descripcion || '');
+  const safeFoto = p.foto && /^https?:\/\//.test(p.foto) ? p.foto : 'imagenes/LOGO%20AMIGOS%20JUGONES.png';
 
   return `
     <article class="ig-card card">
@@ -1113,7 +1120,7 @@ function renderInstagramCard(p) {
         <div class="ig-user-info">
           <div class="ig-avatar-badge">${(p.nick || 'J').slice(0, 2).toUpperCase()}</div>
           <div class="ig-user-meta">
-            <span class="ig-user-nick">${p.nick || 'Jugón'}</span>
+            <span class="ig-user-nick">${safeNick}</span>
             <a href="${igLink}" target="_blank" class="ig-user-handle" title="Visitar perfil en Instagram">${igHandle}</a>
           </div>
         </div>
@@ -1121,13 +1128,13 @@ function renderInstagramCard(p) {
       </div>
 
       <div class="ig-card-media">
-        <img src="${p.foto || 'imagenes/LOGO%20AMIGOS%20JUGONES.png'}" alt="${p.titulo}" class="ig-card-img" loading="lazy" onerror="this.src='imagenes/LOGO%20AMIGOS%20JUGONES.png'">
+        <img src="${safeFoto}" alt="${safeTitulo}" class="ig-card-img" loading="lazy" onerror="this.src='imagenes/LOGO%20AMIGOS%20JUGONES.png'">
         <span class="ig-cat-badge">${cat.icon} ${cat.label}</span>
       </div>
 
       <div class="ig-card-content">
-        <h3 class="ig-card-title">${p.titulo}</h3>
-        <p class="ig-card-desc">${p.descripcion}</p>
+        <h3 class="ig-card-title">${safeTitulo}</h3>
+        <p class="ig-card-desc">${safeDesc}</p>
       </div>
 
       <div class="ig-card-footer">

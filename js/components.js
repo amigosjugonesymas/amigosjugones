@@ -288,12 +288,15 @@ function onlineNickColor(nick) {
  * Genera un avatar de iniciales como elemento HTML.
  */
 function onlineAvatarHTML(usuario) {
+    const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
     const nick = usuario.nick || '?';
+    const safeNick = _esc(nick);
     const initials = nick.slice(0, 2).toUpperCase();
     const bg = onlineNickColor(nick);
 
     if (usuario.avatar_url) {
-        return `<img src="${usuario.avatar_url}" class="online-avatar-img" alt="${nick}"
+        const safeAvatar = _esc(usuario.avatar_url);
+        return `<img src="${safeAvatar}" class="online-avatar-img" alt="${safeNick}"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
             <div class="online-avatar-initials" style="background:${bg};display:none;">${initials}</div>`;
     }
@@ -574,20 +577,22 @@ function notifRenderPublicoContent() {
     if (clearBtn) clearBtn.style.display = 'inline-flex';
 
     body.innerHTML = visibles.map(a => {
+        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+        const safeId = String(a.id).replace(/[^a-zA-Z0-9_-]/g, '');
         const badgeLabel = a.tipo === 'urgente' ? '⚠️ Urgente' : (a.tipo === 'evento' ? '🏆 Torneo / Evento' : 'ℹ️ Oficial');
         return `
-            <div class="notif-card ${a.tipo || 'info'}" id="notif-card-pub-${a.id}">
+            <div class="notif-card ${a.tipo || 'info'}" id="notif-card-pub-${safeId}">
                 <div class="notif-card-header">
                     <div class="notif-card-left">
                         <span class="notif-card-badge">${badgeLabel}</span>
-                        <span class="notif-card-date">${a.fecha || 'Reciente'}</span>
+                        <span class="notif-card-date">${_esc(a.fecha || 'Reciente')}</span>
                     </div>
-                    <button class="notif-card-btn-del" onclick="notifBorrarPublico('${a.id}')" title="Descartar este comunicado">
+                    <button class="notif-card-btn-del" data-notif-id="${safeId}" onclick="notifBorrarPublico(this.dataset.notifId)" title="Descartar este comunicado">
                         <span>✕</span> <span>Descartar</span>
                     </button>
                 </div>
-                <div class="notif-card-title">${a.titulo}</div>
-                <div class="notif-card-msg">${a.mensaje}</div>
+                <div class="notif-card-title">${_esc(a.titulo)}</div>
+                <div class="notif-card-msg">${_esc(a.mensaje)}</div>
             </div>
         `;
     }).join('');
@@ -852,6 +857,8 @@ function notifRenderPrivadasContent(nick) {
     if (clearBtn) clearBtn.style.display = 'inline-flex';
 
     body.innerHTML = list.map(item => {
+        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+        const safeItemId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '');
         let badgeText = 'ℹ️ Movimiento';
         if (item.tipo === 'renta') badgeText = '💰 Renta Diaria';
         else if (item.tipo === 'bono') badgeText = '🏆 Bono Semanal';
@@ -861,24 +868,24 @@ function notifRenderPrivadasContent(nick) {
         const isNeg = (item.puntos || '').includes('-');
         const ptsHtml = item.puntos ? `
             <span class="notif-pts-pill ${isNeg ? 'neg' : 'pos'}">
-                ${item.puntos}
+                ${_esc(String(item.puntos))}
             </span>
         ` : '';
 
         return `
-            <div class="notif-card ${item.tipo || 'info'}" id="notif-priv-card-${item.id}">
+            <div class="notif-card ${item.tipo || 'info'}" id="notif-priv-card-${safeItemId}">
                 <div class="notif-card-header">
                     <div class="notif-card-left">
                         <span class="notif-card-badge">${badgeText}</span>
-                        <span class="notif-card-date">${item.fecha || 'Reciente'}</span>
+                        <span class="notif-card-date">${_esc(item.fecha || 'Reciente')}</span>
                     </div>
                     ${ptsHtml}
-                    <button class="notif-card-btn-del" onclick="notifBorrarPrivada('${item.id}')" title="Eliminar este registro">
+                    <button class="notif-card-btn-del" data-notif-id="${safeItemId}" onclick="notifBorrarPrivada(this.dataset.notifId)" title="Eliminar este registro">
                         <span>✕</span>
                     </button>
                 </div>
-                <div class="notif-card-title">${item.titulo}</div>
-                <div class="notif-card-msg">${item.mensaje}</div>
+                <div class="notif-card-title">${_esc(item.titulo)}</div>
+                <div class="notif-card-msg">${_esc(item.mensaje)}</div>
             </div>
         `;
     }).join('');

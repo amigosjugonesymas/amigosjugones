@@ -87,9 +87,9 @@
             // Usa AuthManager si está disponible
             if (window.AuthManager && typeof window.AuthManager.isAuthenticated === 'function') {
                 if (window.AuthManager.isAuthenticated()) {
-                    const nick = window.AuthManager.getCurrentNick
-                        ? window.AuthManager.getCurrentNick()
-                        : window.AuthManager._data?.nick || null;
+                    const nick = typeof window.AuthManager.getNick === 'function'
+                        ? window.AuthManager.getNick()
+                        : (window.AuthManager.session?.nick || null);
                     return nick || null;
                 }
             }
