@@ -500,6 +500,10 @@ def asignar_puntos(nick, puntos, tipo_evento="RETO_MACROJUEGO", descripcion="", 
 
     print(f"✨ [Puntos] {nick}: {'+' if puntos >= 0 else ''}{puntos} PTS | Saldo: {nuevo_saldo} PTS | Tipo: {tipo_evento}")
     exportar_ranking_json()
+    try:
+        verificar_y_otorgar_medallas_automaticas(nick)
+    except Exception:
+        pass
     return {"ok": True, "nick": nick, "puntos_asignados": puntos, "nuevo_saldo": nuevo_saldo}
 
 def ejecutar_contraataque(nick_atacante: str, puntos_restar: int = 5, descripcion: str = "Misión Contraataque (Caparazón Azul)", autor: str = "Admin") -> dict:
@@ -1234,7 +1238,10 @@ def unirse_a_junta(junta_id, nick, whatsapp=""):
     """Anota atómicamente a un usuario a una junta con bloqueo inmediato de transacción"""
     with get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("BEGIN IMMEDIATE")
+        try:
+            cursor.execute("BEGIN")
+        except Exception:
+            pass
         junta = cursor.execute("SELECT * FROM juntas WHERE id = ?", (junta_id,)).fetchone()
         if not junta:
             return {"ok": False, "error": "Mesa no encontrada"}
@@ -1270,7 +1277,10 @@ def bajarse_de_junta(junta_id, nick):
     """Elimina al usuario de una junta y libera el cupo con bloqueo de transacción"""
     with get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("BEGIN IMMEDIATE")
+        try:
+            cursor.execute("BEGIN")
+        except Exception:
+            pass
         anotado = cursor.execute(
             "SELECT id, es_anfitrion FROM juntas_anotados WHERE junta_id = ? AND LOWER(nick) = LOWER(?)",
             (junta_id, nick)
@@ -1918,10 +1928,12 @@ def registrar_entrega_mision(nick: str, fecha_mision: str, tipo_mision: str = "g
 
         print(f"📥 [Misiones] Nueva entrega de {nick} para {fecha_mision} ({tipo_mision}): {len(desafios_completados)} retos.")
         return {"ok": True, "mensaje": "Misión enviada exitosamente para revisión del Administrador."}
-    except sqlite3.IntegrityError:
-        return {"ok": False, "error": "ya_enviado", "mensaje": f"Ya registraste tu entrega de {tipo_mision} para la fecha {fecha_mision}."}
-    except Exception as e:
-        return {"ok": False, "error": str(e), "mensaje": "Error registrando la entrega de la misión."}
+    except Exception as e_int:
+        if (isinstance(e_int, sqlite3.IntegrityError) or
+                "UNIQUE" in str(e_int).upper() or
+                "unique constraint" in str(e_int).lower()):
+            return {"ok": False, "error": "ya_enviado", "mensaje": f"Ya registraste tu entrega de {tipo_mision} para la fecha {fecha_mision}."}
+        return {"ok": False, "error": str(e_int), "mensaje": "Error registrando la entrega de la misión."}
 
 def obtener_entrega_mision(nick: str, fecha_mision: str, tipo_mision: str = "grupal") -> dict:
     """Consulta el estado de la entrega de misión de un jugador en una fecha."""
@@ -2053,7 +2065,7 @@ def moderar_mision(mision_id: int, accion: str, admin_nick: str = "Admin",
                 )
                 puntos_a_sumar = 0
             else:
-                conn.execute("UPDATE jugadores SET puntos = puntos + ? WHERE LOWER(nick) = LOWER(?)", (puntos_a_sumar, nick))
+                conn.execute("UPDATE jugadores SET puntos = puntos + ?, total_ganados = COALESCE(total_ganados, 0) + ? WHERE LOWER(nick) = LOWER(?)", (puntos_a_sumar, puntos_a_sumar, nick))
                 # Registrar en historial de transacciones si la tabla existe
                 try:
                     row_j = conn.execute("SELECT puntos FROM jugadores WHERE LOWER(nick) = LOWER(?)", (nick,)).fetchone()
@@ -2100,6 +2112,10 @@ def moderar_mision(mision_id: int, accion: str, admin_nick: str = "Admin",
     if accion == "aprobar":
         try:
             exportar_ranking_json()
+        except Exception:
+            pass
+        try:
+            verificar_y_otorgar_medallas_automaticas(nick)
         except Exception:
             pass
 
@@ -2804,22 +2820,24 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
         jugador = dict(row)
         tiene_privada = int(jugador.get('tiene_clave_privada', 0)) == 1
 
-        # Si el usuario ingresó un nick explícito en su login y no colisiona con otro miembro, sincronizarlo
-        if nick:
-            try:
-                colision = conn.execute(
-                    "SELECT nick FROM jugadores WHERE UPPER(nick) = UPPER(?) AND telefono != ? AND telefono != ?",
-                    (nick, phone, '+' + phone)
-                ).fetchone()
-                if not colision:
-                    conn.execute(
-                        "UPDATE jugadores SET nick = ?, nick_web = ? WHERE telefono = ? OR telefono = ?",
-                        (nick, nick, phone, '+' + phone)
-                    )
-                    jugador['nick'] = nick
-                    jugador['nick_web'] = nick
-            except Exception as e_nick:
-                print(f"⚠️ Aviso al actualizar nick en login: {e_nick}")
+        # NOTA: el UPDATE de nick se difiere hasta DESPUÉS de verificar la contraseña
+        # para no persistir el nick de un login fallido en Turso (autocommit).
+        def _aplicar_nick_tras_auth():
+            if nick:
+                try:
+                    colision = conn.execute(
+                        "SELECT nick FROM jugadores WHERE UPPER(nick) = UPPER(?) AND telefono != ? AND telefono != ?",
+                        (nick, phone, '+' + phone)
+                    ).fetchone()
+                    if not colision:
+                        conn.execute(
+                            "UPDATE jugadores SET nick = ?, nick_web = ? WHERE telefono = ? OR telefono = ?",
+                            (nick, nick, phone, '+' + phone)
+                        )
+                        jugador['nick'] = nick
+                        jugador['nick_web'] = nick
+                except Exception as e_nick:
+                    print(f"⚠️ Aviso al actualizar nick en login: {e_nick}")
 
         # ── RAMA 1: Cuenta con clave privada activa ────────────────────────────
         if tiene_privada:
@@ -2839,6 +2857,8 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
             if not _verify_password(password, stored_hash, stored_salt):
                 return {"ok": False, "error": "clave_incorrecta",
                         "mensaje": "Contraseña privada incorrecta. Inténtalo de nuevo."}
+
+            _aplicar_nick_tras_auth()
 
             # Acreditar torneos históricos pendientes tras autenticación web
             try:
@@ -2866,7 +2886,10 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
             return {"ok": False, "error": "clave_invalida",
                     "mensaje": "Contraseña incorrecta. Verifica la clave comunitaria del grupo de WhatsApp."}
 
-        # Verificar/registrar device_id
+        # Verificar/registrar device_id — siempre aplicar límite incluso si viene vacío
+        if not device_id:
+            import hashlib as _hl
+            device_id = _hl.sha256(f"anon_{phone}".encode()).hexdigest()[:16]
         if device_id:
             existing = conn.execute(
                 "SELECT id FROM dispositivos_miembro WHERE telefono = ? AND device_id = ?",
@@ -2909,6 +2932,8 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
             "SELECT COUNT(*) as cnt FROM dispositivos_miembro WHERE telefono = ?", (phone,)
         ).fetchone() if device_id else None
         dispositivos_count = row_disp['cnt'] if row_disp else 0
+
+        _aplicar_nick_tras_auth()
 
         # Acreditar torneos históricos pendientes tras autenticación web
         try:
@@ -2992,6 +3017,21 @@ def establecer_password_privada(phone: str, nueva_password: str) -> dict:
             "mensaje": f"✅ ¡Cuenta blindada! La clave comunitaria ya no puede usarse para entrar como {nick}. Usa siempre tu contraseña personal.",
             "nick": nick
         }
+
+
+def verificar_clave_comunitaria_simple(clave_ingresada: str) -> bool:
+    """Verifica que la clave ingresada coincida con la clave comunitaria activa en config_clave.json."""
+    try:
+        cfg_path = os.path.join(PROJECT_ROOT, 'config_clave.json')
+        with open(cfg_path, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+        clave_real = str(cfg.get('clave_comunitaria') or cfg.get('clave') or '').strip()
+        if not clave_real:
+            return False
+        import hmac as _hmac
+        return _hmac.compare_digest((clave_ingresada or '').strip(), clave_real)
+    except Exception:
+        return False
 
 
 def admin_reset_dispositivos(phone: str) -> dict:
@@ -3512,6 +3552,12 @@ def reconciliar_puntos_torneos_pendientes(identificador: str) -> list[dict[str, 
                     exportar_ranking_json()
                 except Exception:
                     pass
+                try:
+                    nicks_reconciliados = {p.get("nick_aj") for p in puntos_acreditados if p.get("nick_aj")}
+                    for nk in nicks_reconciliados:
+                        verificar_y_otorgar_medallas_automaticas(str(nk))
+                except Exception:
+                    pass
 
         return puntos_acreditados
     except Exception as e:
@@ -3955,7 +4001,7 @@ def obtener_ranking_campeones_bga() -> list:
     try:
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute("""
+            cur.execute(f"""
                 SELECT p.tournament_id, p.bga_username, p.nick_aj, p.rank_actual, p.score, p.puntos_asignados,
                        j.nick_web, t.tournament_name, t.game, t.status, t.activo, t.actualizado_en
                 FROM torneo_participantes p
@@ -5131,7 +5177,7 @@ def otorgar_medalla_jugador(nick: str, codigo_medalla: str, motivo: str = "") ->
             if not med:
                 return {"ok": False, "error": "medalla_no_encontrada"}
             cur.execute(
-                "INSERT INTO medallas_jugadores (nick, codigo_medalla, motivo) VALUES (?, ?, ?)",
+                "INSERT OR IGNORE INTO medallas_jugadores (nick, codigo_medalla, motivo) VALUES (?, ?, ?)",
                 (nk, cod, (motivo or "").strip()),
             )
             conn.commit()

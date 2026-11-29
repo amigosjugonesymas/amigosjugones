@@ -6162,7 +6162,10 @@ function startCbGame(pilotName, carColor) {
     // Guardar récord en el podio oficial de SQLite
     const activeNick = (window.AuthManager && window.AuthManager.isAuthenticated()) ? window.AuthManager.getNick() : pilotName;
     if (activeNick) {
-      const submitUrl = `/api/submit_score?nick=${encodeURIComponent(activeNick)}&game=carrera&km=${finalKm}&bonus=${bonusCoins}&score=${totalScore}`;
+      const ak = window._ajArcadeToken || (function () { try { return sessionStorage.getItem('aj_arcade_token') || ''; } catch (_) { return ''; } })();
+      window._ajArcadeToken = '';
+      try { sessionStorage.removeItem('aj_arcade_token'); } catch (_) {}
+      const submitUrl = `/api/submit_score?nick=${encodeURIComponent(activeNick)}&game=carrera&km=${finalKm}&bonus=${bonusCoins}&score=${totalScore}&arcade_token=${encodeURIComponent(ak)}`;
       fetch(submitUrl)
         .then(r => r.json())
         .then(res => {

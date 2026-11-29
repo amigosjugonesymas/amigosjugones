@@ -1403,7 +1403,10 @@
     // Reportar récord a SQLite para disputar el Podio de Cyber Ninja y Renta Pasiva Diaria
     const activeNinjaNick = (window.AuthManager && window.AuthManager.isAuthenticated()) ? window.AuthManager.getNick() : NJ.pilotName;
     if (activeNinjaNick) {
-      const submitNinjaUrl = `/api/submit_score?nick=${encodeURIComponent(activeNinjaNick)}&game=pelea&cortes=${cuts}&tiempo=${timeSec}&score=${finalScore}`;
+      const ak = window._ajArcadeToken || (function () { try { return sessionStorage.getItem('aj_arcade_token') || ''; } catch (_) { return ''; } })();
+      window._ajArcadeToken = '';
+      try { sessionStorage.removeItem('aj_arcade_token'); } catch (_) {}
+      const submitNinjaUrl = `/api/submit_score?nick=${encodeURIComponent(activeNinjaNick)}&game=pelea&cortes=${cuts}&tiempo=${timeSec}&score=${finalScore}&arcade_token=${encodeURIComponent(ak)}`;
       fetch(submitNinjaUrl)
         .then(r => r.json())
         .then(res => {

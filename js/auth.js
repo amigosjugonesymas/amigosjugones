@@ -304,6 +304,10 @@
           .then(r => r.json())
           .then(data => {
             if (data && data.ok) {
+              if (data.arcade_token) {
+                window._ajArcadeToken = data.arcade_token;
+                try { sessionStorage.setItem('aj_arcade_token', data.arcade_token); } catch (_) {}
+              }
               console.log('[SQLite DB] Saldo sincronizado exitosamente en SQLite:', data.remaining, 'PTS');
             }
           })
@@ -426,6 +430,10 @@
           </div>
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div>
+              <label style="font-size:0.73rem; color:#94a3b8; font-weight:600; display:block; margin-bottom:4px;">🛡️ Clave Comunitaria Actual (verificación)</label>
+              <input type="password" id="aj-pwd-comunitaria" placeholder="Clave del grupo de WhatsApp" style="width:100%; padding:10px 12px; background:rgba(255,255,255,0.04); border:1px solid #334155; border-radius:8px; color:#fff; font-size:0.85rem; outline:none; box-sizing:border-box;" />
+            </div>
+            <div>
               <label style="font-size:0.73rem; color:#94a3b8; font-weight:600; display:block; margin-bottom:4px;">🔑 Nueva Contraseña (mín. 6 caracteres)</label>
               <input type="password" id="aj-pwd-nueva" placeholder="Tu contraseña secreta" style="width:100%; padding:10px 12px; background:rgba(255,255,255,0.04); border:1px solid #334155; border-radius:8px; color:#fff; font-size:0.85rem; outline:none; box-sizing:border-box;" oninput="AuthManager._actualizarFuerzaPwd(this.value)" />
               <div id="aj-pwd-fuerza" style="margin-top:5px; height:4px; border-radius:2px; background:#1e293b; transition:all 0.3s;"></div>
@@ -476,18 +484,24 @@
     }
 
     async _guardarPasswordPrivada(telefono) {
+      const comInp = document.getElementById('aj-pwd-comunitaria');
       const nuevaInp = document.getElementById('aj-pwd-nueva');
       const confInp = document.getElementById('aj-pwd-confirmar');
       const errDiv = document.getElementById('aj-pwd-error');
       const okDiv = document.getElementById('aj-pwd-ok');
       const btn = document.getElementById('aj-pwd-submit');
 
+      const claveComunitaria = comInp ? comInp.value.trim() : '';
       const nueva = nuevaInp ? nuevaInp.value.trim() : '';
       const conf = confInp ? confInp.value.trim() : '';
 
       if (errDiv) errDiv.style.display = 'none';
       if (okDiv) okDiv.style.display = 'none';
 
+      if (!claveComunitaria) {
+        if (errDiv) { errDiv.textContent = 'Debes ingresar la clave comunitaria del grupo para verificar tu identidad.'; errDiv.style.display = 'block'; }
+        return;
+      }
       if (!nueva || nueva.length < 6) {
         if (errDiv) { errDiv.textContent = 'La contraseña debe tener al menos 6 caracteres.'; errDiv.style.display = 'block'; }
         return;
@@ -504,7 +518,7 @@
         const res = await fetch('/api/auth/crear_password_privada', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, password: nueva })
+          body: JSON.stringify({ phone, password: nueva, clave_comunitaria: claveComunitaria })
         });
         const data = await res.json();
 

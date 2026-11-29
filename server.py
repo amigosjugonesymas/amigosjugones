@@ -35,6 +35,10 @@ except ImportError:
 
 ADMIN_SECRET_TOKEN = (os.environ.get("ADMIN_TOKEN") or os.environ.get("AJ_ADMIN_TOKEN") or os.environ.get("ADMIN_SECRET_TOKEN") or "").strip()
 
+# Tokens de sesión arcade de un solo uso: generados por /api/debit_points, consumidos por /api/submit_score
+import time as _time
+_ARCADE_TOKENS: dict = {}  # {token_hex: {"nick": str, "game": str, "expires": float}}
+
 def _safe_int(val, default=0):
     if isinstance(val, (list, tuple)):
         val = val[0] if val else default
@@ -57,6 +61,27 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('PORT', 888
 class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
+
+    # ── Whitelist de rutas estáticas públicas (todo lo demás devuelve 404) ──
+    _STATIC_WHITELIST = frozenset({
+        '/', '/index.html', '/trivia.html', '/criptico.html',
+        '/manifest.json', '/service-worker.js', '/offline.html',
+        '/favicon.ico', '/robots.txt',
+    })
+    _STATIC_PREFIXES = (
+        '/js/', '/css/', '/imagenes/', '/icons/',
+        '/uploads/temp_misiones/',
+    )
+
+    def _is_static_allowed(self, path: str) -> bool:
+        """Verifica que la ruta esté en el whitelist de archivos estáticos permitidos."""
+        clean = path.split('?')[0].split('#')[0]
+        if clean in self._STATIC_WHITELIST:
+            return True
+        for prefix in self._STATIC_PREFIXES:
+            if clean.startswith(prefix):
+                return True
+        return False
 
     def _is_admin(self, params=None):
         """Valida que la petición provenga del Administrador autorizado (delega a _check_admin_token)."""
@@ -116,7 +141,11 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                     row = cur.fetchone()
                     saldo = row["puntos"] if row else 0
                 print(f"✅ [SQLite API] Jugada registrada: {nick} -{costo} PTS | Saldo: {saldo} PTS")
-                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo})
+                import secrets as _sec
+                _ak = _sec.token_hex(16)
+                _ARCADE_TOKENS[_ak] = {"nick": nick, "game": game, "expires": _time.time() + 600}
+                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo,
+                                 "arcade_token": _ak})
             else:
                 self._send_json({"ok": False, "error": "saldo_insuficiente_o_usuario_no_encontrado"}, 400)
             return
@@ -128,6 +157,15 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         # ─── API: REPORTE DE RÉCORD ARCADE (CARRERA / PELEA) ─────────────────
         if parsed.path == '/api/submit_score':
+            arcade_token = str(params.get('arcade_token', [''])[0]).strip()
+            nick_req = str(params.get('nick', [''])[0]).strip().lower()
+            token_data = _ARCADE_TOKENS.pop(arcade_token, None)
+            if not arcade_token or not token_data or _time.time() > token_data.get('expires', 0):
+                self._send_json({"ok": False, "error": "arcade_token_invalido_o_expirado"}, 403)
+                return
+            if token_data.get('nick', '').lower() != nick_req:
+                self._send_json({"ok": False, "error": "nick_no_coincide_con_arcade_token"}, 403)
+                return
             self._handle_submit_score(params)
             return
 
@@ -569,13 +607,24 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 
         # ─── ARCHIVOS ESTÁTICOS ───────────────────────────────────────────────
+        # Bloquear acceso a archivos fuera del whitelist (evita exponer .env, .db, server.py, etc.)
+        if not self._is_static_allowed(parsed.path):
+            self._send_json({"ok": False, "error": "not_found"}, 404)
+            return
         super().do_GET()
 
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        content_length = int(self.headers.get('Content-Length', 0))
-        body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else ""
+        MAX_BODY_SIZE = 10 * 1024 * 1024  # 10 MB — evitar DoS por Content-Length enorme
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+        except (ValueError, TypeError):
+            content_length = 0
+        if content_length > MAX_BODY_SIZE:
+            self._send_json({"ok": False, "error": "payload_too_large"}, 413)
+            return
+        body = self.rfile.read(content_length).decode('utf-8', errors='replace') if content_length > 0 else ""
 
         params = {}
         content_type = self.headers.get('Content-Type', '')
@@ -639,9 +688,29 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path == '/api/auth/crear_password_privada':
             phone = str(params.get('phone', params.get('telefono', ''))).strip()
             password = str(params.get('password', params.get('nueva_password', ''))).strip()
+            clave_comunitaria = str(params.get('clave_comunitaria', params.get('clave', ''))).strip()
 
             if not phone or not password:
-                self._send_json({"ok": False, "error": "datos_incompletos", "mensaje": "Teléfono y nueva contraseña son obligatorios."}, 400)
+                self._send_json({"ok": False, "error": "datos_incompletos",
+                                 "mensaje": "Teléfono y nueva contraseña son obligatorios."}, 400)
+                return
+
+            # Exigir la clave comunitaria para evitar account takeover sin autenticación
+            if not clave_comunitaria:
+                self._send_json({"ok": False, "error": "clave_comunitaria_requerida",
+                                 "mensaje": "Debes ingresar la clave comunitaria del grupo para proteger tu cuenta."}, 403)
+                return
+
+            # Verificar que el miembro exista
+            estado = gestor_db.obtener_estado_seguridad(phone)
+            if not estado:
+                self._send_json({"ok": False, "error": "miembro_no_encontrado"}, 404)
+                return
+
+            # Verificar que la clave comunitaria sea la correcta
+            if not gestor_db.verificar_clave_comunitaria_simple(clave_comunitaria):
+                self._send_json({"ok": False, "error": "clave_comunitaria_invalida",
+                                 "mensaje": "La clave comunitaria ingresada no es correcta."}, 403)
                 return
 
             try:
@@ -706,6 +775,17 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if parsed.path == '/api/submit_score':
+            arcade_token = str(params.get('arcade_token', '')).strip()
+            nick_req = str(params.get('nick', '')).strip().lower()
+            if isinstance(arcade_token, list): arcade_token = arcade_token[0]
+            if isinstance(nick_req, list): nick_req = nick_req[0]
+            token_data = _ARCADE_TOKENS.pop(arcade_token, None)
+            if not arcade_token or not token_data or _time.time() > token_data.get('expires', 0):
+                self._send_json({"ok": False, "error": "arcade_token_invalido_o_expirado"}, 403)
+                return
+            if token_data.get('nick', '').lower() != nick_req:
+                self._send_json({"ok": False, "error": "nick_no_coincide_con_arcade_token"}, 403)
+                return
             self._handle_submit_score(params)
             return
 
@@ -1062,7 +1142,11 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                     cur.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nick,))
                     row = cur.fetchone()
                     saldo = row["puntos"] if row else 0
-                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo})
+                import secrets as _sec
+                _ak = _sec.token_hex(16)
+                _ARCADE_TOKENS[_ak] = {"nick": nick, "game": game, "expires": _time.time() + 600}
+                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo,
+                                 "arcade_token": _ak})
             else:
                 self._send_json({"ok": False, "error": "saldo_insuficiente_o_usuario_no_encontrado"}, 400)
             return
@@ -1609,7 +1693,10 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Guarda las imágenes temporalmente en uploads/temp_misiones/
         if parsed.path == '/api/misiones/subir_pruebas':
             nick = _safe_str(params.get('nick'))
-            fecha = _safe_str(params.get('fecha'), datetime.now(timezone.utc).strftime('%Y-%m-%d'))
+            _fecha_raw = _safe_str(params.get('fecha'), datetime.now(timezone.utc).strftime('%Y-%m-%d'))
+            fecha = re.sub(r'[^0-9\-]', '', _fecha_raw)[:10]  # solo YYYY-MM-DD
+            if not fecha:
+                fecha = datetime.now(timezone.utc).strftime('%Y-%m-%d')
             imagenes = params.get('imagenes', [])
             if not nick or not imagenes:
                 self._send_json({"ok": False, "error": "nick_e_imagenes_requeridos"}, 400)
@@ -1644,6 +1731,8 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                     ext = "webp" if "webp" in img_name.lower() else "jpg"
                     unique_name = f"{fecha}_{clean_nick}_{uuid.uuid4().hex[:8]}_{idx+1}.{ext}"
                     file_path = os.path.join(dest_dir, unique_name)
+                    if not os.path.realpath(file_path).startswith(os.path.realpath(dest_dir)):
+                        continue
                     with open(file_path, "wb") as f_img:
                         f_img.write(file_bytes)
                     guardadas.append(f"/uploads/temp_misiones/{unique_name}")
@@ -1656,7 +1745,10 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         # POST /api/misiones/entregar
         if parsed.path == '/api/misiones/entregar':
             nick = _safe_str(params.get('nick'))
-            fecha = _safe_str(params.get('fecha'), datetime.now(timezone.utc).strftime('%Y-%m-%d'))
+            _fecha_raw = _safe_str(params.get('fecha'), datetime.now(timezone.utc).strftime('%Y-%m-%d'))
+            fecha = re.sub(r'[^0-9\-]', '', _fecha_raw)[:10]  # solo YYYY-MM-DD
+            if not fecha:
+                fecha = datetime.now(timezone.utc).strftime('%Y-%m-%d')
             tipo = _safe_str(params.get('tipo'), 'grupal')
             desafios_raw = params.get('desafios', [])
             desafios = desafios_raw if isinstance(desafios_raw, list) else [str(desafios_raw)]
@@ -1897,7 +1989,7 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-token')
         self.end_headers()
 
     def _handle_admin_points(self, params):
