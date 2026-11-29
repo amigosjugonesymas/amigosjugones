@@ -531,21 +531,114 @@
         }
         .dp-toast-ok { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #a7f3d0; }
         .dp-toast-err { background: rgba(244, 63, 94, 0.2); border: 1px solid #f43f5e; color: #fecdd3; }
-        .dp-ev-item {
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            margin-bottom: 8px;
+        /* ── Cartas Épicas de Eventos Globales ── */
+        .dp-ev-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
         }
-        .dp-ev-item p { margin: 4px 0 0; font-size: 0.84rem; color: #cbd5e1; }
-        .dp-ev-head { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        @media (min-width: 560px) {
+            .dp-ev-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .dp-ev-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--ev-border, rgba(168, 85, 247, 0.45));
+            background-color: #090b14;
+            overflow: hidden;
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.65),
+                0 0 18px -6px var(--ev-glow, rgba(168, 85, 247, 0.4)),
+                inset 0 0 22px -10px var(--ev-glow, rgba(168, 85, 247, 0.25));
+        }
+        .dp-ev-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.20;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 0v20l10 10h20M70 0v15l-12 12v25l12 12v16M0 50h18l10-10v-10M40 80V58l12-12' fill='none' stroke='%23ffffff' stroke-width='1' stroke-opacity='0.55'/%3E%3Ccircle cx='40' cy='30' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='50' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E");
+            background-size: 85px 85px;
+        }
+        .dp-ev-card::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border-radius: 10px;
+            border: 1px solid var(--ev-border, rgba(168, 85, 247, 0.2));
+            opacity: 0.42;
+            pointer-events: none;
+        }
+        .dp-ev-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
         .dp-ev-ronda {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(168, 85, 247, 0.25);
-            color: #d8b4fe;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--ev-border, rgba(168, 85, 247, 0.45));
+            color: var(--ev-text, #e9d5ff);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .dp-ev-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: rgba(226, 232, 240, 0.55);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .dp-ev-main {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dp-ev-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--ev-border, rgba(168, 85, 247, 0.4));
+            filter: drop-shadow(0 0 10px var(--ev-glow, rgba(168, 85, 247, 0.55)));
+        }
+        .dp-ev-icon svg { width: 28px; height: 28px; display: block; }
+        .dp-ev-title {
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--ev-text, #f3e8ff);
+            text-shadow: 0 0 12px var(--ev-glow, rgba(168, 85, 247, 0.55));
+            line-height: 1.15;
+        }
+        .dp-ev-desc {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: #cbd5e1;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
         .dp-reglas-btn {
             width: 100%;

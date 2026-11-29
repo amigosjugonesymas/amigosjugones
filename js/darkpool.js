@@ -366,6 +366,54 @@
     `;
   }
 
+  function getEventoTheme(tipo) {
+    const t = String(tipo || '').toLowerCase();
+    if (t.includes('sobrecarga')) {
+      return {
+        border: 'rgba(245, 158, 11, 0.55)',
+        glow: 'rgba(245, 158, 11, 0.45)',
+        text: '#fcd34d',
+        bg: 'linear-gradient(165deg, rgba(72, 42, 8, 0.72) 0%, rgba(16, 10, 4, 0.96) 100%)',
+        svg: '<svg viewBox="0 0 32 32" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="18 3 7 18 16 18 14 29 25 14 16 14 18 3" fill="rgba(251,191,36,0.18)"/></svg>'
+      };
+    }
+    if (t.includes('corto')) {
+      return {
+        border: 'rgba(244, 63, 94, 0.55)',
+        glow: 'rgba(244, 63, 94, 0.45)',
+        text: '#fda4af',
+        bg: 'linear-gradient(165deg, rgba(65, 10, 24, 0.72) 0%, rgba(16, 6, 10, 0.96) 100%)',
+        svg: '<svg viewBox="0 0 32 32" fill="none" stroke="#fb7185" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16h6l3-6 4 12 3-6h8"/><circle cx="16" cy="16" r="12" stroke-opacity="0.35" stroke-dasharray="3 3"/></svg>'
+      };
+    }
+    if (t.includes('interferencia')) {
+      return {
+        border: 'rgba(34, 211, 238, 0.55)',
+        glow: 'rgba(34, 211, 238, 0.45)',
+        text: '#67e8f9',
+        bg: 'linear-gradient(165deg, rgba(10, 44, 58, 0.72) 0%, rgba(6, 14, 22, 0.96) 100%)',
+        svg: '<svg viewBox="0 0 32 32" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="3" fill="#22d3ee"/><path d="M9.5 9.5a9.2 9.2 0 0 0 0 13M22.5 9.5a9.2 9.2 0 0 1 0 13M5.5 5.5a14.8 14.8 0 0 0 0 21M26.5 5.5a14.8 14.8 0 0 1 0 21"/></svg>'
+      };
+    }
+    if (t.includes('hecatombe')) {
+      return {
+        border: 'rgba(226, 232, 240, 0.58)',
+        glow: 'rgba(244, 63, 94, 0.52)',
+        text: '#f8fafc',
+        bg: 'linear-gradient(165deg, rgba(58, 12, 34, 0.75) 0%, rgba(8, 8, 16, 0.98) 100%)',
+        svg: '<svg viewBox="0 0 32 32" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="11" stroke-dasharray="4 3" stroke="#fb7185"/><path d="M16 7l3 7h5l-4 5 2 6-6-4-6 4 2-6-4-5h5z" fill="rgba(244,63,94,0.28)"/></svg>'
+      };
+    }
+    // Pulso Fantasma y fallback
+    return {
+      border: 'rgba(168, 85, 247, 0.55)',
+      glow: 'rgba(168, 85, 247, 0.48)',
+      text: '#d8b4fe',
+      bg: 'linear-gradient(165deg, rgba(44, 14, 72, 0.72) 0%, rgba(12, 7, 22, 0.96) 100%)',
+      svg: '<svg viewBox="0 0 32 32" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="11" stroke-opacity="0.45"/><circle cx="16" cy="16" r="6.5" stroke-opacity="0.8"/><circle cx="16" cy="16" r="2.5" fill="#e9d5ff"/></svg>'
+    };
+  }
+
   function renderEventos(data) {
     const box = document.getElementById('dp-eventos-list');
     if (!box) return;
@@ -374,15 +422,22 @@
       box.innerHTML = '<p class="dp-muted">Aún no ha saltado ningún Evento Global hoy. Se dispara al cierre de cada ronda.</p>';
       return;
     }
-    box.innerHTML = evs.slice().reverse().map(ev => `
-      <div class="dp-ev-item">
-        <div class="dp-ev-head">
-          <span class="dp-ev-ronda">Ronda ${Number(ev.seccion)}</span>
-          <strong>⚡ ${esc(ev.tipo_evento)}</strong>
-        </div>
-        <p>${esc(ev.descripcion)}</p>
-      </div>
-    `).join('');
+    box.innerHTML = `<div class="dp-ev-grid">${evs.slice().reverse().map(ev => {
+      const th = getEventoTheme(ev.tipo_evento);
+      return `
+        <article class="dp-ev-card" style="--ev-border:${th.border}; --ev-glow:${th.glow}; --ev-text:${th.text}; background-image:${th.bg};">
+          <div class="dp-ev-top">
+            <span class="dp-ev-ronda">Ronda ${Number(ev.seccion)}</span>
+            <span class="dp-ev-tag">Evento Global</span>
+          </div>
+          <div class="dp-ev-main">
+            <div class="dp-ev-icon">${th.svg}</div>
+            <div class="dp-ev-title">${esc(ev.tipo_evento)}</div>
+          </div>
+          <p class="dp-ev-desc">${esc(ev.descripcion)}</p>
+        </article>
+      `;
+    }).join('')}</div>`;
   }
 
   function renderRondaHeader(data) {
