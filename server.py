@@ -157,8 +157,8 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         # ─── API: REPORTE DE RÉCORD ARCADE (CARRERA / PELEA) ─────────────────
         if parsed.path == '/api/submit_score':
-            arcade_token = str(params.get('arcade_token', [''])[0]).strip()
-            nick_req = str(params.get('nick', [''])[0]).strip().lower()
+            arcade_token = params.get('arcade_token', [''])[0].strip()
+            nick_req = params.get('nick', [''])[0].strip().lower()
             token_data = _ARCADE_TOKENS.pop(arcade_token, None)
             if not arcade_token or not token_data or _time.time() > token_data.get('expires', 0):
                 self._send_json({"ok": False, "error": "arcade_token_invalido_o_expirado"}, 403)
