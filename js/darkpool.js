@@ -299,8 +299,8 @@
     const btnLogin = document.getElementById('dp-btn-login');
     if (btnLogin) {
       btnLogin.addEventListener('click', () => {
-        if (window.AuthManager && typeof window.AuthManager.openModal === 'function') {
-          window.AuthManager.openModal();
+        if (window.AuthManager && typeof window.AuthManager.showModal === 'function') {
+          window.AuthManager.showModal({ reason: 'Identifícate con tu cuenta de miembro para enviar órdenes al DARKPOOL.' });
         } else {
           showToast('Abre el menú superior para iniciar sesión.', true);
         }
