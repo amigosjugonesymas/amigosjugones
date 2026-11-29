@@ -127,72 +127,119 @@
             background: rgba(255, 255, 255, 0.07);
         }
 
-        /* Grid de 5 nodos: mobile-first 1 columna, tablet/desktop 2 columnas */
+        /* ── Grid de 5 nodos: mobile 1col / tablet+ 2col ── */
         .dp-nodos-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 14px;
         }
         @media (min-width: 520px) {
             .dp-nodos-grid { grid-template-columns: repeat(2, 1fr); }
             .dp-nodo-negro { grid-column: 1 / -1; }
         }
+
+        /* ── CARTA base ── */
         .dp-nodo-card {
+            position: relative;
             width: 100%;
             text-align: left;
             color: #f8fafc;
-            border: 1.5px solid rgba(255, 255, 255, 0.14);
-            border-radius: 14px;
-            padding: 14px;
+            border: 1.5px solid rgba(255,255,255,0.10);
+            border-radius: 18px;
+            padding: 0;
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
             font-family: inherit;
+            overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.5);
         }
+        .dp-nodo-card:hover  { transform: translateY(-3px) scale(1.012); box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
         .dp-nodo-card:active { transform: scale(0.985); }
+
+        /* Banda superior de color */
+        .dp-card-banner {
+            height: 7px;
+            width: 100%;
+            background: var(--nodo-color, #38bdf8);
+            box-shadow: 0 0 18px 2px var(--nodo-color, #38bdf8);
+        }
+
+        /* Cuerpo de la carta */
+        .dp-card-body {
+            padding: 14px 16px 16px;
+        }
+
+        /* Carta seleccionada */
         .dp-nodo-selected {
             border-color: var(--nodo-color, #38bdf8);
-            box-shadow: 0 0 18px -4px var(--nodo-color, #38bdf8);
+            box-shadow: 0 0 0 2px var(--nodo-color, #38bdf8), 0 8px 32px rgba(0,0,0,0.5);
         }
+        .dp-nodo-selected .dp-card-banner {
+            height: 9px;
+        }
+
+        /* Fila superior: posición + tendencia */
         .dp-nodo-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .dp-nodo-pos {
             font-family: 'JetBrains Mono', monospace;
-            font-weight: 800;
-            font-size: 0.9rem;
-            color: #cbd5e1;
+            font-weight: 900;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.04em;
         }
+
+        /* Badge de tendencia */
         .dp-trend {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 800;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
+            letter-spacing: 0.03em;
         }
-        .dp-up { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-        .dp-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
-        .dp-flat { background: rgba(148, 163, 184, 0.14); color: #94a3b8; }
+        .dp-up   { background: rgba(16,185,129,0.20); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+        .dp-down { background: rgba(244,63,94,0.20);  color: #fb7185; border: 1px solid rgba(251,113,133,0.3); }
+        .dp-flat { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+
+        /* Nombre del nodo */
         .dp-nodo-name {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 1.08rem;
-            font-weight: 800;
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
         }
         .dp-nodo-dot {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             border-radius: 50%;
             flex-shrink: 0;
+            box-shadow: 0 0 8px 1px var(--nodo-color, #38bdf8);
         }
+
+        /* Separador sutil */
+        .dp-card-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin: 10px 0;
+        }
+
+        /* Info del usuario en la carta */
         .dp-nodo-mio {
-            margin-top: 8px;
             font-size: 0.8rem;
-            color: #cbd5e1;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .dp-nodo-mio-empty { color: #64748b; }
+        .dp-nodo-mio strong { color: #e2e8f0; }
+        .dp-nodo-mio-empty { color: #475569; font-style: italic; }
 
         .dp-box {
             background: var(--dp-card);

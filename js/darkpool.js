@@ -95,28 +95,32 @@
       const selected = n.nodo_id === state.selectedNodoId && data.estado === 'abierta';
       const mio = misResumen[n.nodo_id];
       const mioHtml = mio
-        ? `<div class="dp-nodo-mio">Tu aporte hoy: <strong>${mio.escalones}</strong> esc. (${mio.puntos_gastados} PTS)</div>`
+        ? `<div class="dp-nodo-mio">📌 Tu orden: <strong>${mio.escalones} esc.</strong> · ${mio.puntos_gastados} PTS</div>`
         : `<div class="dp-nodo-mio dp-nodo-mio-empty">Sin órdenes tuyas hoy</div>`;
 
       const borderCol = isNegro ? '#94a3b8' : n.color;
       const bgStyle = isNegro
-        ? 'background: linear-gradient(145deg, #020205, #090910);'
-        : `background: linear-gradient(145deg, rgba(16,14,32,0.92), rgba(10,10,22,0.96));`;
+        ? 'background: linear-gradient(160deg, #07070f 0%, #0d0d1a 100%);'
+        : `background: linear-gradient(160deg, #0a0818 0%, #0d0b1e 100%);`;
 
       return `
         <button type="button"
                 class="dp-nodo-card ${selected ? 'dp-nodo-selected' : ''} ${isNegro ? 'dp-nodo-negro' : ''}"
                 data-nodo="${esc(n.nodo_id)}"
                 style="--nodo-color: ${esc(borderCol)}; ${bgStyle}">
-          <div class="dp-nodo-top">
-            <span class="dp-nodo-pos">#${Number(n.orden_actual) || '-'}</span>
-            ${renderTendenciaBadge(n.tendencia)}
+          <div class="dp-card-banner"></div>
+          <div class="dp-card-body">
+            <div class="dp-nodo-top">
+              <span class="dp-nodo-pos">#${Number(n.orden_actual) || '-'}</span>
+              ${renderTendenciaBadge(n.tendencia)}
+            </div>
+            <div class="dp-nodo-name">
+              <span class="dp-nodo-dot" style="background:${esc(n.color)}; ${isNegro ? 'border:1px solid #cbd5e1;' : ''}"></span>
+              <span>${esc(n.nombre)}</span>
+            </div>
+            <div class="dp-card-divider"></div>
+            ${mioHtml}
           </div>
-          <div class="dp-nodo-name">
-            <span class="dp-nodo-dot" style="background:${esc(n.color)}; ${isNegro ? 'border:1px solid #cbd5e1;' : ''}"></span>
-            <span>${esc(n.nombre)}</span>
-          </div>
-          ${mioHtml}
         </button>
       `;
     }).join('');
