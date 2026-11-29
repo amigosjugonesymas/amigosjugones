@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amigos Jugones 🎲 — DARKPOOL 🃏</title>
+    <meta name="description" content="DARKPOOL: Pujas silenciosas en 5 rondas sobre 5 nodos de la red. El tablero oculto de Amigos Jugones.">
+    <meta name="theme-color" content="#080814">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css?v=19.3">
+    <link rel="stylesheet" href="css/skins.css?v=1.3">
+
+    <style>
+        :root {
+            --dp-bg: #080814;
+            --dp-card: rgba(18, 16, 36, 0.85);
+            --dp-border: rgba(56, 189, 248, 0.28);
+            --dp-cyan: #38bdf8;
+            --dp-green: #10b981;
+            --dp-red: #f43f5e;
+            --dp-amber: #f59e0b;
+        }
+        * { box-sizing: border-box; }
+        body.page-darkpool {
+            background: var(--dp-bg);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        .dp-wrap {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .dp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(6, 182, 212, 0.16));
+            border: 1px solid var(--dp-border);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        .dp-header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+        .dp-header-sub {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .dp-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .dp-status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            background: var(--dp-card);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+        .dp-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--dp-cyan);
+        }
+        .dp-pill-open { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+        .dp-pill-closed { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+        .dp-gear-scale {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .dp-gear-step {
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 5px 2px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #64748b;
+            border: 1px solid transparent;
+        }
+        .dp-gear-step.active {
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
+            border-color: var(--dp-cyan);
+            font-weight: 800;
+        }
+        .dp-gear-step.done {
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Grid de 5 nodos: mobile-first 1 columna, tablet/desktop 2 columnas */
+        .dp-nodos-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 520px) {
+            .dp-nodos-grid { grid-template-columns: repeat(2, 1fr); }
+            .dp-nodo-negro { grid-column: 1 / -1; }
+        }
+        .dp-nodo-card {
+            width: 100%;
+            text-align: left;
+            color: #f8fafc;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            font-family: inherit;
+        }
+        .dp-nodo-card:active { transform: scale(0.985); }
+        .dp-nodo-selected {
+            border-color: var(--nodo-color, #38bdf8);
+            box-shadow: 0 0 18px -4px var(--nodo-color, #38bdf8);
+        }
+        .dp-nodo-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .dp-nodo-pos {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        .dp-trend {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .dp-up { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+        .dp-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+        .dp-flat { background: rgba(148, 163, 184, 0.14); color: #94a3b8; }
+        .dp-nodo-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+        .dp-nodo-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dp-nodo-mio {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+        .dp-nodo-mio-empty { color: #64748b; }
+
+        .dp-box {
+            background: var(--dp-card);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .dp-card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .dp-selected-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+        .dp-quick-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .dp-qbtn {
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+        }
+        .dp-qbtn.active {
+            border-color: var(--dp-cyan);
+            background: rgba(56, 189, 248, 0.2);
+            color: #ffffff;
+        }
+        .dp-input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .dp-input-row label {
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+        .dp-input-row input {
+            width: 100%;
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: #0b0b1a;
+            color: #ffffff;
+            padding: 0 12px;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+        .dp-cost-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.7);
+        }
+        .dp-muted { font-size: 0.8rem; color: #94a3b8; }
+        .dp-total-pts { font-size: 1.2rem; font-weight: 900; color: var(--dp-amber); font-family: 'JetBrains Mono', monospace; }
+        .dp-saldo-pts { font-size: 1.05rem; font-weight: 800; color: #34d399; font-family: 'JetBrains Mono', monospace; }
+        .dp-btn-primary {
+            width: 100%;
+            min-height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #06b6d4, #7c3aed);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .dp-btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .dp-toast {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .dp-toast-ok { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #a7f3d0; }
+        .dp-toast-err { background: rgba(244, 63, 94, 0.2); border: 1px solid #f43f5e; color: #fecdd3; }
+        .dp-ev-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            margin-bottom: 8px;
+        }
+        .dp-ev-item p { margin: 4px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+        .dp-ev-head { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .dp-ev-ronda {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(168, 85, 247, 0.25);
+            color: #d8b4fe;
+        }
+        .dp-reglas-btn {
+            width: 100%;
+            min-height: 44px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #e2e8f0;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .dp-reglas-body {
+            display: none;
+            margin-top: 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+        .dp-reglas-body ul { padding-left: 18px; margin: 6px 0; }
+        .dp-win-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.12);
+            margin-top: 6px;
+        }
+        .dp-liq-banner {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.14);
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body class="page-darkpool">
+    <main class="dp-wrap">
+        <header class="dp-header">
+            <div>
+                <h1>🃏 DARKPOOL</h1>
+                <div class="dp-header-sub">5 Nodos · 5 Rondas · Tendencias sin números</div>
+            </div>
+            <a href="index.html" class="dp-back">← Inicio</a>
+        </header>
+
+        <section class="dp-status-bar">
+            <span id="dp-ronda-badge" class="dp-pill">Ronda 1 / 5</span>
+            <span id="dp-costo-badge" class="dp-pill">Costo mínimo hoy: 5 PTS</span>
+            <span id="dp-estado-badge" class="dp-pill dp-pill-open">ABIERTA</span>
+            <div id="dp-engranaje-scale" class="dp-gear-scale"></div>
+        </section>
+
+        <div id="dp-toast" class="dp-toast" role="status" aria-live="polite"></div>
+
+        <section id="dp-nodos-grid" class="dp-nodos-grid"></section>
+
+        <section id="dp-apuesta-panel" class="dp-box"></section>
+
+        <section class="dp-box">
+            <div class="dp-card-title">🌐 Eventos Globales del día</div>
+            <div id="dp-eventos-list"></div>
+        </section>
+
+        <section class="dp-box">
+            <button type="button" id="dp-reglas-toggle" class="dp-reglas-btn">📖 Cómo se juega DARKPOOL ▾</button>
+            <div id="dp-reglas-body" class="dp-reglas-body">
+                <p>Cada día compiten <strong>5 Nodos</strong> (cuatro de colores y el Nodo Negro). Son como caballos de carrera, pero nadie ve cuántos puntos tiene cada uno.</p>
+                <ul>
+                    <li><strong>5 Rondas:</strong> puedes apostar en cualquier ronda abierta. El costo mínimo sube en cada ronda.</li>
+                    <li><strong>Lo único que sabes:</strong> qué nodos subieron o bajaron en el tablero tras cada ronda.</li>
+                    <li><strong>Evento Global:</strong> al cierre de cada ronda sacude a los 5 nodos de forma aleatoria.</li>
+                    <li><strong>Liquidación:</strong> solo ganan quienes apostaron al nodo que terminó primero; el premio es aleatorio y proporcional a tu aporte. Los puntos de nodos perdedores van al DARKPOOL para siempre.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/pwa-register.js"></script>
+    <script src="js/i18n.js?v=1.0"></script>
+    <script src="js/config.js?v=1.0"></script>
+    <script src="js/auth.js?v=2.2"></script>
+    <script src="js/darkpool.js?v=1.0"></script>
+</body>
+</html>

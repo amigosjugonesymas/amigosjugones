@@ -18,6 +18,8 @@ import sqlite3
 import datetime
 import urllib.request
 import re
+import secrets
+from typing import Optional
 
 # Asegurar compatibilidad UTF-8 en consola de Windows
 if sys.platform == "win32":
@@ -2727,8 +2729,47 @@ def init_seguridad_tabla():
                 actualizado_en TEXT DEFAULT (datetime('now'))
             );
             INSERT OR IGNORE INTO config_seguridad (clave, valor) VALUES ('limite_dispositivos', '2');
+            CREATE TABLE IF NOT EXISTS sesiones_activas (
+                token TEXT PRIMARY KEY,
+                nick TEXT NOT NULL,
+                telefono TEXT NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT (datetime('now')),
+                activo INTEGER NOT NULL DEFAULT 1
+            );
+            CREATE INDEX IF NOT EXISTS idx_sesiones_nick ON sesiones_activas(nick);
+            CREATE INDEX IF NOT EXISTS idx_sesiones_telefono ON sesiones_activas(telefono);
         """)
     print("✅ [Seguridad] Tablas y columnas de seguridad inicializadas.")
+
+
+def _crear_session_token(conn, nick: str, telefono: str) -> str:
+    """Genera y persiste un session_token criptográfico para el miembro autenticado."""
+    token = secrets.token_urlsafe(32)
+    conn.execute(
+        """INSERT INTO sesiones_activas (token, nick, telefono, creado_en, activo)
+           VALUES (?, ?, ?, datetime('now'), 1)""",
+        (token, nick, telefono)
+    )
+    return token
+
+
+def validar_session_token(token: str):
+    """Valida un session_token activo en sesiones_activas. Retorna dict {'nick', 'telefono'} o None."""
+    tok = (token or '').strip()
+    if not tok or tok.startswith('sqlite_') or tok.startswith('dev_token_'):
+        return None
+    try:
+        init_seguridad_tabla()
+    except Exception:
+        pass
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT nick, telefono FROM sesiones_activas WHERE token = ? AND activo = 1",
+            (tok,)
+        ).fetchone()
+        if not row:
+            return None
+        return {"nick": row["nick"], "telefono": row["telefono"]}
 
 
 def obtener_limite_dispositivos() -> int:
@@ -2867,11 +2908,14 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
                 pass
 
             # ✅ Login exitoso con clave privada — sin límite de dispositivos
+            session_token = _crear_session_token(conn, jugador.get('nick', ''), phone)
             return {
                 "ok": True,
                 "sugerir_clave_privada": False,
                 "tiene_clave_privada": True,
+                "session_token": session_token,
                 "session": {
+                    "session_token": session_token,
                     "nick": jugador.get('nick', ''),
                     "telefono": phone,
                     "puntos": jugador.get('puntos', 0),
@@ -2942,12 +2986,15 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
             pass
 
         # ✅ Login exitoso con clave comunitaria
+        session_token = _crear_session_token(conn, jugador.get('nick', ''), phone)
         return {
             "ok": True,
             "sugerir_clave_privada": True,
             "tiene_clave_privada": False,
             "dispositivos_registrados": dispositivos_count,
+            "session_token": session_token,
             "session": {
+                "session_token": session_token,
                 "nick": jugador.get('nick', ''),
                 "telefono": phone,
                 "puntos": jugador.get('puntos', 0),
@@ -5184,6 +5231,635 @@ def otorgar_medalla_jugador(nick: str, codigo_medalla: str, motivo: str = "") ->
         return {"ok": True, "mensaje": f"Medalla {med['emoji']} {med['nombre']} otorgada a {nk}."}
     except Exception as e:
         return {"ok": False, "error": str(e)}
+
+
+# =============================================================================
+# 🃏 MÓDULO DARKPOOL — JUEGO DIARIO DE PUJAS SILENCIOSAS EN 5 RONDAS
+# =============================================================================
+
+_DARKPOOL_NODOS_DEFAULT = [
+    {"id": "carmesi", "nombre": "Nodo Carmesí", "color": "#f43f5e"},
+    {"id": "cian", "nombre": "Nodo Cian", "color": "#06b6d4"},
+    {"id": "ambar", "nombre": "Nodo Ámbar", "color": "#f59e0b"},
+    {"id": "violeta", "nombre": "Nodo Violeta", "color": "#a855f7"},
+    {"id": "negro", "nombre": "Nodo Negro", "color": "#000000"},
+]
+
+_DARKPOOL_COSTOS_DEFAULT = [5, 10, 15, 20, 30]
+_DARKPOOL_HORARIOS_DEFAULT = ["11:00", "14:00", "17:00", "20:00", "22:30"]
+
+
+def _ahora_chile() -> datetime.datetime:
+    """Retorna fecha/hora actual en America/Santiago (fallback UTC-3)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo("America/Santiago"))
+    except Exception:
+        return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+
+_DARKPOOL_EVENTOS_DEFAULT = [
+    {"tipo": "Sobrecarga", "descripcion": "Pico de tensión en la red: todos los nodos sufren alteraciones impredecibles."},
+    {"tipo": "Cortocircuito", "descripcion": "Fallo en cascada en el DARKPOOL: algunos nodos caen y otros absorben energía."},
+    {"tipo": "Interferencia", "descripcion": "Ruido cuántico en los canales: las posiciones de los nodos se sacuden."},
+    {"tipo": "Pulso Fantasma", "descripcion": "Inyección anónima en la red oscura altera todos los nodos simultáneamente."},
+    {"tipo": "Hecatombe en la Red", "descripcion": "Tormenta eléctrica total sobre los 5 nodos del sistema."},
+]
+
+
+def _init_darkpool_tablas(conn=None):
+    """Asegura la existencia de las tablas de DARKPOOL en SQLite/Turso."""
+    sql = """
+        CREATE TABLE IF NOT EXISTS darkpool_partidas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fecha TEXT NOT NULL UNIQUE,
+            seccion_actual INTEGER NOT NULL DEFAULT 1,
+            estado TEXT NOT NULL DEFAULT 'abierta',
+            nodo_ganador TEXT DEFAULT NULL,
+            premio_base INTEGER DEFAULT 0,
+            premio_final INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS darkpool_nodos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+            nodo_id TEXT NOT NULL,
+            nombre TEXT NOT NULL,
+            color TEXT NOT NULL,
+            escalones_ocultos INTEGER NOT NULL DEFAULT 0,
+            orden_anterior INTEGER NOT NULL DEFAULT 1,
+            orden_actual INTEGER NOT NULL DEFAULT 1,
+            tendencia TEXT NOT NULL DEFAULT 'igual',
+            UNIQUE(partida_id, nodo_id)
+        );
+        CREATE TABLE IF NOT EXISTS darkpool_apuestas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+            seccion INTEGER NOT NULL,
+            nick TEXT NOT NULL,
+            nodo_id TEXT NOT NULL,
+            escalones INTEGER NOT NULL,
+            puntos_gastados INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS darkpool_eventos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+            seccion INTEGER NOT NULL,
+            tipo_evento TEXT NOT NULL,
+            descripcion TEXT NOT NULL,
+            delta_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(partida_id, seccion)
+        );
+        CREATE INDEX IF NOT EXISTS idx_darkpool_partidas_fecha ON darkpool_partidas(fecha);
+        CREATE INDEX IF NOT EXISTS idx_darkpool_nodos_partida ON darkpool_nodos(partida_id);
+        CREATE INDEX IF NOT EXISTS idx_darkpool_apuestas_partida ON darkpool_apuestas(partida_id, seccion);
+        CREATE INDEX IF NOT EXISTS idx_darkpool_apuestas_nick ON darkpool_apuestas(partida_id, nick);
+        CREATE INDEX IF NOT EXISTS idx_darkpool_eventos_partida ON darkpool_eventos(partida_id);
+    """
+    if conn is not None:
+        conn.executescript(sql)
+    else:
+        with get_db() as c:
+            c.executescript(sql)
+
+
+def _darkpool_config() -> dict:
+    """Lee la configuración de DARKPOOL desde config_economia.json con fallbacks seguros."""
+    cfg = {}
+    try:
+        cfg = obtener_config_economia().get("darkpool", {}) or {}
+    except Exception:
+        cfg = {}
+    nodos = cfg.get("nodos") or _DARKPOOL_NODOS_DEFAULT
+    costos = cfg.get("costo_por_ronda") or _DARKPOOL_COSTOS_DEFAULT
+    if not isinstance(costos, list) or len(costos) < 5:
+        costos = _DARKPOOL_COSTOS_DEFAULT
+    horarios = cfg.get("horarios_cierre") or _DARKPOOL_HORARIOS_DEFAULT
+    if not isinstance(horarios, list) or len(horarios) < 5:
+        horarios = _DARKPOOL_HORARIOS_DEFAULT
+    try:
+        with get_db() as conn:
+            row_h = conn.execute(
+                "SELECT valor FROM config_seguridad WHERE clave = 'darkpool_horarios_cierre'"
+            ).fetchone()
+            if row_h and row_h["valor"]:
+                parsed_h = json.loads(row_h["valor"])
+                if isinstance(parsed_h, list) and len(parsed_h) == 5:
+                    horarios = parsed_h
+    except Exception:
+        pass
+    premio_rango = cfg.get("premio_rango") or {"min": 15, "max": 120}
+    delta_rango = cfg.get("evento_delta_rango") or {"min": 3, "max": 15}
+    eventos = cfg.get("eventos_catalogo") or _DARKPOOL_EVENTOS_DEFAULT
+    return {
+        "nodos": nodos,
+        "costo_por_ronda": [max(1, int(x)) for x in costos[:5]],
+        "horarios_cierre": [str(h).strip() for h in horarios[:5]],
+        "premio_min": max(1, int(premio_rango.get("min", 15))),
+        "premio_max": max(int(premio_rango.get("min", 15)), int(premio_rango.get("max", 120))),
+        "delta_min": max(1, int(delta_rango.get("min", 3))),
+        "delta_max": max(int(delta_rango.get("min", 3)), int(delta_rango.get("max", 15))),
+        "eventos_catalogo": eventos,
+    }
+
+
+def guardar_horarios_darkpool(horarios: list) -> dict:
+    """Valida y guarda los 5 horarios diarios (HH:MM) de cierre de rondas en Turso/SQLite."""
+    if not isinstance(horarios, list) or len(horarios) != 5:
+        return {"ok": False, "error": "cantidad_invalida", "mensaje": "Debes ingresar exactamente 5 horarios (Ronda 1 a 5)."}
+    limpios = []
+    for h in horarios:
+        s = str(h or "").strip()
+        if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", s):
+            return {"ok": False, "error": "formato_invalido", "mensaje": f"Horario inválido '{s}'. Usa formato HH:MM (ej. 14:00)."}
+        limpios.append(s)
+    if limpios != sorted(limpios) or len(set(limpios)) != 5:
+        return {"ok": False, "error": "orden_invalido", "mensaje": "Los 5 horarios deben ir en orden creciente sin repetirse."}
+
+    try:
+        init_seguridad_tabla()
+    except Exception:
+        pass
+    with get_db() as conn:
+        conn.execute(
+            """INSERT OR REPLACE INTO config_seguridad (clave, valor, actualizado_en)
+               VALUES ('darkpool_horarios_cierre', ?, datetime('now'))""",
+            (json.dumps(limpios),)
+        )
+        conn.commit()
+    return {"ok": True, "horarios_cierre": limpios, "mensaje": "✅ Horarios de rondas DARKPOOL guardados."}
+
+
+def sincronizar_rondas_darkpool_por_horario(fecha: Optional[str] = None) -> None:
+    """Cierra automáticamente las rondas cuyo horario de cierre ya se cumplió hoy (hora Chile)."""
+    hoy_cl = _ahora_chile()
+    hoy_str = hoy_cl.date().isoformat()
+    fecha_obj = (fecha or hoy_str).strip()
+    if fecha_obj != hoy_str:
+        return
+    hora_actual = hoy_cl.strftime("%H:%M")
+    partida = obtener_o_crear_partida_darkpool(fecha_obj)
+    if partida["estado"] != "abierta":
+        return
+    horarios = _darkpool_config()["horarios_cierre"]
+    sec_actual = int(partida["seccion_actual"])
+    for sec in range(sec_actual, 6):
+        cierre_hhmm = horarios[sec - 1]
+        if hora_actual >= cierre_hhmm:
+            cerrar_seccion_darkpool(fecha_obj, sec)
+        else:
+            break
+
+
+def _purgar_darkpool_antiguo(conn, dias: int = 30):
+    """Mantiene Turso liviano purgando partidas DARKPOOL anteriores a N días."""
+    try:
+        limite = (datetime.date.today() - datetime.timedelta(days=dias)).isoformat()
+        conn.execute("DELETE FROM darkpool_partidas WHERE fecha < ?", (limite,))
+    except Exception:
+        pass
+
+
+def obtener_o_crear_partida_darkpool(fecha: Optional[str] = None) -> dict:
+    """Obtiene la partida DARKPOOL del día o la crea con los 5 nodos iniciales."""
+    fecha_str = (fecha or _ahora_chile().date().isoformat()).strip()
+    cfg = _darkpool_config()
+    with get_db() as conn:
+        _init_darkpool_tablas(conn)
+        _purgar_darkpool_antiguo(conn, 30)
+        row = conn.execute("SELECT * FROM darkpool_partidas WHERE fecha = ?", (fecha_str,)).fetchone()
+        if not row:
+            conn.execute(
+                "INSERT OR IGNORE INTO darkpool_partidas (fecha, seccion_actual, estado) VALUES (?, 1, 'abierta')",
+                (fecha_str,)
+            )
+            row = conn.execute("SELECT * FROM darkpool_partidas WHERE fecha = ?", (fecha_str,)).fetchone()
+            if not row:
+                raise RuntimeError(f"No se pudo crear partida DARKPOOL para {fecha_str}")
+            partida_id = row["id"]
+            for idx, nd in enumerate(cfg["nodos"], start=1):
+                conn.execute(
+                    """INSERT OR IGNORE INTO darkpool_nodos
+                       (partida_id, nodo_id, nombre, color, escalones_ocultos, orden_anterior, orden_actual, tendencia)
+                       VALUES (?, ?, ?, ?, 0, ?, ?, 'igual')""",
+                    (partida_id, nd["id"], nd["nombre"], nd["color"], idx, idx)
+                )
+            conn.commit()
+        return dict(row)
+
+
+def obtener_estado_darkpool_publico(nick: Optional[str] = None, fecha: Optional[str] = None) -> dict:
+    """
+    Devuelve el estado público de DARKPOOL para el frontend.
+    SEGURIDAD: NUNCA expone escalones_ocultos ni deltas numéricos de eventos.
+    """
+    sincronizar_rondas_darkpool_por_horario(fecha)
+    partida = obtener_o_crear_partida_darkpool(fecha)
+    partida_id = partida["id"]
+    cfg = _darkpool_config()
+    seccion = int(partida["seccion_actual"])
+    costo_actual = cfg["costo_por_ronda"][min(max(seccion, 1), 5) - 1]
+    proximo_cierre = cfg["horarios_cierre"][min(max(seccion, 1), 5) - 1] if partida["estado"] == "abierta" else None
+
+    with get_db() as conn:
+        nodos_rows = conn.execute(
+            """SELECT nodo_id, nombre, color, orden_actual, tendencia
+               FROM darkpool_nodos
+               WHERE partida_id = ?
+               ORDER BY orden_actual ASC, id ASC""",
+            (partida_id,)
+        ).fetchall()
+        nodos_publicos = [dict(r) for r in nodos_rows]
+
+        eventos_rows = conn.execute(
+            """SELECT seccion, tipo_evento, descripcion, created_at
+               FROM darkpool_eventos
+               WHERE partida_id = ?
+               ORDER BY seccion ASC""",
+            (partida_id,)
+        ).fetchall()
+        eventos_publicos = [dict(r) for r in eventos_rows]
+
+        mis_apuestas = []
+        mis_resumen = {}
+        mi_saldo = None
+        if nick:
+            nk = nick.strip()
+            j_row = conn.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nk,)).fetchone()
+            if j_row:
+                mi_saldo = int(j_row["puntos"])
+            ap_rows = conn.execute(
+                """SELECT seccion, nodo_id, SUM(escalones) AS escalones, SUM(puntos_gastados) AS puntos_gastados
+                   FROM darkpool_apuestas
+                   WHERE partida_id = ? AND nick = ?
+                   GROUP BY seccion, nodo_id
+                   ORDER BY seccion ASC""",
+                (partida_id, nk)
+            ).fetchall()
+            for r in ap_rows:
+                item = dict(r)
+                mis_apuestas.append(item)
+                nid = item["nodo_id"]
+                if nid not in mis_resumen:
+                    mis_resumen[nid] = {"escalones": 0, "puntos_gastados": 0}
+                mis_resumen[nid]["escalones"] += int(item["escalones"])
+                mis_resumen[nid]["puntos_gastados"] += int(item["puntos_gastados"])
+
+        liquidacion = None
+        if partida["estado"] == "liquidada":
+            ganadores_rows = conn.execute(
+                """SELECT nick, variacion_pts AS premio, descripcion
+                   FROM historial_transacciones
+                   WHERE tipo_evento = 'DARKPOOL_PREMIO' AND timestamp LIKE ?
+                   ORDER BY variacion_pts DESC""",
+                (f"{partida['fecha']}%",)
+            ).fetchall()
+            liquidacion = {
+                "nodo_ganador": partida.get("nodo_ganador"),
+                "premio_final": int(partida.get("premio_final") or 0),
+                "ganadores": [dict(r) for r in ganadores_rows],
+            }
+
+    return {
+        "ok": True,
+        "fecha": partida["fecha"],
+        "seccion_actual": seccion,
+        "total_secciones": 5,
+        "estado": partida["estado"],
+        "costo_escalon_actual": costo_actual,
+        "costos_por_ronda": cfg["costo_por_ronda"],
+        "horarios_cierre": cfg["horarios_cierre"],
+        "proximo_cierre": proximo_cierre,
+        "nodos": nodos_publicos,
+        "eventos": eventos_publicos,
+        "mis_apuestas": mis_apuestas,
+        "mis_resumen": mis_resumen,
+        "mi_saldo": mi_saldo,
+        "liquidacion": liquidacion,
+    }
+
+
+def registrar_apuesta_darkpool(nick: str, nodo_id: str, escalones: int, fecha: Optional[str] = None) -> dict:
+    """
+    Registra una apuesta ciega de un jugador autenticado usando débito atómico en SQL.
+    """
+    nk = (nick or "").strip()
+    nid = (nodo_id or "").strip().lower()
+    if not nk or not nid:
+        return {"ok": False, "error": "datos_incompletos", "mensaje": "Falta jugador o nodo."}
+
+    esc = escalones
+    if esc < 1 or esc > 100000:
+        return {"ok": False, "error": "escalones_fuera_de_rango", "mensaje": "Debes apostar al menos 1 escalón."}
+
+    sincronizar_rondas_darkpool_por_horario(fecha)
+    partida = obtener_o_crear_partida_darkpool(fecha)
+    if partida["estado"] != "abierta":
+        return {"ok": False, "error": "partida_cerrada", "mensaje": "La jornada de DARKPOOL de hoy ya fue liquidada."}
+
+    seccion = int(partida["seccion_actual"])
+    if seccion < 1 or seccion > 5:
+        return {"ok": False, "error": "seccion_invalida", "mensaje": "No hay una ronda activa."}
+
+    cfg = _darkpool_config()
+    costo_escalon = cfg["costo_por_ronda"][seccion - 1]
+    costo_total = esc * costo_escalon
+    now = datetime.datetime.now().isoformat()
+
+    with get_db() as conn:
+        nodo_row = conn.execute(
+            "SELECT id, nombre FROM darkpool_nodos WHERE partida_id = ? AND nodo_id = ?",
+            (partida["id"], nid)
+        ).fetchone()
+        if not nodo_row:
+            return {"ok": False, "error": "nodo_no_encontrado", "mensaje": "El nodo seleccionado no existe."}
+
+        # Débito atómico: evita saldo negativo en apuestas simultáneas
+        cur = conn.cursor()
+        cur.execute(
+            """UPDATE jugadores
+               SET puntos = puntos - ?, total_gastados = total_gastados + ?, ultima_actividad = ?
+               WHERE nick = ? AND puntos >= ?""",
+            (costo_total, costo_total, now, nk, costo_total)
+        )
+        if cur.rowcount != 1:
+            return {
+                "ok": False,
+                "error": "saldo_insuficiente",
+                "mensaje": f"Saldo insuficiente. Necesitas {costo_total} PTS para {esc} escalón(es) en Ronda {seccion}."
+            }
+
+        saldo_row = cur.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nk,)).fetchone()
+        nuevo_saldo = int(saldo_row["puntos"]) if saldo_row else 0
+
+        cur.execute(
+            """INSERT INTO darkpool_apuestas (partida_id, seccion, nick, nodo_id, escalones, puntos_gastados)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (partida["id"], seccion, nk, nid, esc, costo_total)
+        )
+        cur.execute(
+            """UPDATE darkpool_nodos
+               SET escalones_ocultos = escalones_ocultos + ?
+               WHERE partida_id = ? AND nodo_id = ?""",
+            (esc, partida["id"], nid)
+        )
+        cur.execute(
+            """INSERT INTO historial_transacciones
+               (timestamp, nick, tipo_evento, descripcion, variacion_pts, saldo_resultante)
+               VALUES (?, ?, 'DARKPOOL_APUESTA', ?, ?, ?)""",
+            (now, nk, f"DARKPOOL R{seccion}: {esc} escalón(es) en {nodo_row['nombre']}", -costo_total, nuevo_saldo)
+        )
+        conn.commit()
+
+    try:
+        exportar_ranking_json()
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "nick": nk,
+        "nodo_id": nid,
+        "nodo_nombre": nodo_row["nombre"],
+        "seccion": seccion,
+        "escalones": esc,
+        "costo_total": costo_total,
+        "nuevo_saldo": nuevo_saldo,
+        "mensaje": f"Orden ejecutada: -{costo_total} PTS en {nodo_row['nombre']} (Ronda {seccion})."
+    }
+
+
+def cerrar_seccion_darkpool(fecha: Optional[str] = None, seccion: Optional[int] = None) -> dict:
+    """
+    Cierra la sección actual, sortea un Evento Global que afecta a TODOS los nodos
+    independientemente (+/- y escalones aleatorios con piso 0), recalcula ranking/tendencias
+    y avanza de ronda (o liquida si era la Ronda 5). 100% idempotente.
+    """
+    import random as _rnd
+    partida = obtener_o_crear_partida_darkpool(fecha)
+    partida_id = partida["id"]
+    fecha_str = partida["fecha"]
+
+    if partida["estado"] == "liquidada":
+        return {"ok": True, "idempotente": True, "estado": "liquidada", "mensaje": "La partida ya fue liquidada."}
+
+    sec_obj = seccion if seccion is not None else int(partida["seccion_actual"])
+    cfg = _darkpool_config()
+
+    with get_db() as conn:
+        # Idempotencia: si ya se ejecutó evento para esta sección, no repetir
+        ev_existente = conn.execute(
+            "SELECT * FROM darkpool_eventos WHERE partida_id = ? AND seccion = ?",
+            (partida_id, sec_obj)
+        ).fetchone()
+        if ev_existente:
+            return {
+                "ok": True,
+                "idempotente": True,
+                "seccion": sec_obj,
+                "evento": dict(ev_existente),
+                "mensaje": f"Sección {sec_obj} ya había sido cerrada previamente."
+            }
+
+        evento = _rnd.choice(cfg["eventos_catalogo"])
+        nodos_rows = conn.execute(
+            "SELECT id, nodo_id, escalones_ocultos, orden_actual FROM darkpool_nodos WHERE partida_id = ? ORDER BY id ASC",
+            (partida_id,)
+        ).fetchall()
+
+        deltas = {}
+        nuevos_niveles = []
+        for r in nodos_rows:
+            signo = _rnd.choice([-1, 1])
+            magnitud = _rnd.randint(cfg["delta_min"], cfg["delta_max"])
+            delta = signo * magnitud
+            deltas[r["nodo_id"]] = delta
+            nuevo_esc = max(0, int(r["escalones_ocultos"]) + delta)
+            nuevos_niveles.append({
+                "id": r["id"],
+                "nodo_id": r["nodo_id"],
+                "orden_anterior": int(r["orden_actual"]),
+                "escalones_ocultos": nuevo_esc,
+            })
+
+        # Ordenar por escalones ocultos DESC (desempate por id ASC)
+        ordenados = sorted(nuevos_niveles, key=lambda x: (-x["escalones_ocultos"], x["id"]))
+        for pos, item in enumerate(ordenados, start=1):
+            ant = item["orden_anterior"]
+            if pos < ant:
+                tendencia = "subio"
+            elif pos > ant:
+                tendencia = "bajo"
+            else:
+                # Si mantuvo posición pero recibió delta positivo/negativo respecto al tablero
+                d = deltas.get(item["nodo_id"], 0)
+                tendencia = "subio" if (pos == 1 and d > 0) else ("bajo" if d < 0 else "igual")
+            conn.execute(
+                """UPDATE darkpool_nodos
+                   SET escalones_ocultos = ?, orden_anterior = ?, orden_actual = ?, tendencia = ?
+                   WHERE id = ?""",
+                (item["escalones_ocultos"], ant, pos, tendencia, item["id"])
+            )
+
+        conn.execute(
+            """INSERT INTO darkpool_eventos (partida_id, seccion, tipo_evento, descripcion, delta_json)
+               VALUES (?, ?, ?, ?, ?)""",
+            (partida_id, sec_obj, evento["tipo"], evento["descripcion"], json.dumps(deltas))
+        )
+
+        if sec_obj < 5:
+            conn.execute(
+                "UPDATE darkpool_partidas SET seccion_actual = ? WHERE id = ?",
+                (sec_obj + 1, partida_id)
+            )
+        conn.commit()
+
+    if sec_obj >= 5:
+        liq = liquidar_darkpool(fecha_str)
+        return {
+            "ok": True,
+            "seccion_cerrada": sec_obj,
+            "evento": {"tipo": evento["tipo"], "descripcion": evento["descripcion"]},
+            "liquidacion": liq,
+            "mensaje": f"Sección 5 cerrada con {evento['tipo']} y jornada liquidada."
+        }
+
+    return {
+        "ok": True,
+        "seccion_cerrada": sec_obj,
+        "siguiente_seccion": sec_obj + 1,
+        "evento": {"tipo": evento["tipo"], "descripcion": evento["descripcion"]},
+        "mensaje": f"Sección {sec_obj} cerrada ({evento['tipo']}). Ahora abierta Ronda {sec_obj + 1}."
+    }
+
+
+def liquidar_darkpool(fecha: Optional[str] = None) -> dict:
+    """
+    Liquida la jornada DARKPOOL: determina el/los nodo(s) ganador(es) con mayor nivel oculto,
+    sortea premio aleatorio ajustado a enteros según participación en escalones y acredita a ganadores.
+    100% idempotente.
+    """
+    import random as _rnd
+    partida = obtener_o_crear_partida_darkpool(fecha)
+    partida_id = partida["id"]
+    if partida["estado"] == "liquidada":
+        return {
+            "ok": True,
+            "idempotente": True,
+            "nodo_ganador": partida.get("nodo_ganador"),
+            "premio_final": int(partida.get("premio_final") or 0),
+        }
+
+    cfg = _darkpool_config()
+    now = f"{partida['fecha']}T{datetime.datetime.now().strftime('%H:%M:%S')}"
+
+    with get_db() as conn:
+        nodos_rows = conn.execute(
+            "SELECT nodo_id, nombre, escalones_ocultos FROM darkpool_nodos WHERE partida_id = ? ORDER BY escalones_ocultos DESC, id ASC",
+            (partida_id,)
+        ).fetchall()
+        if not nodos_rows:
+            return {"ok": False, "error": "sin_nodos"}
+
+        max_esc = int(nodos_rows[0]["escalones_ocultos"])
+        ganadores_nodos = [dict(r) for r in nodos_rows if int(r["escalones_ocultos"]) == max_esc]
+        nombres_ganadores = ",".join(n["nodo_id"] for n in ganadores_nodos)
+
+        premio_base_total = 0
+        premio_final_total = 0
+        pagos_realizados = []
+
+        for g_nodo in ganadores_nodos:
+            ap_rows = conn.execute(
+                """SELECT nick, SUM(escalones) AS total_esc
+                   FROM darkpool_apuestas
+                   WHERE partida_id = ? AND nodo_id = ?
+                   GROUP BY nick""",
+                (partida_id, g_nodo["nodo_id"])
+            ).fetchall()
+            total_esc_apostados = sum(int(r["total_esc"]) for r in ap_rows)
+            if total_esc_apostados <= 0:
+                continue  # Nadie apostó a este nodo ganador -> desierto
+
+            premio_base = _rnd.randint(cfg["premio_min"], cfg["premio_max"])
+            premio_base_total += premio_base
+
+            for ap in ap_rows:
+                nk = ap["nick"]
+                esc_j = int(ap["total_esc"])
+                proporcion = esc_j / total_esc_apostados
+                premio_j = max(1, round(premio_base * proporcion))
+                premio_final_total += premio_j
+
+                j_row = conn.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nk,)).fetchone()
+                if j_row:
+                    nuevo_saldo = int(j_row["puntos"]) + premio_j
+                    conn.execute(
+                        """UPDATE jugadores
+                           SET puntos = puntos + ?, total_ganados = total_ganados + ?, ultima_actividad = ?
+                           WHERE nick = ?""",
+                        (premio_j, premio_j, now, nk)
+                    )
+                    conn.execute(
+                        """INSERT INTO historial_transacciones
+                           (timestamp, nick, tipo_evento, descripcion, variacion_pts, saldo_resultante)
+                           VALUES (?, ?, 'DARKPOOL_PREMIO', ?, ?, ?)""",
+                        (now, nk, f"DARKPOOL Ganador ({g_nodo['nombre']})", premio_j, nuevo_saldo)
+                    )
+                    pagos_realizados.append({"nick": nk, "nodo": g_nodo["nombre"], "premio": premio_j})
+
+        conn.execute(
+            """UPDATE darkpool_partidas
+               SET estado = 'liquidada', nodo_ganador = ?, premio_base = ?, premio_final = ?
+               WHERE id = ?""",
+            (nombres_ganadores, premio_base_total, premio_final_total, partida_id)
+        )
+        conn.commit()
+
+    try:
+        exportar_ranking_json()
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "nodo_ganador": nombres_ganadores,
+        "premio_base": premio_base_total,
+        "premio_final": premio_final_total,
+        "pagos": pagos_realizados,
+    }
+
+
+def obtener_estado_darkpool_admin(fecha: Optional[str] = None) -> dict:
+    """Resumen administrativo de DARKPOOL (incluye conteo de apuestas y estado de rondas)."""
+    sincronizar_rondas_darkpool_por_horario(fecha)
+    partida = obtener_o_crear_partida_darkpool(fecha)
+    partida_id = partida["id"]
+    cfg = _darkpool_config()
+    with get_db() as conn:
+        nodos = [dict(r) for r in conn.execute(
+            "SELECT nodo_id, nombre, color, escalones_ocultos, orden_actual, tendencia FROM darkpool_nodos WHERE partida_id = ? ORDER BY orden_actual ASC",
+            (partida_id,)
+        ).fetchall()]
+        stats = conn.execute(
+            "SELECT COUNT(*) AS total_apuestas, COALESCE(SUM(puntos_gastados), 0) AS total_puntos FROM darkpool_apuestas WHERE partida_id = ?",
+            (partida_id,)
+        ).fetchone()
+        eventos = [dict(r) for r in conn.execute(
+            "SELECT seccion, tipo_evento, descripcion, delta_json, created_at FROM darkpool_eventos WHERE partida_id = ? ORDER BY seccion ASC",
+            (partida_id,)
+        ).fetchall()]
+    return {
+        "ok": True,
+        "partida": partida,
+        "costos_por_ronda": cfg["costo_por_ronda"],
+        "horarios_cierre": cfg["horarios_cierre"],
+        "nodos": nodos,
+        "total_apuestas": int(stats["total_apuestas"]) if stats else 0,
+        "total_puntos_pozo": int(stats["total_puntos"]) if stats else 0,
+        "eventos": eventos,
+    }
 
 
 

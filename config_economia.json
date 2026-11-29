@@ -33,5 +33,25 @@
     "puntos_por_voto_encuesta": 1,
     "puntos_por_trivia_correcta": 10,
     "puntos_por_criptico_resuelto": 10
+  },
+  "darkpool": {
+    "nodos": [
+      { "id": "carmesi", "nombre": "Nodo Carmesí", "color": "#f43f5e" },
+      { "id": "cian", "nombre": "Nodo Cian", "color": "#06b6d4" },
+      { "id": "ambar", "nombre": "Nodo Ámbar", "color": "#f59e0b" },
+      { "id": "violeta", "nombre": "Nodo Violeta", "color": "#a855f7" },
+      { "id": "negro", "nombre": "Nodo Negro", "color": "#000000" }
+    ],
+    "costo_por_ronda": [5, 10, 15, 20, 30],
+    "horarios_cierre": ["11:00", "14:00", "17:00", "20:00", "22:30"],
+    "premio_rango": { "min": 15, "max": 120 },
+    "evento_delta_rango": { "min": 3, "max": 15 },
+    "eventos_catalogo": [
+      { "tipo": "Sobrecarga", "descripcion": "Pico de tensión en la red: todos los nodos sufren alteraciones impredecibles." },
+      { "tipo": "Cortocircuito", "descripcion": "Fallo en cascada en el DARKPOOL: algunos nodos caen y otros absorben energía." },
+      { "tipo": "Interferencia", "descripcion": "Ruido cuántico en los canales: las posiciones de los nodos se sacuden." },
+      { "tipo": "Pulso Fantasma", "descripcion": "Inyección anónima en la red oscura altera todos los nodos simultáneamente." },
+      { "tipo": "Hecatombe en la Red", "descripcion": "Tormenta eléctrica total sobre los 5 nodos del sistema." }
+    ]
   }
 }

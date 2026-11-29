@@ -513,6 +513,62 @@ CREATE TABLE IF NOT EXISTS chat_moderacion_config (
 INSERT OR IGNORE INTO chat_moderacion_config (id, palabras_censuradas, chat_habilitado)
 VALUES (1, '', 1);
 
+-- ============================================================================
+-- 🃏 DARKPOOL — JUEGO DIARIO DE PUJAS SILENCIOSAS EN 5 RONDAS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS darkpool_partidas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha TEXT NOT NULL UNIQUE,               -- 'YYYY-MM-DD'
+    seccion_actual INTEGER NOT NULL DEFAULT 1, -- 1..5
+    estado TEXT NOT NULL DEFAULT 'abierta' CHECK(estado IN ('abierta', 'liquidada')),
+    nodo_ganador TEXT DEFAULT NULL,           -- ej. 'carmesi' o 'carmesi,negro' si empate
+    premio_base INTEGER DEFAULT 0,
+    premio_final INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS darkpool_nodos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+    nodo_id TEXT NOT NULL,
+    nombre TEXT NOT NULL,
+    color TEXT NOT NULL,
+    escalones_ocultos INTEGER NOT NULL DEFAULT 0,
+    orden_anterior INTEGER NOT NULL DEFAULT 1,
+    orden_actual INTEGER NOT NULL DEFAULT 1,
+    tendencia TEXT NOT NULL DEFAULT 'igual' CHECK(tendencia IN ('subio', 'bajo', 'igual')),
+    UNIQUE(partida_id, nodo_id)
+);
+
+CREATE TABLE IF NOT EXISTS darkpool_apuestas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+    seccion INTEGER NOT NULL CHECK(seccion BETWEEN 1 AND 5),
+    nick TEXT NOT NULL,
+    nodo_id TEXT NOT NULL,
+    escalones INTEGER NOT NULL CHECK(escalones >= 1),
+    puntos_gastados INTEGER NOT NULL CHECK(puntos_gastados >= 1),
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS darkpool_eventos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id INTEGER NOT NULL REFERENCES darkpool_partidas(id) ON DELETE CASCADE,
+    seccion INTEGER NOT NULL CHECK(seccion BETWEEN 1 AND 5),
+    tipo_evento TEXT NOT NULL,
+    descripcion TEXT NOT NULL,
+    delta_json TEXT NOT NULL,                 -- JSON {"carmesi": -8, ...}
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(partida_id, seccion)
+);
+
+CREATE INDEX IF NOT EXISTS idx_darkpool_partidas_fecha ON darkpool_partidas(fecha);
+CREATE INDEX IF NOT EXISTS idx_darkpool_nodos_partida ON darkpool_nodos(partida_id);
+CREATE INDEX IF NOT EXISTS idx_darkpool_apuestas_partida ON darkpool_apuestas(partida_id, seccion);
+CREATE INDEX IF NOT EXISTS idx_darkpool_apuestas_nick ON darkpool_apuestas(partida_id, nick);
+CREATE INDEX IF NOT EXISTS idx_darkpool_eventos_partida ON darkpool_eventos(partida_id);
+
 
 
 

@@ -73,7 +73,8 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     # ── Whitelist de rutas estáticas públicas (todo lo demás devuelve 404) ──
     _STATIC_WHITELIST = frozenset({
-        '/', '/index.html', '/trivia.html', '/criptico.html',
+        '/', '/index.html', '/trivia.html', '/criptico.html', '/darkpool.html',
+        '/config_economia.json',
         '/manifest.json', '/service-worker.js', '/offline.html',
         '/favicon.ico', '/robots.txt',
     })
@@ -95,6 +96,15 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
     def _is_admin(self, params=None):
         """Valida que la petición provenga del Administrador autorizado (delega a _check_admin_token)."""
         return self._check_admin_token(params)
+
+    def _extraer_session_token(self, params=None) -> str:
+        """Extrae Bearer token del header Authorization o de params['session_token']."""
+        auth_hdr = self.headers.get('Authorization', '')
+        if auth_hdr.lower().startswith('bearer '):
+            return auth_hdr[7:].strip()
+        if params:
+            return _safe_str(params.get('session_token'))
+        return ''
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -605,6 +615,26 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(res, 200)
             return
 
+
+        # ── 🃏 DARKPOOL GET /api/darkpool/estado ─────────────────────────────
+        if parsed.path == '/api/darkpool/estado':
+            tok = self._extraer_session_token(params)
+            sesion = gestor_db.validar_session_token(tok) if tok else None
+            nick = sesion['nick'] if sesion else None
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.obtener_estado_darkpool_publico(nick=nick, fecha=fecha)
+            self._send_json(res, 200)
+            return
+
+        # ── 🃏 DARKPOOL GET /api/admin/darkpool/estado ───────────────────────
+        if parsed.path == '/api/admin/darkpool/estado':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.obtener_estado_darkpool_admin(fecha=fecha)
+            self._send_json(res, 200)
+            return
 
         # ─── ARCHIVOS ESTÁTICOS ───────────────────────────────────────────────
         # Bloquear acceso a archivos fuera del whitelist (evita exponer .env, .db, server.py, etc.)
@@ -2002,6 +2032,60 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             palabras = _safe_str(params.get('palabras'))
             nuevas = gestor_db.obtener_o_actualizar_palabras_censuradas(nuevas_palabras=palabras)
             self._send_json({'ok': True, 'palabras_censuradas': nuevas}, 200)
+            return
+
+        # ── 🃏 DARKPOOL POST /api/darkpool/apostar ───────────────────────────
+        if parsed.path == '/api/darkpool/apostar':
+            tok = self._extraer_session_token(params)
+            sesion = gestor_db.validar_session_token(tok)
+            if not sesion:
+                self._send_json({
+                    'ok': False,
+                    'error': 'sesion_invalida',
+                    'mensaje': 'Tu sesión expiró o no es válida. Vuelve a iniciar sesión para apostar.'
+                }, 401)
+                return
+            nodo_id = _safe_str(params.get('nodo_id'))
+            escalones = _safe_int(params.get('escalones'), 0)
+            res = gestor_db.registrar_apuesta_darkpool(sesion['nick'], nodo_id, escalones)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
+        # ── 🃏 DARKPOOL POST /api/darkpool/cerrar_seccion ────────────────────
+        if parsed.path == '/api/darkpool/cerrar_seccion':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            fecha = _safe_str(params.get('fecha')) or None
+            sec_raw = params.get('seccion')
+            seccion = _safe_int(sec_raw, 0) if sec_raw not in (None, '') else None
+            res = gestor_db.cerrar_seccion_darkpool(fecha=fecha, seccion=seccion)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
+        # ── 🃏 DARKPOOL POST /api/darkpool/liquidar ──────────────────────────
+        if parsed.path == '/api/darkpool/liquidar':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.liquidar_darkpool(fecha=fecha)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
+        # ── 🃏 DARKPOOL POST /api/admin/darkpool/horarios ────────────────────
+        if parsed.path == '/api/admin/darkpool/horarios':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            horarios = params.get('horarios')
+            if isinstance(horarios, str):
+                try:
+                    horarios = json.loads(horarios)
+                except Exception:
+                    horarios = [x.strip() for x in horarios.split(',') if x.strip()]
+            res = gestor_db.guardar_horarios_darkpool(horarios if isinstance(horarios, list) else [])
+            self._send_json(res, 200 if res.get('ok') else 400)
             return
 
         self._send_json({"ok": False, "error": "endpoint_no_encontrado"}, 404)

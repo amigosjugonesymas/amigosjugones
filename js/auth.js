@@ -237,7 +237,7 @@
         if (data.ok) {
           // Construir sesión desde la respuesta
           const sessionData = {
-            session_token: 'sqlite_' + Date.now(),
+            session_token: data.session?.session_token || data.session_token || ('sqlite_' + Date.now()),
             nick: data.session?.nick || (nick || '').trim(),
             telefono: phone.trim(),
             puntos: data.session?.puntos || 0,

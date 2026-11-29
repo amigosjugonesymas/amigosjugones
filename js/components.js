@@ -7,6 +7,7 @@ const NAV_ITEMS = [
     { id: 'inicio', icon: '🏠', label: 'Inicio', url: 'index.html', section: 'Principal' },
     { id: 'criptico', icon: '🧠', label: 'Críptico del Día', url: 'criptico.html', section: 'Principal' },
     { id: 'trivia', icon: '🧩', label: 'Trivia Geek', url: 'trivia.html', section: 'Principal' },
+    { id: 'darkpool', icon: '🃏', label: 'DARKPOOL', url: 'darkpool.html', section: 'Principal' },
     { id: 'juegos', icon: '🎮', label: 'Juegos & Arcade', url: 'juegos.html', section: 'Principal' },
     { id: 'torneos', icon: '🏆', label: 'Torneos BGA', url: 'torneos.html', section: 'Comunidad', cat: 'competencia' },
     { id: 'concursos', icon: '🥇', label: 'Concursos', url: 'concursos.html', section: 'Comunidad', cat: 'competencia' },
@@ -31,7 +32,8 @@ const INTERNAL_PAGE_MAP = {
     'carrera.html': { id: 'carrera', icon: '🏎️', label: 'Circuito Carrera' },
     'pelea.html': { id: 'pelea', icon: '⚔️', label: 'Cyber Ninja (Dohyō)' },
     'criptico.html': { id: 'criptico', icon: '🧠', label: 'Críptico del Día' },
-    'trivia.html': { id: 'trivia', icon: '🧩', label: 'Trivia Geek del Día' }
+    'trivia.html': { id: 'trivia', icon: '🧩', label: 'Trivia Geek del Día' },
+    'darkpool.html': { id: 'darkpool', icon: '🃏', label: 'DARKPOOL' }
 };
 
 /**
