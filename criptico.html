@@ -741,8 +741,9 @@
             function actualizarFallos() {
                 const box = document.getElementById('box-fallos');
                 const list = document.getElementById('list-fallos');
+                const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
                 box.style.display = 'flex';
-                list.innerHTML = intentosFallidos.map(f => `<span class="attempt-chip">${f}</span>`).join('');
+                list.innerHTML = intentosFallidos.map(f => `<span class="attempt-chip">${_esc(f)}</span>`).join('');
             }
 
             function mostrarVictoria(data) {
@@ -826,8 +827,8 @@
 
             // Reactivar cuando el usuario inicie sesión desde el modal
             window.addEventListener('aj:auth-changed', verificarAccesoYArrancar);
-            if (window.AuthManager && typeof window.AuthManager.on === 'function') {
-                window.AuthManager.on('auth', verificarAccesoYArrancar);
+            if (window.AuthManager && typeof window.AuthManager.onAuthChange === 'function') {
+                window.AuthManager.onAuthChange(verificarAccesoYArrancar);
             }
         })();
     </script>

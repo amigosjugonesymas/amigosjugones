@@ -554,9 +554,10 @@
                     btn.type = 'button';
                     btn.className = 'btn-option';
                     btn.id = `btn-opt-${letter}`;
+                    const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
                     btn.innerHTML = `
                         <div class="opt-letter">${letter}</div>
-                        <span>${opts[letter]}</span>
+                        <span>${_esc(opts[letter])}</span>
                     `;
                     btn.onclick = () => responderOpcion(letter);
                     container.appendChild(btn);
@@ -664,13 +665,15 @@
                     if (data.acierto) {
                         icono.textContent = '🎉';
                         titulo.textContent = '¡RESPUESTA CORRECTA!';
-                        detalle.innerHTML = `¡Acertaste la opción <strong>${data.respuesta_correcta}</strong> en tan solo <strong>${segundos} segundos</strong>! Puntos acreditados.`;
+                        const _escR = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+                        detalle.innerHTML = `¡Acertaste la opción <strong>${_escR(data.respuesta_correcta)}</strong> en tan solo <strong>${segundos} segundos</strong>! Puntos acreditados.`;
                         ptsEl.textContent = `+${data.pts_ganados || 10} PTS`;
                         rachaEl.textContent = `🔥 Racha: ${data.racha_actual || 1} días consecutivos${data.bono_racha > 0 ? " (¡Bono Semanal +10 PTS!)" : ""}`;
                     } else {
                         icono.textContent = '🛡️';
                         titulo.textContent = 'CASI... PERO NO';
-                        detalle.innerHTML = `La respuesta correcta era la opción <strong>${data.respuesta_correcta}</strong>. Recuerda: en la trivia tu racha <strong>no se rompe</strong> por fallar. ¡Vuelve mañana por la revancha!`;
+                        const _escR = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+                        detalle.innerHTML = `La respuesta correcta era la opción <strong>${_escR(data.respuesta_correcta)}</strong>. Recuerda: en la trivia tu racha <strong>no se rompe</strong> por fallar. ¡Vuelve mañana por la revancha!`;
                         ptsEl.textContent = '0 PTS';
                         rachaEl.textContent = `🔥 Racha protegida: ${data.racha_actual || 1} días activos`;
                     }
@@ -731,8 +734,8 @@
 
             // Reactivar cuando el usuario inicie sesión desde el modal
             window.addEventListener('aj:auth-changed', verificarAccesoYArrancar);
-            if (window.AuthManager && typeof window.AuthManager.on === 'function') {
-                window.AuthManager.on('auth', verificarAccesoYArrancar);
+            if (window.AuthManager && typeof window.AuthManager.onAuthChange === 'function') {
+                window.AuthManager.onAuthChange(verificarAccesoYArrancar);
             }
         })();
     </script>
