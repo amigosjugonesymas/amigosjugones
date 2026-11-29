@@ -15,7 +15,7 @@
 
   // URLs oficiales de Google Apps Script
   var ORQUESTADOR_URL = 'https://script.google.com/macros/s/AKfycbzYRXiS0j2gBLGDVKexjz_ke7GCSLrD_H9DCVPvPn4FewukHYzHInLOM7Yknsa8f5oyLQ/exec';
-  var ADMIN_PANEL_URL = 'https://script.google.com/macros/s/AKfycbxn4gWMmLWO3GnToKrgspHBTcuLMQc-J4OwmCaDK7zxA8G67JQtSt6880M_45MNOQMmBQ/exec';
+  var ADMIN_PANEL_URL = 'https://script.google.com/macros/s/AKfycbx0JqubM0KjiDINe6J8brUz9y1XDswMzC7aRbPhsue5zZSP0LFQEt-gaArzFSxu9ntYHw/exec';
 
   // URL del backend Python: en local usa localhost:8877; en producción apunta a Render Cloud oficial
   var PROD_API_URL = 'https://amigosjugones.onrender.com';
