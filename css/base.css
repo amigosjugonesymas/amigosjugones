@@ -137,7 +137,9 @@ body::before {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 1.5vh 20px 1vh;
+  padding: 14px 20px 12px;
+  min-height: 74px;
+  flex-shrink: 0;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   transition: background var(--transition);
@@ -185,12 +187,13 @@ body::before {
 }
 
 .sidebar-nav {
-  flex: 1;
-  padding: 0.8vh 0;
+  flex: 1 0 auto;
+  padding: 8px 0;
 }
 
 .sidebar-footer {
   padding: 10px 14px;
+  flex-shrink: 0;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
