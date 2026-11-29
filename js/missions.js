@@ -30,7 +30,7 @@ let dynamicAttackMissions = null;
 async function fetchDynamicMisiones() {
   try {
     const orqUrl = (window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL)
-      || "https://script.google.com/macros/s/AKfycbzYRXiS0j2gBLGDVKexjz_ke7GCSLrD_H9DCVPvPn4FewukHYzHInLOM7Yknsa8f5oyLQ/exec";
+      || "https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec";
     const url = `${orqUrl}?action=misiones_get`;
     const res = await fetch(url);
     const data = await res.json();

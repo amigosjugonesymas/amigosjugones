@@ -121,6 +121,38 @@ function obtenerOCrearSubcarpeta(parentFolder, nombreSubcarpeta) {
 }
 
 /**
+ * 📅 Obtiene (o crea) la subcarpeta del día actual dentro de CAPTURAS_LUNARA.
+ * Estructura: CAPTURAS_LUNARA / 2026-11-29 / archivo.png
+ * Cada día genera su propia carpeta; al terminar de compartir simplemente la borras.
+ */
+function obtenerCarpetaDia() {
+  // Obtener la carpeta raíz de capturas
+  let capturasFolder;
+  if (CONFIG.CAPTURAS_FOLDER_ID) {
+    try {
+      capturasFolder = DriveApp.getFolderById(CONFIG.CAPTURAS_FOLDER_ID);
+    } catch (e) {
+      Logger.log("Aviso: Fallback buscando CAPTURAS_LUNARA por nombre.");
+    }
+  }
+  if (!capturasFolder) {
+    const parentFolder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
+    capturasFolder = obtenerOCrearSubcarpeta(parentFolder, CONFIG.SUBFOLDER_CAPTURAS);
+  }
+
+  // Nombre de la subcarpeta del día en zona horaria Argentina (UTC-3)
+  const ahora = new Date();
+  const offsetMs = -3 * 60 * 60 * 1000;
+  const localDate = new Date(ahora.getTime() + offsetMs);
+  const yyyy = localDate.getUTCFullYear();
+  const mm = String(localDate.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(localDate.getUTCDate()).padStart(2, "0");
+  const nombreDia = `${yyyy}-${mm}-${dd}`;
+
+  return obtenerOCrearSubcarpeta(capturasFolder, nombreDia);
+}
+
+/**
  * ── 1. ENTRADA HTTP PRINCIPAL (Mini-API) ──────────────────────────────────
  * Atiende las peticiones GET y POST desde el frontend y la asistente Lunara.
  */
@@ -1000,19 +1032,7 @@ function handleGuardarCapturaDrive(p) {
     const rawName = p.file_name || p.filename || `captura_torneo_${Date.now()}.png`;
     const fileName = rawName.endsWith(".png") ? rawName : `${rawName}.png`;
 
-    let targetFolder = null;
-    if (CONFIG.CAPTURAS_FOLDER_ID) {
-      try {
-        targetFolder = DriveApp.getFolderById(CONFIG.CAPTURAS_FOLDER_ID);
-      } catch (e) {
-        Logger.log("Aviso: Fallback buscando subcarpeta CAPTURAS_LUNARA por nombre");
-      }
-    }
-    if (!targetFolder) {
-      const parentFolder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
-      targetFolder = obtenerOCrearSubcarpeta(parentFolder, CONFIG.SUBFOLDER_CAPTURAS);
-    }
-
+    const targetFolder = obtenerCarpetaDia();
     const blob = Utilities.newBlob(imageBytes, "image/png", fileName);
     const file = targetFolder.createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1326,14 +1346,8 @@ function handleLunaraCaptura(p) {
         { clave: "Superviviente", label: "🌱 SUPERVIVIENTE", rango: "< 500 msj", color: "#86efac", badgeColor: "#16a34a" }
       ];
 
-      // Obtener carpeta de destino una sola vez
-      let mslFolder;
-      if (CONFIG.CAPTURAS_FOLDER_ID) {
-        try { mslFolder = DriveApp.getFolderById(CONFIG.CAPTURAS_FOLDER_ID); } catch (e) { }
-      }
-      if (!mslFolder) {
-        mslFolder = obtenerOCrearSubcarpeta(DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID), CONFIG.SUBFOLDER_CAPTURAS);
-      }
+      // Obtener carpeta del día una sola vez (CAPTURAS_LUNARA / YYYY-MM-DD)
+      const mslFolder = obtenerCarpetaDia();
 
       const capturas = [];
       CATS.forEach(cat => {
@@ -1386,19 +1400,8 @@ function handleLunaraCaptura(p) {
   const svgContent = construirSvgAmoled(titulo, subtitulo, badge, icono, filas, fechaStr);
   const fileName = `captura_lunara_${tipo}_${Date.now()}.png`;
 
-  // Subir a Google Drive en la subcarpeta dedicada CAPTURAS_LUNARA
-  let targetFolder;
-  if (CONFIG.CAPTURAS_FOLDER_ID) {
-    try {
-      targetFolder = DriveApp.getFolderById(CONFIG.CAPTURAS_FOLDER_ID);
-    } catch (eFolder) {
-      Logger.log("Aviso: No se pudo abrir CAPTURAS_FOLDER_ID directo, usando fallback por nombre.");
-    }
-  }
-  if (!targetFolder) {
-    const parentFolder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
-    targetFolder = obtenerOCrearSubcarpeta(parentFolder, CONFIG.SUBFOLDER_CAPTURAS);
-  }
+  // Subir a Google Drive en la subcarpeta del día dentro de CAPTURAS_LUNARA
+  const targetFolder = obtenerCarpetaDia();
 
   const resGuardado = guardarSvgEnDrive(svgContent, fileName, targetFolder);
 
