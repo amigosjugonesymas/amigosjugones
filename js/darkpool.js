@@ -422,8 +422,41 @@
       box.innerHTML = '<p class="dp-muted">Aún no ha saltado ningún Evento Global hoy. Se dispara al cierre de cada ronda.</p>';
       return;
     }
+    const nodoMeta = {};
+    (data.nodos || []).forEach(n => {
+      const raw = String(n.nombre || n.nodo_id || '').trim();
+      const parts = raw.split(/\s+/);
+      const shortName = parts.length > 1 ? parts.slice(1).join(' ') : raw;
+      const th = getNodoTheme(n.nodo_id, n.color);
+      nodoMeta[n.nodo_id] = { shortName, color: th.color };
+    });
+    const fallbackMeta = {
+      carmesi: { shortName: 'Carmesí', color: '#f43f5e' },
+      cian: { shortName: 'Cian', color: '#22d3ee' },
+      ambar: { shortName: 'Ámbar', color: '#fbbf24' },
+      violeta: { shortName: 'Violeta', color: '#c084fc' },
+      negro: { shortName: 'Negro', color: '#e2e8f0' }
+    };
+
     box.innerHTML = `<div class="dp-ev-grid">${evs.slice().reverse().map(ev => {
       const th = getEventoTheme(ev.tipo_evento);
+      const efectos = ev.efectos || {};
+      const ordenIds = ['carmesi', 'cian', 'ambar', 'violeta', 'negro'];
+      const keys = Object.keys(efectos).sort((a, b) => {
+        const ia = ordenIds.indexOf(a);
+        const ib = ordenIds.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      const chipsHtml = keys.length
+        ? `<div class="dp-ev-effects">${keys.map(nid => {
+            const dir = efectos[nid];
+            const meta = nodoMeta[nid] || fallbackMeta[nid] || { shortName: nid, color: '#94a3b8' };
+            const arrow = dir === 'subio' ? '▲' : (dir === 'bajo' ? '▼' : '—');
+            const dirCls = dir === 'subio' ? 'dp-ev-chip-up' : (dir === 'bajo' ? 'dp-ev-chip-down' : 'dp-ev-chip-flat');
+            return `<span class="dp-ev-chip"><span class="dp-ev-chip-dot" style="background:${esc(meta.color)};"></span>${esc(meta.shortName)} <span class="${dirCls}">${arrow}</span></span>`;
+          }).join('')}</div>`
+        : '';
+
       return `
         <article class="dp-ev-card" style="--ev-border:${th.border}; --ev-glow:${th.glow}; --ev-text:${th.text}; background-image:${th.bg};">
           <div class="dp-ev-top">
@@ -435,6 +468,7 @@
             <div class="dp-ev-title">${esc(ev.tipo_evento)}</div>
           </div>
           <p class="dp-ev-desc">${esc(ev.descripcion)}</p>
+          ${chipsHtml}
         </article>
       `;
     }).join('')}</div>`;

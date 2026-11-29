@@ -5473,13 +5473,32 @@ def obtener_estado_darkpool_publico(nick: Optional[str] = None, fecha: Optional[
         nodos_publicos = [dict(r) for r in nodos_rows]
 
         eventos_rows = conn.execute(
-            """SELECT seccion, tipo_evento, descripcion, created_at
+            """SELECT seccion, tipo_evento, descripcion, delta_json, created_at
                FROM darkpool_eventos
                WHERE partida_id = ?
                ORDER BY seccion ASC""",
             (partida_id,)
         ).fetchall()
-        eventos_publicos = [dict(r) for r in eventos_rows]
+        eventos_publicos = []
+        for r in eventos_rows:
+            ev_dict = {
+                "seccion": r["seccion"],
+                "tipo_evento": r["tipo_evento"],
+                "descripcion": r["descripcion"],
+                "created_at": r["created_at"],
+                "efectos": {},
+            }
+            try:
+                raw_deltas = json.loads(r["delta_json"] or "{}")
+                if isinstance(raw_deltas, dict):
+                    # Solo exponemos la dirección ("subio" | "bajo" | "igual"), NUNCA los números
+                    ev_dict["efectos"] = {
+                        nid: ("subio" if float(val) > 0 else ("bajo" if float(val) < 0 else "igual"))
+                        for nid, val in raw_deltas.items()
+                    }
+            except Exception:
+                pass
+            eventos_publicos.append(ev_dict)
 
         mis_apuestas = []
         mis_resumen = {}
