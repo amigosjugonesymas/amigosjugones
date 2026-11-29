@@ -79,10 +79,96 @@
     }
   }
 
+  function getNodoTheme(nodoId, apiColor) {
+    const map = {
+      carmesi: {
+        color: '#f43f5e',
+        border: 'rgba(244, 63, 94, 0.52)',
+        glow: 'rgba(244, 63, 94, 0.45)',
+        text: '#fda4af',
+        bg: 'linear-gradient(175deg, rgba(65, 12, 26, 0.72) 0%, rgba(16, 7, 14, 0.96) 100%)'
+      },
+      cian: {
+        color: '#22d3ee',
+        border: 'rgba(34, 211, 238, 0.52)',
+        glow: 'rgba(34, 211, 238, 0.42)',
+        text: '#67e8f9',
+        bg: 'linear-gradient(175deg, rgba(10, 48, 62, 0.72) 0%, rgba(6, 15, 22, 0.96) 100%)'
+      },
+      ambar: {
+        color: '#fbbf24',
+        border: 'rgba(245, 158, 11, 0.55)',
+        glow: 'rgba(245, 158, 11, 0.42)',
+        text: '#fcd34d',
+        bg: 'linear-gradient(175deg, rgba(72, 48, 10, 0.72) 0%, rgba(20, 14, 5, 0.96) 100%)'
+      },
+      violeta: {
+        color: '#c084fc',
+        border: 'rgba(168, 85, 247, 0.55)',
+        glow: 'rgba(168, 85, 247, 0.45)',
+        text: '#d8b4fe',
+        bg: 'linear-gradient(175deg, rgba(46, 16, 76, 0.72) 0%, rgba(13, 8, 24, 0.96) 100%)'
+      },
+      negro: {
+        color: '#e2e8f0',
+        border: 'rgba(226, 232, 240, 0.52)',
+        glow: 'rgba(226, 232, 240, 0.35)',
+        text: '#f1f5f9',
+        bg: 'linear-gradient(175deg, rgba(24, 26, 36, 0.85) 0%, rgba(5, 6, 10, 0.98) 100%)'
+      }
+    };
+    return map[nodoId] || {
+      color: apiColor || '#38bdf8',
+      border: 'rgba(56, 189, 248, 0.5)',
+      glow: 'rgba(56, 189, 248, 0.4)',
+      text: '#bae6fd',
+      bg: 'linear-gradient(175deg, rgba(16, 24, 48, 0.78) 0%, rgba(8, 10, 20, 0.96) 100%)'
+    };
+  }
+
+  function getNodoIconSvg(nodoId) {
+    switch (nodoId) {
+      case 'carmesi':
+        return `<svg viewBox="0 0 64 64" fill="none" stroke="#fb7185" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="18,14 46,14 58,28 32,54 6,28" fill="rgba(244,63,94,0.14)"/>
+          <polyline points="6,28 58,28"/>
+          <polyline points="18,14 24,28 32,54 40,28 46,14"/>
+          <polyline points="24,28 32,14 40,28"/>
+        </svg>`;
+      case 'cian':
+        return `<svg viewBox="0 0 64 64" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="32,8 54,20 54,44 32,56 10,44 10,20" fill="rgba(34,211,238,0.10)"/>
+          <polygon points="32,18 44,25 44,39 32,46 20,39 20,25" fill="#22d3ee" stroke="#a5f3fc" stroke-width="1.5"/>
+        </svg>`;
+      case 'ambar':
+        return `<svg viewBox="0 0 64 64" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="32,10 56,50 8,50" fill="rgba(251,191,36,0.12)"/>
+        </svg>`;
+      case 'violeta':
+        return `<svg viewBox="0 0 64 64" fill="none" stroke="#c084fc" stroke-width="2.5" aria-hidden="true">
+          <circle cx="32" cy="32" r="22" stroke-opacity="0.7"/>
+          <circle cx="32" cy="32" r="14" stroke-opacity="0.9"/>
+          <circle cx="32" cy="32" r="6" fill="rgba(192,132,252,0.28)" stroke="#e9d5ff"/>
+          <circle cx="14" cy="20" r="3" fill="#e9d5ff" stroke="none"/>
+          <circle cx="48" cy="46" r="2.6" fill="#e9d5ff" stroke="none"/>
+        </svg>`;
+      case 'negro':
+      default:
+        return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="22" fill="rgba(0,0,0,0.65)" stroke="rgba(226,232,240,0.35)" stroke-width="1.5"/>
+          <path d="M32 14c10 0 18 8 18 18s-8 18-18 18" stroke="#f1f5f9" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M32 50c-10 0-18-8-18-18s8-18 18-18" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M32 20c7 0 12 5 12 12s-5 12-12 12" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M32 44c-7 0-12-5-12-12s5-12 12-12" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="5" fill="#020617" stroke="#f8fafc" stroke-width="2"/>
+        </svg>`;
+    }
+  }
+
   function renderTendenciaBadge(tendencia) {
-    if (tendencia === 'subio') return '<span class="dp-trend dp-up">▲ Subió</span>';
-    if (tendencia === 'bajo') return '<span class="dp-trend dp-down">▼ Bajó</span>';
-    return '<span class="dp-trend dp-flat">— Estable</span>';
+    if (tendencia === 'subio') return '<span class="dp-trend dp-up">▲ SUBIÓ</span>';
+    if (tendencia === 'bajo') return '<span class="dp-trend dp-down">▼ BAJÓ</span>';
+    return '<span class="dp-trend dp-flat">— ESTABLE</span>';
   }
 
   function renderNodos(data) {
@@ -94,32 +180,38 @@
       const isNegro = n.nodo_id === 'negro';
       const selected = n.nodo_id === state.selectedNodoId && data.estado === 'abierta';
       const mio = misResumen[n.nodo_id];
-      const mioHtml = mio
-        ? `<div class="dp-nodo-mio">📌 Tu orden: <strong>${mio.escalones} esc.</strong> · ${mio.puntos_gastados} PTS</div>`
-        : `<div class="dp-nodo-mio dp-nodo-mio-empty">Sin órdenes tuyas hoy</div>`;
+      const mioPill = mio
+        ? `<span class="dp-nodo-mio-pill" title="${mio.puntos_gastados} PTS">📌 ${mio.escalones} esc.</span>`
+        : '<span></span>';
 
-      const borderCol = isNegro ? '#94a3b8' : n.color;
-      const bgStyle = isNegro
-        ? 'background: linear-gradient(160deg, #07070f 0%, #0d0d1a 100%);'
-        : `background: linear-gradient(160deg, #0a0818 0%, #0d0b1e 100%);`;
+      const theme = getNodoTheme(n.nodo_id, n.color);
+      const rawName = String(n.nombre || n.nodo_id || '');
+      const parts = rawName.trim().split(/\s+/);
+      const kicker = parts.length > 1 ? parts[0] : 'NODO';
+      const mainName = parts.length > 1 ? parts.slice(1).join(' ') : rawName;
+      const cornerArrow = n.tendencia === 'subio'
+        ? '<span class="dp-corner-arrow up" aria-hidden="true">↗</span>'
+        : (n.tendencia === 'bajo' ? '<span class="dp-corner-arrow down" aria-hidden="true">↘</span>' : '');
 
       return `
         <button type="button"
                 class="dp-nodo-card ${selected ? 'dp-nodo-selected' : ''} ${isNegro ? 'dp-nodo-negro' : ''}"
                 data-nodo="${esc(n.nodo_id)}"
-                style="--nodo-color: ${esc(borderCol)}; ${bgStyle}">
-          <div class="dp-card-banner"></div>
-          <div class="dp-card-body">
-            <div class="dp-nodo-top">
-              <span class="dp-nodo-pos">#${Number(n.orden_actual) || '-'}</span>
-              ${renderTendenciaBadge(n.tendencia)}
-            </div>
-            <div class="dp-nodo-name">
-              <span class="dp-nodo-dot" style="background:${esc(n.color)}; ${isNegro ? 'border:1px solid #cbd5e1;' : ''}"></span>
-              <span>${esc(n.nombre)}</span>
-            </div>
-            <div class="dp-card-divider"></div>
-            ${mioHtml}
+                style="--nodo-color: ${esc(theme.color)}; --nodo-border: ${esc(theme.border)}; --nodo-glow: ${esc(theme.glow)}; --nodo-text: ${esc(theme.text)}; background-image: ${theme.bg};">
+          <div class="dp-card-top">
+            <span class="dp-nodo-pos">#${Number(n.orden_actual) || '-'}</span>
+            ${mioPill}
+          </div>
+          <div class="dp-card-icon">
+            ${getNodoIconSvg(n.nodo_id)}
+          </div>
+          <div class="dp-card-title-wrap">
+            <span class="dp-card-kicker">${esc(kicker)}</span>
+            <span class="dp-card-name-main">${esc(mainName)}</span>
+          </div>
+          <div class="dp-card-footer">
+            ${renderTendenciaBadge(n.tendencia)}
+            ${cornerArrow}
           </div>
         </button>
       `;
@@ -290,10 +382,10 @@
     const rEl = document.getElementById('dp-ronda-badge');
     const cEl = document.getElementById('dp-costo-badge');
     const eEl = document.getElementById('dp-estado-badge');
-    if (rEl) rEl.textContent = `Ronda ${Number(data.seccion_actual)} / ${Number(data.total_secciones || 5)}`;
+    if (rEl) rEl.textContent = `DARKPOOL · RONDA ${Number(data.seccion_actual)} DE ${Number(data.total_secciones || 5)}`;
     if (cEl) cEl.textContent = data.estado === 'liquidada'
-      ? 'Jornada cerrada'
-      : `Costo mínimo hoy: ${Number(data.costo_escalon_actual)} PTS${data.proximo_cierre ? ' · Cierra ' + data.proximo_cierre : ''}`;
+      ? 'JORNADA CERRADA'
+      : `COSTO MÍNIMO: ${Number(data.costo_escalon_actual)} PTS / ESCALÓN${data.proximo_cierre ? ' · CIERRA ' + data.proximo_cierre : ''}`;
     if (eEl) {
       eEl.textContent = data.estado === 'liquidada' ? 'LIQUIDADA' : 'ABIERTA';
       eEl.className = 'dp-pill ' + (data.estado === 'liquidada' ? 'dp-pill-closed' : 'dp-pill-open');

@@ -27,40 +27,48 @@
         }
         * { box-sizing: border-box; }
         body.page-darkpool {
-            background: var(--dp-bg);
+            background-color: #06070d;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.10) 0%, transparent 55%),
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
             color: #f8fafc;
             font-family: 'Outfit', sans-serif;
             margin: 0;
             min-height: 100vh;
-            padding-bottom: 40px;
+            padding-bottom: 44px;
         }
         .dp-wrap {
             width: 100%;
-            max-width: 720px;
+            max-width: 980px;
             margin: 0 auto;
-            padding: 14px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 14px;
+        }
+        @media (min-width: 640px) {
+            .dp-wrap { padding: 18px; gap: 16px; }
         }
         .dp-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(6, 182, 212, 0.16));
-            border: 1px solid var(--dp-border);
-            border-radius: 16px;
-            padding: 14px 16px;
+            background: rgba(12, 16, 28, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 14px;
+            padding: 12px 16px;
         }
         .dp-header h1 {
             margin: 0;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 900;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.06em;
         }
         .dp-header-sub {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #94a3b8;
             margin-top: 2px;
         }
@@ -68,178 +76,333 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 38px;
             padding: 0 12px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: #f8fafc;
             text-decoration: none;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             white-space: nowrap;
         }
-        .dp-status-bar {
+
+        /* ── Marco del Tablero Cyberpunk ── */
+        .dp-board-frame {
+            position: relative;
+            background:
+                radial-gradient(ellipse at 50% 100%, rgba(6, 182, 212, 0.09) 0%, transparent 65%),
+                linear-gradient(180deg, rgba(10, 14, 24, 0.96) 0%, rgba(6, 8, 16, 0.98) 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            border-radius: 18px;
+            padding: 14px 12px 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+        }
+        @media (min-width: 640px) {
+            .dp-board-frame { padding: 18px 18px 22px; }
+        }
+        .dp-board-hud {
+            text-align: center;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+        }
+        .dp-hud-title-row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            background: var(--dp-card);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 14px;
-            padding: 12px 14px;
         }
-        .dp-pill {
+        .dp-hud-ronda {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #67e8f9;
+            text-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+            text-transform: uppercase;
+        }
+        @media (min-width: 640px) {
+            .dp-hud-ronda { font-size: 1.25rem; }
+        }
+        .dp-hud-sub {
+            margin-top: 4px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.78rem;
             font-weight: 700;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            color: var(--dp-cyan);
+            letter-spacing: 0.06em;
+            color: #cbd5e1;
+            text-transform: uppercase;
         }
-        .dp-pill-open { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-        .dp-pill-closed { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+        .dp-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+        }
+        .dp-pill-open { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .dp-pill-closed { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
         .dp-gear-scale {
             width: 100%;
+            max-width: 560px;
+            margin: 10px auto 0;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 6px;
-            margin-top: 4px;
         }
         .dp-gear-step {
             text-align: center;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            padding: 5px 2px;
-            border-radius: 8px;
+            font-size: 0.7rem;
+            padding: 4px 2px;
+            border-radius: 7px;
             background: rgba(255, 255, 255, 0.04);
             color: #64748b;
-            border: 1px solid transparent;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
         .dp-gear-step.active {
-            background: rgba(56, 189, 248, 0.18);
-            color: #ffffff;
-            border-color: var(--dp-cyan);
+            background: rgba(34, 211, 238, 0.16);
+            color: #ecfeff;
+            border-color: #22d3ee;
             font-weight: 800;
+            box-shadow: 0 0 12px -2px rgba(34, 211, 238, 0.45);
         }
         .dp-gear-step.done {
             color: #94a3b8;
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.06);
         }
 
-        /* ── Grid de 5 nodos: mobile 1col / tablet+ 2col ── */
+        /* ── Grid de 5 cartas: Mobile 2 cols (5ta centrada) / Tablet 3 cols / Desktop 5 en fila ── */
         .dp-nodos-grid {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
         }
-        @media (min-width: 520px) {
-            .dp-nodos-grid { grid-template-columns: repeat(2, 1fr); }
-            .dp-nodo-negro { grid-column: 1 / -1; }
+        .dp-nodo-negro {
+            grid-column: 1 / -1;
+            width: calc(50% - 5px);
+            justify-self: center;
+        }
+        @media (min-width: 560px) {
+            .dp-nodos-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .dp-nodo-negro { grid-column: auto; width: 100%; }
+        }
+        @media (min-width: 860px) {
+            .dp-nodos-grid { grid-template-columns: repeat(5, 1fr); gap: 12px; }
         }
 
-        /* ── CARTA base ── */
+        /* ── CARTA VERTICAL ESTILO CYBERPUNK / TRADING CARD ── */
         .dp-nodo-card {
             position: relative;
             width: 100%;
-            text-align: left;
+            min-height: 215px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
             color: #f8fafc;
-            border: 1.5px solid rgba(255,255,255,0.10);
-            border-radius: 18px;
-            padding: 0;
+            border: 1.5px solid var(--nodo-border, rgba(255, 255, 255, 0.25));
+            border-radius: 14px;
+            padding: 10px 8px 12px;
             cursor: pointer;
             font-family: inherit;
             overflow: hidden;
+            background-color: #090b12;
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.65),
+                0 0 18px -6px var(--nodo-glow, rgba(56, 189, 248, 0.35)),
+                inset 0 0 24px -10px var(--nodo-glow, rgba(56, 189, 248, 0.25));
             transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.5);
         }
-        .dp-nodo-card:hover  { transform: translateY(-3px) scale(1.012); box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
-        .dp-nodo-card:active { transform: scale(0.985); }
+        @media (min-width: 860px) {
+            .dp-nodo-card { min-height: 250px; padding: 12px 10px 14px; }
+        }
+        .dp-nodo-card:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 10px 26px rgba(0, 0, 0, 0.75),
+                0 0 24px -3px var(--nodo-glow, rgba(56, 189, 248, 0.55)),
+                inset 0 0 26px -8px var(--nodo-glow, rgba(56, 189, 248, 0.35));
+        }
+        .dp-nodo-card:active { transform: scale(0.98); }
 
-        /* Banda superior de color */
-        .dp-card-banner {
-            height: 7px;
-            width: 100%;
-            background: var(--nodo-color, #38bdf8);
-            box-shadow: 0 0 18px 2px var(--nodo-color, #38bdf8);
+        /* Patrón de circuito interno por carta */
+        .dp-nodo-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.22;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 0v20l10 10h20M70 0v15l-12 12v25l12 12v16M0 50h18l10-10v-10M40 80V58l12-12' fill='none' stroke='%23ffffff' stroke-width='1' stroke-opacity='0.55'/%3E%3Ccircle cx='40' cy='30' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='50' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='52' cy='46' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E");
+            background-size: 90px 90px;
+        }
+        /* Textura agrietada para Nodo Ámbar */
+        .dp-nodo-card[data-nodo="ambar"]::before {
+            opacity: 0.34;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 0l8 22-14 18 10 24-6 36M55 0l-10 18 15 20-18 16 14 26-8 20M88 0l-12 28 10 22-16 20 8 30M0 32l24 8 20-12 26 14 30-6M0 74l28-10 22 14 24-12 26 10' fill='none' stroke='%23000000' stroke-width='1.3' stroke-opacity='0.85'/%3E%3C/svg%3E");
+            background-size: 110px 110px;
+        }
+        /* Aura eléctrica para Nodo Negro */
+        .dp-nodo-negro {
+            border-style: dashed;
+            border-color: rgba(226, 232, 240, 0.55);
+            box-shadow:
+                0 6px 22px rgba(0, 0, 0, 0.85),
+                0 0 22px -4px rgba(226, 232, 240, 0.38),
+                inset 0 0 26px -8px rgba(148, 163, 184, 0.24);
         }
 
-        /* Cuerpo de la carta */
-        .dp-card-body {
-            padding: 14px 16px 16px;
+        /* Marco interior sutil de carta */
+        .dp-nodo-card::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border-radius: 10px;
+            border: 1px solid var(--nodo-border, rgba(255, 255, 255, 0.12));
+            opacity: 0.45;
+            pointer-events: none;
         }
 
         /* Carta seleccionada */
         .dp-nodo-selected {
-            border-color: var(--nodo-color, #38bdf8);
-            box-shadow: 0 0 0 2px var(--nodo-color, #38bdf8), 0 8px 32px rgba(0,0,0,0.5);
-        }
-        .dp-nodo-selected .dp-card-banner {
-            height: 9px;
+            border-style: solid !important;
+            border-width: 2px;
+            border-color: var(--nodo-color, #38bdf8) !important;
+            transform: translateY(-4px);
+            box-shadow:
+                0 12px 28px rgba(0, 0, 0, 0.8),
+                0 0 28px -2px var(--nodo-color, #38bdf8),
+                inset 0 0 30px -6px var(--nodo-glow, rgba(56, 189, 248, 0.45)) !important;
         }
 
-        /* Fila superior: posición + tendencia */
-        .dp-nodo-top {
+        .dp-card-top {
+            position: relative;
+            z-index: 1;
+            width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            min-height: 20px;
         }
         .dp-nodo-pos {
             font-family: 'JetBrains Mono', monospace;
-            font-weight: 900;
-            font-size: 1rem;
-            color: rgba(255,255,255,0.4);
-            letter-spacing: 0.04em;
-        }
-
-        /* Badge de tendencia */
-        .dp-trend {
-            font-size: 0.75rem;
             font-weight: 800;
-            padding: 3px 10px;
+            font-size: 0.72rem;
+            color: rgba(226, 232, 240, 0.65);
+            background: rgba(0, 0, 0, 0.45);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dp-nodo-mio-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            padding: 2px 6px;
             border-radius: 999px;
-            letter-spacing: 0.03em;
         }
-        .dp-up   { background: rgba(16,185,129,0.20); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
-        .dp-down { background: rgba(244,63,94,0.20);  color: #fb7185; border: 1px solid rgba(251,113,133,0.3); }
-        .dp-flat { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
 
-        /* Nombre del nodo */
-        .dp-nodo-name {
+        /* Ícono SVG central */
+        .dp-card-icon {
+            position: relative;
+            z-index: 1;
+            width: 54px;
+            height: 54px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 1.15rem;
+            justify-content: center;
+            margin: 6px 0 4px;
+            filter: drop-shadow(0 0 12px var(--nodo-glow, rgba(56, 189, 248, 0.6)));
+        }
+        @media (min-width: 860px) {
+            .dp-card-icon { width: 64px; height: 64px; }
+        }
+        .dp-card-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Nombre en 2 líneas estilizado */
+        .dp-card-title-wrap {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.05;
+            margin: 4px 0 8px;
+        }
+        .dp-card-kicker {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            color: var(--nodo-text, #e2e8f0);
+            opacity: 0.82;
+            text-transform: uppercase;
+        }
+        .dp-card-name-main {
+            font-size: 1.05rem;
             font-weight: 900;
-            margin-bottom: 8px;
-            letter-spacing: -0.01em;
+            letter-spacing: 0.04em;
+            color: var(--nodo-text, #ffffff);
+            text-shadow: 0 0 14px var(--nodo-glow, rgba(56, 189, 248, 0.5));
+            text-transform: uppercase;
         }
-        .dp-nodo-dot {
-            width: 13px;
-            height: 13px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            box-shadow: 0 0 8px 1px var(--nodo-color, #38bdf8);
+        @media (min-width: 860px) {
+            .dp-card-name-main { font-size: 1.15rem; }
         }
 
-        /* Separador sutil */
-        .dp-card-divider {
-            height: 1px;
-            background: rgba(255,255,255,0.07);
-            margin: 10px 0;
-        }
-
-        /* Info del usuario en la carta */
-        .dp-nodo-mio {
-            font-size: 0.8rem;
-            color: #94a3b8;
+        /* Footer de tendencia */
+        .dp-card-footer {
+            position: relative;
+            z-index: 1;
+            width: 100%;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
         }
-        .dp-nodo-mio strong { color: #e2e8f0; }
-        .dp-nodo-mio-empty { color: #475569; font-style: italic; }
+        .dp-trend {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+        .dp-up { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .dp-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+        .dp-flat { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.25); }
+        .dp-corner-arrow {
+            position: absolute;
+            right: 2px;
+            bottom: 0;
+            font-size: 0.85rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .dp-corner-arrow.up { color: #34d399; text-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+        .dp-corner-arrow.down { color: #fb7185; text-shadow: 0 0 8px rgba(251, 113, 133, 0.7); }
+
+        .dp-secondary-col {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
         .dp-box {
             background: var(--dp-card);
@@ -404,36 +567,42 @@
             <a href="index.html" class="dp-back">← Inicio</a>
         </header>
 
-        <section class="dp-status-bar">
-            <span id="dp-ronda-badge" class="dp-pill">Ronda 1 / 5</span>
-            <span id="dp-costo-badge" class="dp-pill">Costo mínimo hoy: 5 PTS</span>
-            <span id="dp-estado-badge" class="dp-pill dp-pill-open">ABIERTA</span>
-            <div id="dp-engranaje-scale" class="dp-gear-scale"></div>
+        <section class="dp-board-frame">
+            <div class="dp-board-hud">
+                <div class="dp-hud-title-row">
+                    <span id="dp-ronda-badge" class="dp-hud-ronda">DARKPOOL · RONDA 1 DE 5</span>
+                    <span id="dp-estado-badge" class="dp-pill dp-pill-open">ABIERTA</span>
+                </div>
+                <div id="dp-costo-badge" class="dp-hud-sub">COSTO MÍNIMO: 5 PTS / ESCALÓN</div>
+                <div id="dp-engranaje-scale" class="dp-gear-scale"></div>
+            </div>
+
+            <section id="dp-nodos-grid" class="dp-nodos-grid"></section>
         </section>
 
         <div id="dp-toast" class="dp-toast" role="status" aria-live="polite"></div>
 
-        <section id="dp-nodos-grid" class="dp-nodos-grid"></section>
+        <div class="dp-secondary-col">
+            <section id="dp-apuesta-panel" class="dp-box"></section>
 
-        <section id="dp-apuesta-panel" class="dp-box"></section>
+            <section class="dp-box">
+                <div class="dp-card-title">🌐 Eventos Globales del día</div>
+                <div id="dp-eventos-list"></div>
+            </section>
 
-        <section class="dp-box">
-            <div class="dp-card-title">🌐 Eventos Globales del día</div>
-            <div id="dp-eventos-list"></div>
-        </section>
-
-        <section class="dp-box">
-            <button type="button" id="dp-reglas-toggle" class="dp-reglas-btn">📖 Cómo se juega DARKPOOL ▾</button>
-            <div id="dp-reglas-body" class="dp-reglas-body">
-                <p>Cada día compiten <strong>5 Nodos</strong> (cuatro de colores y el Nodo Negro). Son como caballos de carrera, pero nadie ve cuántos puntos tiene cada uno.</p>
-                <ul>
-                    <li><strong>5 Rondas:</strong> puedes apostar en cualquier ronda abierta. El costo mínimo sube en cada ronda.</li>
-                    <li><strong>Lo único que sabes:</strong> qué nodos subieron o bajaron en el tablero tras cada ronda.</li>
-                    <li><strong>Evento Global:</strong> al cierre de cada ronda sacude a los 5 nodos de forma aleatoria.</li>
-                    <li><strong>Liquidación:</strong> solo ganan quienes apostaron al nodo que terminó primero; el premio es aleatorio y proporcional a tu aporte. Los puntos de nodos perdedores van al DARKPOOL para siempre.</li>
-                </ul>
-            </div>
-        </section>
+            <section class="dp-box">
+                <button type="button" id="dp-reglas-toggle" class="dp-reglas-btn">📖 Cómo se juega DARKPOOL ▾</button>
+                <div id="dp-reglas-body" class="dp-reglas-body">
+                    <p>Cada día compiten <strong>5 Nodos</strong> (cuatro de colores y el Nodo Negro). Son como caballos de carrera, pero nadie ve cuántos puntos tiene cada uno.</p>
+                    <ul>
+                        <li><strong>5 Rondas:</strong> puedes apostar en cualquier ronda abierta. El costo mínimo sube en cada ronda.</li>
+                        <li><strong>Lo único que sabes:</strong> qué nodos subieron o bajaron en el tablero tras cada ronda.</li>
+                        <li><strong>Evento Global:</strong> al cierre de cada ronda sacude a los 5 nodos de forma aleatoria.</li>
+                        <li><strong>Liquidación:</strong> solo ganan quienes apostaron al nodo que terminó primero; el premio es aleatorio y proporcional a tu aporte. Los puntos de nodos perdedores van al DARKPOOL para siempre.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
     </main>
 
     <script src="js/pwa-register.js"></script>
