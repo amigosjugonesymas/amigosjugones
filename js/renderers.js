@@ -1,6 +1,13 @@
 /* === Amigos Jugones — renderers.js === */
 // Extraído de main.js
 
+/** M8: valida que una URL comience con http(s):// antes de usarla en href/src */
+function _safeHref(url, fallback) {
+  const fb = (fallback !== undefined) ? fallback : '#';
+  if (!url) return fb;
+  return /^https?:\/\//.test(String(url)) ? String(url) : fb;
+}
+
 function renderInicio(el, d) {
   // Reset estado misiones secretas en cada renderizado
   secretMissionsRevealed = false;
@@ -381,7 +388,7 @@ function renderCalendario(el, d) {
     <div class="calendario-main-panel" style="display:flex; flex-direction:column; gap:16px;">
       <div class="card" style="padding:0; overflow:hidden; border-radius:14px; width:100%; min-height:540px; display:flex; flex-direction:column; background:rgba(14,10,30,0.85); border:1px solid rgba(124,58,237,0.3); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
         ${calUrl
-      ? `<iframe src="${calUrl}" style="width:100%; height:100%; min-height:560px; flex:1; border:none; display:block; filter:invert(0.9) hue-rotate(180deg);" frameborder="0"></iframe>`
+      ? `<iframe src="${_safeHref(calUrl, '')}" style="width:100%; height:100%; min-height:560px; flex:1; border:none; display:block; filter:invert(0.9) hue-rotate(180deg);" frameborder="0"></iframe>`
       : `<div class="empty-state" style="padding: 60px; flex:1;">
                <div class="empty-icon">📅</div>
                <p>El calendario se configura en <code>datos.json</code> → <code>calendario.embedUrl</code></p>
@@ -656,7 +663,7 @@ function renderEventFeaturedCard(e) {
             ${escapeHtml(e.descripcion)}
           </div>` : ''}
         </div>
-        <a href="${e.link || e.url || '#'}" target="_blank" rel="noopener" style="display:block; text-align:center; background:linear-gradient(135deg,#7c3aed,#9333ea); color:#fff; font-size:0.75rem; font-weight:800; padding:8px 0; border-radius:8px; text-decoration:none; letter-spacing:0.5px; margin-top:auto; box-shadow:0 4px 12px rgba(124,58,237,0.4); transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">VER MÁS ↗</a>
+        <a href="${_safeHref(e.link || e.url)}" target="_blank" rel="noopener" style="display:block; text-align:center; background:linear-gradient(135deg,#7c3aed,#9333ea); color:#fff; font-size:0.75rem; font-weight:800; padding:8px 0; border-radius:8px; text-decoration:none; letter-spacing:0.5px; margin-top:auto; box-shadow:0 4px 12px rgba(124,58,237,0.4); transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">VER MÁS ↗</a>
       </div>
     </div>
   `;
@@ -1315,7 +1322,7 @@ function renderTorneoLiveCard(t, isFinished) {
           <h3 class="torneo-live-title">${nombre}</h3>
           <div class="torneo-live-sub">👥 ${totalPlayers} participantes · 🕒 Act. ${fechaStr || 'reciente'}</div>
         </div>
-        <a href="${bgaUrl}" target="_blank" rel="noopener noreferrer" class="btn-torneo-bga-sm">
+        <a href="${_safeHref(bgaUrl, 'https://boardgamearena.com')}" target="_blank" rel="noopener noreferrer" class="btn-torneo-bga-sm">
           <span>Ver en BGA ↗</span>
         </a>
       </div>
@@ -1547,7 +1554,7 @@ function renderTorneoCard(t) {
       </div>
 
       <div class="torneo-card-footer">
-        <a href="${t.bga_url || 'https://boardgamearena.com'}" target="_blank" class="btn-torneo-bga" rel="noopener noreferrer">
+        <a href="${_safeHref(t.bga_url, 'https://boardgamearena.com')}" target="_blank" class="btn-torneo-bga" rel="noopener noreferrer">
           <span>🏆</span> <span>Entrar al Torneo en BGA ↗</span>
         </a>
         ${isAdmin ? `
@@ -2481,17 +2488,17 @@ function renderMemberGrid(members, title, defaultIcon, linkField) {
   return `
     <div class="grid-2" >
       ${members.map(m => {
-    const link = m[linkField] || m.url || m.instagram || m.web || '';
+    const link = _safeHref(m[linkField] || m.url || m.instagram || m.web);
     const name = m.nombre || m.name || '—';
     const sub = m.descripcion || m.sub || '';
     return `
-          <a href="${link || '#'}" target="${link ? '_blank' : '_self'}" class="member-card">
+          <a href="${link}" target="${link !== '#' ? '_blank' : '_self'}" class="member-card">
             <div class="member-avatar">${defaultIcon}</div>
             <div class="member-info">
               <div class="member-name">${escapeHtml(name)}</div>
               <div class="member-sub">${escapeHtml(sub)}</div>
             </div>
-            <div class="member-action">${link ? '↗' : ''}</div>
+            <div class="member-action">${link !== '#' ? '↗' : ''}</div>
           </a>
         `;
   }).join('')
@@ -2501,7 +2508,7 @@ function renderMemberGrid(members, title, defaultIcon, linkField) {
 }
 
 function renderMemberCardSmall(m) {
-  const link = m.instagram || m.url || m.web || '#';
+  const link = _safeHref(m.instagram || m.url || m.web);
   return `
     <a href = "${link}" target = "_blank" class="member-card" >
       <div class="member-avatar">${m.tipo === 'tienda' ? '🛍️' : m.tipo === 'divulgador' ? '📢' : '⭐'}</div>
@@ -4005,7 +4012,7 @@ function renderJuegos(el, d) {
           <div class="games-appstore-scroll">
             <div class="games-appstore-grid">
               ${GAMES_CATALOG.map(game => `
-                <a href="${game.url}" target="_blank" rel="noopener noreferrer"
+                <a href="${_safeHref(game.url, '#')}" target="_blank" rel="noopener noreferrer"
                    class="game-appstore-card"
                    style="--game-color: ${game.color};"
                    title="Abrir ${game.title}">

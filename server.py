@@ -56,6 +56,15 @@ def _safe_str(val, default=""):
         return default
     return str(val).strip()
 
+def _safe_url(url, default=''):
+    """Valida que una URL comience con http(s):// antes de usarla en DB o respuestas."""
+    if not url:
+        return default
+    s = str(url).strip()
+    if s.startswith(('https://', 'http://')):
+        return s[:500]
+    return default
+
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('PORT', 8888))
 
 class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -112,27 +121,30 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path == '/api/debit_points':
             nick = params.get('nick', [''])[0].strip()
             game = params.get('game', ['arcade'])[0].strip()
-            try:
-                costo = int(params.get('amount', [10])[0])
-            except ValueError:
-                costo = 10
+            # M2: ignorar 'amount' del cliente; el costo lo determina obtener_config_economia()
+            # (registrar_partida usa costo=None para leer de config dinámica)
 
-            if not nick or costo <= 0:
+            if not nick:
                 self._send_json({"ok": False, "error": "nick_y_monto_positivo_requeridos"}, 400)
                 return
 
-            exito = gestor_db.registrar_partida(nick, game, costo)
+            exito = gestor_db.registrar_partida(nick, game, costo=None)
             if exito:
                 with gestor_db.get_db() as conn:
                     cur = conn.cursor()
                     cur.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nick,))
                     row = cur.fetchone()
                     saldo = row["puntos"] if row else 0
-                print(f"✅ [SQLite API] Jugada registrada: {nick} -{costo} PTS | Saldo: {saldo} PTS")
+                # M2: leer costo real desde config para mostrarlo en respuesta y log
+                try:
+                    costo_real = int(gestor_db.obtener_config_economia().get("arcade", {}).get("costo_ficha_entrada", 10))
+                except Exception:
+                    costo_real = 10
+                print(f"✅ [SQLite API] Jugada registrada: {nick} -{costo_real} PTS | Saldo: {saldo} PTS")
                 import secrets as _sec
                 _ak = _sec.token_hex(16)
                 _ARCADE_TOKENS[_ak] = {"nick": nick, "game": game, "expires": _time.time() + 600}
-                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo,
+                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo_real,
                                  "arcade_token": _ak})
             else:
                 self._send_json({"ok": False, "error": "saldo_insuficiente_o_usuario_no_encontrado"}, 400)
@@ -645,7 +657,15 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": "nick_no_registrado"}, 403)
                 return
             try:
-                puntos = max(0, min(_safe_int(params.get('puntos', 10), 10), 50))  # cap 50 PTS
+                # M2: leer puntos por tipo desde obtener_config_economia() en lugar de usar valor del cliente
+                try:
+                    _cfg_eco = gestor_db.obtener_config_economia()
+                    _pts_trivia = int(_cfg_eco.get("aportes_comunitarios", {}).get("puntos_trivia_correcta", 10))
+                    _pts_criptico = int(_cfg_eco.get("aportes_comunitarios", {}).get("puntos_criptico_resuelto", 15))
+                except Exception:
+                    _pts_trivia, _pts_criptico = 10, 15
+                _pts_por_tipo = {'TRIVIA_CORRECTA': _pts_trivia, 'CRIPTICO_RESUELTO': _pts_criptico}
+                puntos = _pts_por_tipo.get(tipo, 10)
                 motivo = str(params.get('motivo', tipo)).strip()[:200]
                 res = gestor_db.asignar_puntos(nick, puntos, tipo, motivo, 'GAS')
                 self._send_json(res, 200)
@@ -1130,21 +1150,25 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path == '/api/debit_points':
             nick = params.get('nick', '')
             game = params.get('game', 'arcade')
-            costo = _safe_int(params.get('amount', 10), 10)
-            if not nick or costo <= 0:
+            # M2: ignorar 'amount' del cliente; el costo lo determina obtener_config_economia()
+            if not nick:
                 self._send_json({"ok": False, "error": "nick_y_monto_positivo_requeridos"}, 400)
                 return
-            exito = gestor_db.registrar_partida(nick, game, costo)
+            exito = gestor_db.registrar_partida(nick, game, costo=None)
             if exito:
                 with gestor_db.get_db() as conn:
                     cur = conn.cursor()
                     cur.execute("SELECT puntos FROM jugadores WHERE nick = ?", (nick,))
                     row = cur.fetchone()
                     saldo = row["puntos"] if row else 0
+                try:
+                    costo_real = int(gestor_db.obtener_config_economia().get("arcade", {}).get("costo_ficha_entrada", 10))
+                except Exception:
+                    costo_real = 10
                 import secrets as _sec
                 _ak = _sec.token_hex(16)
                 _ARCADE_TOKENS[_ak] = {"nick": nick, "game": game, "expires": _time.time() + 600}
-                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo,
+                self._send_json({"ok": True, "nick": nick, "remaining": saldo, "debited": costo_real,
                                  "arcade_token": _ak})
             else:
                 self._send_json({"ok": False, "error": "saldo_insuficiente_o_usuario_no_encontrado"}, 400)
@@ -1311,7 +1335,7 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path == '/api/heartbeat':
             nick = str(params.get('nick', '')).strip()
             pagina = str(params.get('pagina', 'inicio')).strip()
-            avatar_url = str(params.get('avatar_url', '') or '').strip() or None
+            avatar_url = _safe_url(str(params.get('avatar_url', '') or '').strip()) or None
 
             if not nick or nick == 'Invitado':
                 self._send_json({"ok": False, "error": "nick requerido"}, 400)
@@ -1384,10 +1408,10 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         # ─── API: GUARDAR AVATAR DE PERFIL ───────────────────────────────
         if parsed.path == '/api/perfil/avatar':
             nick = str(params.get('nick', '')).strip()
-            avatar_url = str(params.get('avatar_url', '')).strip()
+            avatar_url = _safe_url(str(params.get('avatar_url', '')).strip())
 
             if not nick or not avatar_url:
-                self._send_json({"ok": False, "error": "nick y avatar_url son obligatorios"}, 400)
+                self._send_json({"ok": False, "error": "nick y avatar_url son obligatorios (debe comenzar con https://)"},  400)
                 return
             try:
                 res = gestor_db.guardar_avatar(nick, avatar_url)
@@ -1568,7 +1592,7 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             titulo = str(params.get('titulo', '')).strip()
             estado = str(params.get('estado', 'Nuevo')).strip()
             descripcion = str(params.get('descripcion', '')).strip()
-            foto = str(params.get('foto', params.get('foto_url', ''))).strip()
+            foto = _safe_url(str(params.get('foto', params.get('foto_url', ''))).strip())
             precio = params.get('precio', params.get('precio_clp', 0))
             disponibles = params.get('disponibles', 1)
             contacto = str(params.get('contacto', params.get('contacto_instagram', ''))).strip()
