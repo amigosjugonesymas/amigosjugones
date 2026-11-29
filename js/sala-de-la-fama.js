@@ -274,7 +274,7 @@ const SalaFama = {
           style="display:inline-flex; align-items:center; gap:6px;"
         >
           <span>${icono}</span>
-          <span>${t.nombre}</span>
+          <span>${this.esc(t.nombre)}</span>
         </button>
       `;
     }).join('');
@@ -301,7 +301,7 @@ const SalaFama = {
 
         <!-- Cabecera de la tarjeta -->
         <div class="temporada-card-header">
-          <h2 class="temporada-card-title">🏆 ${data.nombre}</h2>
+          <h2 class="temporada-card-title">🏆 ${this.esc(data.nombre)}</h2>
           <div class="temporada-card-meta">
             <span>📅 ${this.formatFecha(data.fecha_inicio)} → ${this.formatFecha(data.fecha_cierre)}</span>
             <span>👥 ${totalJugadores} jugadores</span>

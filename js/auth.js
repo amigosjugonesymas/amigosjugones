@@ -288,7 +288,7 @@
         return {
           ok: false,
           error: 'network_error',
-          message: '⚠️ No se pudo conectar al servidor local. Asegúrate de que server.py está corriendo en el puerto 8877.'
+          message: '⚠️ No se pudo conectar con el servidor. Verifica tu conexión e intenta nuevamente.'
         };
       }
     }
@@ -656,29 +656,6 @@
         if (!el.textContent || el.textContent === 'Consultando...') {
           el.innerHTML = `<span style="color:#94a3b8; font-weight:600;">Toca para configurar</span>`;
         }
-      }
-    }
-
-    async _cargarMisionEnPerfil(nick) {
-      const el = document.getElementById('aj-perfil-mision-txt');
-      if (!el) return;
-      const fechaHoy = new Date().toISOString().slice(0, 10);
-      try {
-        const res = await fetch(`/api/misiones/estado?nick=${encodeURIComponent(nick)}&fecha=${fechaHoy}&tipo=grupal`);
-        const data = await res.json();
-        if (data && data.entrega) {
-          if (data.entrega.estado === 'aprobado') {
-            el.innerHTML = `<span style="color:#34d399; font-weight:800;">✅ ¡Aprobada! (+${data.entrega.puntos_otorgados} PTS)</span>`;
-          } else if (data.entrega.estado === 'pendiente') {
-            el.innerHTML = `<span style="color:#fbbf24; font-weight:800;">⏳ En revisión del Admin</span>`;
-          } else {
-            el.innerHTML = `<span style="color:#f87171; font-weight:700;">Rechazada (Toca para reenviar)</span>`;
-          }
-        } else {
-          el.innerHTML = `<span style="color:#38bdf8; font-weight:700;">Disponible (7 retos)</span>`;
-        }
-      } catch (e) {
-        el.innerHTML = `<span style="color:#94a3b8;">Toca para enviar</span>`;
       }
     }
 

@@ -105,19 +105,7 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if parsed.path == '/api/auth/login':
-            phone = _safe_str(params.get('phone', params.get('telefono', '')))
-            password = _safe_str(params.get('password', params.get('key', '')))
-            device_id = _safe_str(params.get('device_id', ''))
-            nick = _safe_str(params.get('nick', params.get('nombre', '')))
-            if not phone or not password:
-                self._send_json({"ok": False, "error": "datos_incompletos"}, 400)
-                return
-            try:
-                res = gestor_db.verificar_credenciales_miembro(phone, password, device_id, nick)
-                status_code = 200 if res.get("ok") else (403 if res.get("error") == "limite_dispositivos_alcanzado" else 401)
-                self._send_json(res, status_code)
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+            self._send_json({"ok": False, "error": "method_not_allowed", "mensaje": "Usa POST /api/auth/login"}, 405)
             return
 
         # ─── API: DEDUCCIÓN DE PUNTOS EN SQLITE (-10 PTS) ─────────────────────
@@ -1116,9 +1104,20 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                     return
                 target_path = os.path.join(BASE_DIR, file_name)
                 if isinstance(data_to_write, str):
-                    json_str = data_to_write
-                else:
+                    try:
+                        parsed_json = json.loads(data_to_write)
+                    except Exception:
+                        self._send_json({"ok": False, "error": "json_invalido"}, 400)
+                        return
+                    if not isinstance(parsed_json, (dict, list)):
+                        self._send_json({"ok": False, "error": "data_debe_ser_objeto_o_lista"}, 400)
+                        return
+                    json_str = json.dumps(parsed_json, ensure_ascii=False, indent=2)
+                elif isinstance(data_to_write, (dict, list)):
                     json_str = json.dumps(data_to_write, ensure_ascii=False, indent=2)
+                else:
+                    self._send_json({"ok": False, "error": "data_debe_ser_objeto_o_lista"}, 400)
+                    return
                 with open(target_path, 'w', encoding='utf-8') as f:
                     f.write(json_str)
                 print(f"✅ [save-json] Guardado: {file_name}")
