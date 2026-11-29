@@ -175,6 +175,7 @@
     const grid = document.getElementById('dp-nodos-grid');
     if (!grid) return;
     const misResumen = data.mis_resumen || {};
+    grid.classList.toggle('dp-has-selection', data.estado === 'abierta');
 
     grid.innerHTML = (data.nodos || []).map(n => {
       const isNegro = n.nodo_id === 'negro';
@@ -182,7 +183,10 @@
       const mio = misResumen[n.nodo_id];
       const mioPill = mio
         ? `<span class="dp-nodo-mio-pill" title="${mio.puntos_gastados} PTS">📌 ${mio.escalones} esc.</span>`
-        : '<span></span>';
+        : '';
+      const topRight = selected
+        ? '<span class="dp-selected-badge">✓ Elegido</span>'
+        : mioPill;
 
       const theme = getNodoTheme(n.nodo_id, n.color);
       const rawName = String(n.nombre || n.nodo_id || '');
@@ -200,8 +204,9 @@
                 style="--nodo-color: ${esc(theme.color)}; --nodo-border: ${esc(theme.border)}; --nodo-glow: ${esc(theme.glow)}; --nodo-text: ${esc(theme.text)}; background-image: ${theme.bg};">
           <div class="dp-card-top">
             <span class="dp-nodo-pos">#${Number(n.orden_actual) || '-'}</span>
-            ${mioPill}
+            ${topRight}
           </div>
+          ${selected && mioPill ? `<div style="position:relative;z-index:1;margin-top:4px;">${mioPill}</div>` : ''}
           <div class="dp-card-icon">
             ${getNodoIconSvg(n.nodo_id)}
           </div>
@@ -255,21 +260,23 @@
       `;
     } else {
       const sinSaldo = saldo !== null && costoTotal > saldo;
+      const nodoTheme = getNodoTheme(nodo ? nodo.nodo_id : '', nodo ? nodo.color : '');
+      const nodoNombre = nodo ? nodo.nombre : '';
       authBlock = `
         <div class="dp-bet-controls">
-          <div class="dp-selected-row">
-            <span>Nodo elegido:</span>
-            <strong style="color:${nodo && nodo.nodo_id === 'negro' ? '#e2e8f0' : esc(nodo ? nodo.color : '#38bdf8')}">${esc(nodo ? nodo.nombre : '')}</strong>
+          <div class="dp-selected-row" style="border: 1.5px solid ${esc(nodoTheme.border)}; background: ${nodoTheme.bg}; box-shadow: 0 0 18px -6px ${esc(nodoTheme.glow)};">
+            <span>Apostando en:</span>
+            <strong style="color:${esc(nodoTheme.text)}; font-size:1.05rem; letter-spacing:0.02em; text-shadow:0 0 10px ${esc(nodoTheme.glow)};">● ${esc(nodoNombre)}</strong>
           </div>
 
           <div class="dp-quick-row">
             ${[1, 2, 5, 10].map(q => `
-              <button type="button" class="dp-qbtn ${escVal === q ? 'active' : ''}" data-q="${q}">+${q} esc</button>
+              <button type="button" class="dp-qbtn ${escVal === q ? 'active' : ''}" data-q="${q}">${q} esc.</button>
             `).join('')}
           </div>
 
           <div class="dp-input-row">
-            <label for="dp-escalones-input">Escalones (Ronda ${Number(data.seccion_actual)} · ${costoEsc} PTS c/u)</label>
+            <label for="dp-escalones-input">Cantidad de escalones en Ronda ${Number(data.seccion_actual)} (${costoEsc} PTS c/u)</label>
             <input id="dp-escalones-input" type="number" min="1" max="100000" step="1" value="${escVal}" inputmode="numeric">
           </div>
 
@@ -285,7 +292,7 @@
           </div>
 
           <button type="button" id="dp-btn-apostar" class="dp-btn-primary" ${state.submitting || sinSaldo ? 'disabled' : ''}>
-            ${state.submitting ? 'Enviando orden...' : (sinSaldo ? 'Saldo insuficiente' : `⚡ Apostar ${costoTotal} PTS`)}
+            ${state.submitting ? 'Enviando orden...' : (sinSaldo ? 'Saldo insuficiente' : `⚡ Apostar ${costoTotal} PTS en ${esc(nodoNombre)}`)}
           </button>
         </div>
       `;
@@ -326,7 +333,7 @@
         if (btnEl) {
           const insufficient = saldo !== null && newCost > saldo;
           btnEl.disabled = state.submitting || insufficient;
-          btnEl.textContent = insufficient ? 'Saldo insuficiente' : `⚡ Apostar ${newCost} PTS`;
+          btnEl.textContent = insufficient ? 'Saldo insuficiente' : `⚡ Apostar ${newCost} PTS en ${nodo ? nodo.nombre : ''}`;
         }
       });
     }
@@ -397,7 +404,8 @@
         const rNum = idx + 1;
         const active = data.estado === 'abierta' && rNum === Number(data.seccion_actual);
         const done = data.estado === 'liquidada' || rNum < Number(data.seccion_actual);
-        return `<span class="dp-gear-step ${active ? 'active' : (done ? 'done' : '')}">R${rNum}: ${Number(c)}</span>`;
+        const prefix = done ? '🔒 ' : (active ? '● ' : '');
+        return `<span class="dp-gear-step ${active ? 'active' : (done ? 'done' : '')}" title="${done ? 'Ronda cerrada' : (active ? 'Ronda actual' : 'Próxima ronda')}">${prefix}R${rNum}: ${Number(c)}</span>`;
       }).join('');
     }
   }
