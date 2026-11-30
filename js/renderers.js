@@ -8,71 +8,6 @@ function _safeHref(url, fallback) {
   return /^https?:\/\//.test(String(url)) ? String(url) : fb;
 }
 
-function _tieneSesionActiva() {
-  return !!(window.AuthManager && window.AuthManager.session && window.AuthManager.session.nick);
-}
-
-function renderOnboardingBannerHtml() {
-  if (_tieneSesionActiva() || sessionStorage.getItem('aj_onboarding_dismissed')) {
-    return '';
-  }
-  return `
-    <section id="aj-onboarding-banner" class="aj-onboarding-banner" aria-label="Recorrido básico">
-      <div class="aj-onboarding-top">
-        <div class="aj-onboarding-title">
-          <span>🧭</span>
-          <span>¿Primera vez aquí? Tu ruta básica en 3 pasos</span>
-        </div>
-        <button type="button" class="aj-onboarding-close" onclick="dismissOnboardingBanner()" title="Ocultar guía">Ocultar ✕</button>
-      </div>
-      <div class="aj-onboarding-steps">
-        <button type="button" class="aj-step-card" onclick="window.AuthManager && AuthManager.showModal({ reason: 'Inicia sesión con tu nick del grupo para guardar tus puntos.' })">
-          <span class="aj-step-num">1</span>
-          <div class="aj-step-body">
-            <strong>Inicia sesión con tu nick</strong>
-            <span>Activa tu perfil y saldo de PTS</span>
-          </div>
-          <span class="aj-step-arrow">→</span>
-        </button>
-        <button type="button" class="aj-step-card" onclick="typeof navigate === 'function' && navigate('criptico')">
-          <span class="aj-step-num">2</span>
-          <div class="aj-step-body">
-            <strong>Suma puntos gratis hoy</strong>
-            <span>Resuelve el Críptico o la Trivia</span>
-          </div>
-          <span class="aj-step-arrow">→</span>
-        </button>
-        <a href="darkpool.html" class="aj-step-card">
-          <span class="aj-step-num">3</span>
-          <div class="aj-step-body">
-            <strong>Compite o apuesta en DARKPOOL</strong>
-            <span>5 nodos secretos · 5 rondas al día</span>
-          </div>
-          <span class="aj-step-arrow">→</span>
-        </a>
-      </div>
-    </section>
-  `;
-}
-
-function dismissOnboardingBanner() {
-  sessionStorage.setItem('aj_onboarding_dismissed', '1');
-  const el = document.getElementById('aj-onboarding-banner');
-  if (el) el.remove();
-}
-
-if (typeof window !== 'undefined') {
-  window.dismissOnboardingBanner = dismissOnboardingBanner;
-  if (window.AuthManager && typeof window.AuthManager.onAuthChange === 'function') {
-    window.AuthManager.onAuthChange((sess) => {
-      if (sess && sess.nick) {
-        const banner = document.getElementById('aj-onboarding-banner');
-        if (banner) banner.remove();
-      }
-    });
-  }
-}
-
 function renderInicio(el, d) {
   // Reset estado misiones secretas en cada renderizado
   secretMissionsRevealed = false;
@@ -117,8 +52,6 @@ function renderInicio(el, d) {
         <span class="live-dot"></span> Activo
       </div>
     </div>
-
-    ${renderOnboardingBannerHtml()}
 
     <!-- Ticker eliminado: novedades ahora en Columna C -->
 
