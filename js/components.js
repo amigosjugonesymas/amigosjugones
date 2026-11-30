@@ -1321,7 +1321,7 @@ function renderPremiosModalContent(data) {
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="color:#10b981; font-weight:bold;">3.</span>
-                    <span>Acumular puntos votando en encuestas geek, jugando al arcade, ganando torneos BGA y asistiendo a juntas.</span>
+                    <span>Acumular puntos en Misiones, Críptico, Trivia, DARKPOOL, Arcade, encuestas geek, torneos BGA y juntas.</span>
                 </div>
             </div>
         </div>

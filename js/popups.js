@@ -317,7 +317,9 @@ function openPopup(id) {
             <div>🃏 <strong style="color:var(--text);">Tarjetas de Misiones (Grupal y Secreta):</strong> Desbloquear la tarjeta diaria de 7 desafíos del grupo y robar tu carta individual del día (exclusivo para miembros).</div>
             <div>🪙 <strong style="color:var(--text);">Saldo Oficial de Puntos:</strong> Visible en tiempo real en tu tarjeta de miembro.</div>
             <div>🗳️ <strong style="color:var(--text);">Votos en Encuestas Geek:</strong> Suma +1 PT directo a tu cuenta cada semana.</div>
-            <div>🕹️ <strong style="color:var(--text);">Minijuegos Arcade:</strong> Apuesta 10 PTS y asegura tu renta pasiva diaria en el podio.</div>
+            <div>🕹️ <strong style="color:var(--text);">Minijuegos Arcade:</strong> Apuesta una ficha y asegura tu renta pasiva diaria en el podio.</div>
+            <div>🧠 <strong style="color:var(--text);">Críptico &amp; Trivia Geek:</strong> Resuelve los desafíos diarios para sumar puntos automáticos.</div>
+            <div>🕶️ <strong style="color:var(--text);">DARKPOOL:</strong> Envía órdenes ocultas en las 5 rondas diarias y compite por el bote del nodo ganador.</div>
             <div>🏆 <strong style="color:var(--text);">Torneos BGA y Formularios:</strong> Acceso inmediato y desbloqueado.</div>
             <div>🟢 <strong style="color:var(--text);">Presencia en Vivo:</strong> Te muestra en línea con la comunidad.</div>
           </div>
@@ -383,6 +385,16 @@ function openPopup(id) {
               <strong style="color:var(--text);">6. 🧩 Aportar a la Comunidad (<span style="color:#34d399;">+1 PT por juego</span>):</strong><br>
               <span style="color:var(--text-dim);">Creas dinámicas y desafíos para el grupo usando las plantillas web de Generadores de Desafíos (puedes crear varios durante el día). Si forman parte de una misión, solo te dan los puntos de dicha tarjeta de misión.</span>
             </div>
+
+            <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #34d399;">
+              <strong style="color:var(--text);">7. 🧠 Críptico del Día y 🧩 Trivia Geek (<span style="color:#34d399;">Puntos diarios</span>):</strong><br>
+              <span style="color:var(--text-dim);">Adivina la palabra oculta del Críptico o responde correctamente la pregunta de Trivia Geek cada día con tu sesión iniciada y recibe puntos automáticos en tu cuenta.</span>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #34d399;">
+              <strong style="color:var(--text);">8. 🕶️ DARKPOOL — Mercado Oculto (<span style="color:#34d399;">Bote diario</span>):</strong><br>
+              <span style="color:var(--text-dim);">Apuesta escalones ocultos entre los 5 nodos durante las 5 rondas del día. Si al liquidar la Ronda 5 tu nodo queda en 1.º lugar, repartes el premio proporcionalmente según tus escalones aportados.</span>
+            </div>
           </div>
         </div>
 
@@ -398,8 +410,13 @@ function openPopup(id) {
             </div>
 
             <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #f87171;">
-              <strong style="color:var(--text);">🏎️ Apostar en el Arcade (<span style="color:#f87171;">-10 PTS</span>):</strong><br>
-              <span style="color:var(--text-dim);">Entrar a competir a la Carrera o a la Pelea cuesta 10 puntos de tu saldo. Es una inversión: arriesgas 10 puntos para intentar conquistar el podio y asegurar tu renta pasiva diaria.</span>
+              <strong style="color:var(--text);">🏎️ Apostar en el Arcade (<span style="color:#f87171;">ficha de entrada</span>):</strong><br>
+              <span style="color:var(--text-dim);">Entrar a competir a la Carrera o a la Pelea descuenta una ficha de tu saldo. Es una inversión: arriesgas puntos para intentar conquistar el podio y asegurar tu renta pasiva diaria.</span>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #f87171;">
+              <strong style="color:var(--text);">🕶️ Apostar en DARKPOOL (<span style="color:#f87171;">5 a 30 PTS/escalón</span>):</strong><br>
+              <span style="color:var(--text-dim);">Cada ronda tiene un costo creciente por escalón (5, 10, 15, 20 y 30 PTS). Si el nodo al que apostaste no gana al cierre de la Ronda 5, pierdes los puntos invertidos en ese nodo.</span>
             </div>
           </div>
         </div>
@@ -508,6 +525,22 @@ function openPopup(id) {
                 Diseñar y exportar tarjetas de <strong>Trivia, Versus, Siluetas, Collages, Pistas, Puzzles, Pixel Art y Anagramas</strong> para compartir con el grupo.
               </span>
             </div>
+            <div style="background:rgba(0,0,0,0.3); padding:10px 12px; border-radius:8px; border-left:3px solid #a855f7;">
+              <strong style="color:var(--text); display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                <span>🧠</span> Críptico del Día &amp; Trivia Geek:
+              </strong>
+              <span style="color:var(--text-dim);">
+                Desafíos diarios individuales para adivinar la palabra secreta o responder preguntas geek y sumar puntos automáticos.
+              </span>
+            </div>
+            <div style="background:rgba(0,0,0,0.3); padding:10px 12px; border-radius:8px; border-left:3px solid #a855f7;">
+              <strong style="color:var(--text); display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                <span>🕶️</span> DARKPOOL (Mercado Oculto · 5 Rondas):
+              </strong>
+              <span style="color:var(--text-dim);">
+                Apuestas ciegas sobre 5 nodos con tendencias sin números y Eventos Globales sorpresa al cierre de cada ronda.
+              </span>
+            </div>
           </div>
         </div>
 
@@ -534,6 +567,9 @@ function openPopup(id) {
             </div>
             <div style="background:rgba(0,0,0,0.3); padding:8px 12px; border-radius:8px; border-left:3px solid #10b981;">
               🛍️ <strong style="color:var(--text);">Mercado Jugón:</strong> <span style="color:var(--text-dim);">Comprar, vender o intercambiar juegos usados entre miembros.</span>
+            </div>
+            <div style="background:rgba(0,0,0,0.3); padding:8px 12px; border-radius:8px; border-left:3px solid #10b981;">
+              👻 <strong style="color:var(--text);">GhostRed (Live):</strong> <span style="color:var(--text-dim);">Muro y actividad en vivo para ver qué está pasando en la comunidad ahora mismo.</span>
             </div>
           </div>
         </div>
