@@ -251,6 +251,18 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(e)}, 500)
             return
 
+        # ─── API: ADMIN — CATASTRO DE INTENTOS DE ACCESO NO REGISTRADOS ──────
+        if parsed.path == '/api/admin/intentos_acceso':
+            if not self._check_admin_token(params):
+                self._send_json({"ok": False, "error": "unauthorized_admin_token_required"}, 401)
+                return
+            try:
+                intentos = gestor_db.obtener_intentos_acceso_fallidos(limit=150)
+                self._send_json({"ok": True, "intentos": intentos}, 200)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
+            return
+
         # ─── API: ADMIN — OBTENER CONFIGURACIÓN ECONÓMICA DINÁMICA ───────────
         if parsed.path == '/api/admin/config_economia':
             if not self._check_admin_token(params):

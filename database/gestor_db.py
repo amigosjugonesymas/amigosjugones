@@ -2729,6 +2729,16 @@ def init_seguridad_tabla():
                 actualizado_en TEXT DEFAULT (datetime('now'))
             );
             INSERT OR IGNORE INTO config_seguridad (clave, valor) VALUES ('limite_dispositivos', '2');
+            CREATE TABLE IF NOT EXISTS intentos_acceso_fallidos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                telefono TEXT NOT NULL,
+                nick_intentado TEXT DEFAULT '',
+                motivo TEXT NOT NULL DEFAULT 'usuario_no_encontrado',
+                uso_clave_comunitaria INTEGER NOT NULL DEFAULT 0,
+                device_id TEXT DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_intentos_fallidos_fecha ON intentos_acceso_fallidos(created_at);
             CREATE TABLE IF NOT EXISTS sesiones_activas (
                 token TEXT PRIMARY KEY,
                 nick TEXT NOT NULL,
@@ -2829,6 +2839,24 @@ def actualizar_limite_dispositivos(nuevo_limite: object) -> dict:
         return {"ok": False, "error": str(e)}
 
 
+def obtener_intentos_acceso_fallidos(limit: int = 100) -> list:
+    """Devuelve el catastro de intentos de acceso con teléfonos no registrados."""
+    try:
+        init_seguridad_tabla()
+    except Exception:
+        pass
+    lim = max(1, min(int(limit or 100), 500))
+    with get_db() as conn:
+        rows = conn.execute(
+            """SELECT id, telefono, nick_intentado, motivo, uso_clave_comunitaria, device_id, created_at
+               FROM intentos_acceso_fallidos
+               ORDER BY id DESC
+               LIMIT ?""",
+            (lim,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
 def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '', nick: str = '') -> dict:
     """Valida las credenciales de un miembro con la lógica completa del plan de seguridad."""
     # Asegurar que la tabla existe antes de operar
@@ -2855,6 +2883,16 @@ def verificar_credenciales_miembro(phone: str, password: str, device_id: str = '
         ).fetchone()
 
         if not row:
+            try:
+                uso_clave = 1 if (clave_comunitaria and password == clave_comunitaria) else 0
+                conn.execute(
+                    """INSERT INTO intentos_acceso_fallidos
+                       (telefono, nick_intentado, motivo, uso_clave_comunitaria, device_id)
+                       VALUES (?, ?, 'usuario_no_encontrado', ?, ?)""",
+                    (phone, nick[:60], uso_clave, device_id[:80])
+                )
+            except Exception as e_log:
+                print(f"⚠️ Aviso al registrar intento fallido: {e_log}")
             return {"ok": False, "error": "usuario_no_encontrado",
                     "mensaje": "Este número de teléfono no está registrado en el grupo."}
 
