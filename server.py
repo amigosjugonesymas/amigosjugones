@@ -315,7 +315,7 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
         # ─── API: CONFIGURACIÓN PÚBLICA CENTRALIZADA (URLs GAS) ────────────────
         if parsed.path == '/api/config-publica':
             orq_url = (os.environ.get('ORQUESTADOR_URL') or 'https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec').strip()
-            adm_url = (os.environ.get('ADMIN_PANEL_URL') or 'https://script.google.com/macros/s/AKfycbwny7tpvxdWn_l709DxN1isVEeHBQY4QxKUSB_0EPP20wY7fy35r7FRf7b2SYubQ02w/exec').strip()
+            adm_url = (os.environ.get('ADMIN_PANEL_URL') or 'https://script.google.com/macros/s/AKfycbynoMLX00_PXftcvAM8E4NUqlmue7PB7w256AjZfzg3rbC_TSzkT_Z4dWKRe4eiuI_Pkw/exec').strip()
             self._send_json({
                 "ok": True,
                 "orquestador_url": orq_url,
