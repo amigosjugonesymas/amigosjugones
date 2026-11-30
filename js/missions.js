@@ -29,8 +29,11 @@ let dynamicAttackMissions = null;
 
 async function fetchDynamicMisiones() {
   try {
-    const orqUrl = (window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL)
-      || "https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec";
+    if (window.AJ_CONFIG && window.AJ_CONFIG.ready) {
+      await window.AJ_CONFIG.ready;
+    }
+    const orqUrl = window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL;
+    if (!orqUrl) return;
     const url = `${orqUrl}?action=misiones_get`;
     const res = await fetch(url);
     const data = await res.json();

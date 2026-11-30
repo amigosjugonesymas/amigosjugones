@@ -13,7 +13,7 @@
   var hostname = window.location.hostname || '';
   var isLocal = ['localhost', '127.0.0.1', ''].includes(hostname) || window.location.protocol === 'file:';
 
-  // URLs oficiales de Google Apps Script
+  // URLs oficiales de Google Apps Script (fallback inicial; se sincronizan con /api/config-publica)
   var ORQUESTADOR_URL = 'https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec';
   var ADMIN_PANEL_URL = 'https://script.google.com/macros/s/AKfycbwny7tpvxdWn_l709DxN1isVEeHBQY4QxKUSB_0EPP20wY7fy35r7FRf7b2SYubQ02w/exec';
 
@@ -38,6 +38,22 @@
       return API_BASE_URL + cleanPath;
     }
   };
+
+  // Sincroniza URLs públicas desde Render (/api/config-publica) para tener 1 sola fuente de verdad
+  if (typeof window.fetch === 'function') {
+    window.AJ_CONFIG.ready = window.fetch(API_BASE_URL + '/api/config-publica', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (cfg && cfg.ok) {
+          if (cfg.orquestador_url) window.AJ_CONFIG.ORQUESTADOR_URL = cfg.orquestador_url;
+          if (cfg.admin_panel_url) window.AJ_CONFIG.ADMIN_PANEL_URL = cfg.admin_panel_url;
+        }
+        return window.AJ_CONFIG;
+      })
+      .catch(function () { return window.AJ_CONFIG; });
+  } else {
+    window.AJ_CONFIG.ready = Promise.resolve(window.AJ_CONFIG);
+  }
 
   // Interceptor global para enrutar automáticamente todas las llamadas /api/* 
   // hacia el backend en producción (Render Cloud) de forma transparente.

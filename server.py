@@ -300,6 +300,17 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(e)}, 500)
             return
 
+        # ─── API: CONFIGURACIÓN PÚBLICA CENTRALIZADA (URLs GAS) ────────────────
+        if parsed.path == '/api/config-publica':
+            orq_url = (os.environ.get('ORQUESTADOR_URL') or 'https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec').strip()
+            adm_url = (os.environ.get('ADMIN_PANEL_URL') or 'https://script.google.com/macros/s/AKfycbwny7tpvxdWn_l709DxN1isVEeHBQY4QxKUSB_0EPP20wY7fy35r7FRf7b2SYubQ02w/exec').strip()
+            self._send_json({
+                "ok": True,
+                "orquestador_url": orq_url,
+                "admin_panel_url": adm_url
+            })
+            return
+
         # ─── API: ESTADO DE LA BASE DE DATOS ───────────────────────────────────
         if parsed.path == '/api/status':
             with gestor_db.get_db() as conn:

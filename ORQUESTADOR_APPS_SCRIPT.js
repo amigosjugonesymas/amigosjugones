@@ -1392,6 +1392,14 @@ function handleLunaraCaptura(p) {
       };
     }
 
+    case "darkpool": {
+      const dpRes = generarCapturaDarkpool(null);
+      if (!dpRes || dpRes.status !== "ok") {
+        return dpRes || { status: "error", error: "darkpool_error", message: "No se pudo generar captura DARKPOOL." };
+      }
+      return dpRes;
+    }
+
     default:
       return { status: "error", error: "tipo_desconocido", message: "Tipo de captura no reconocido: " + tipo };
   }
@@ -2285,17 +2293,204 @@ function getPoliticaSeguridadWhatsApp() {
  */
 function pingBackendKeepAlive() {
   var backendUrl = "https://amigosjugones.onrender.com/api/online"; // URL Oficial en Render Cloud
+  var code = 0;
   try {
     var response = UrlFetchApp.fetch(backendUrl, {
       method: "get",
       muteHttpExceptions: true
     });
-    Logger.log("✅ Keep-Alive Backend OK: " + response.getResponseCode());
-    return { ok: true, status: response.getResponseCode() };
+    code = response.getResponseCode();
+    Logger.log("✅ Keep-Alive Backend OK: " + code);
   } catch (e) {
     Logger.log("⚠️ Keep-Alive Backend Warning: " + e.message);
     return { ok: false, error: e.message };
   }
+
+  // Verificar si DARKPOOL cambió de ronda o liquidó para generar captura automática
+  try {
+    verificarYGenerarCapturaDarkpool();
+  } catch (eDp) {
+    Logger.log("⚠️ DARKPOOL Auto-Captura Warning: " + eDp.message);
+  }
+
+  return { ok: true, status: code };
+}
+
+/**
+ * Consulta /api/darkpool/estado y, si detecta que cerró una ronda o se liquidó
+ * la jornada respecto al último snapshot guardado, genera automáticamente la
+ * imagen AMOLED en Drive dentro de la carpeta del día (CAPTURAS_LUNARA / YYYY-MM-DD).
+ */
+function verificarYGenerarCapturaDarkpool() {
+  const dpUrl = "https://amigosjugones.onrender.com/api/darkpool/estado";
+  const resp = UrlFetchApp.fetch(dpUrl, { method: "get", muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) return { ok: false, reason: "http_" + resp.getResponseCode() };
+
+  const data = JSON.parse(resp.getContentText() || "{}");
+  if (!data || data.ok === false || !data.fecha) return { ok: false, reason: "invalid_payload" };
+
+  // Solo generar automáticamente cuando ya ocurrió al menos un cierre (ronda >= 2) o liquidación
+  const seccion = Number(data.seccion_actual || 1);
+  const estado = String(data.estado || "abierta");
+  const eventos = Array.isArray(data.eventos) ? data.eventos : [];
+  if (seccion <= 1 && estado === "abierta" && eventos.length === 0) {
+    return { ok: true, skipped: "ronda_1_inicial" };
+  }
+
+  const snapshotKey = `${data.fecha}|r${seccion}|${estado}|ev${eventos.length}`;
+  const props = PropertiesService.getScriptProperties();
+  const prevSnapshot = props.getProperty("DARKPOOL_LAST_SNAPSHOT") || "";
+  if (prevSnapshot === snapshotKey) {
+    return { ok: true, skipped: "sin_cambios", snapshot: snapshotKey };
+  }
+
+  const gen = generarCapturaDarkpool(data);
+  if (gen && gen.status === "ok") {
+    props.setProperty("DARKPOOL_LAST_SNAPSHOT", snapshotKey);
+    Logger.log("🕶️ Captura automática DARKPOOL generada: " + snapshotKey + " -> " + gen.url);
+  }
+  return gen;
+}
+
+/**
+ * Genera la imagen AMOLED de DARKPOOL (sin revelar números ocultos) y la guarda
+ * en la subcarpeta del día dentro de CAPTURAS_LUNARA.
+ */
+function generarCapturaDarkpool(estadoOverride) {
+  let data = estadoOverride;
+  if (!data) {
+    const resp = UrlFetchApp.fetch("https://amigosjugones.onrender.com/api/darkpool/estado", {
+      method: "get",
+      muteHttpExceptions: true
+    });
+    if (resp.getResponseCode() !== 200) {
+      return { status: "error", error: "darkpool_http_" + resp.getResponseCode(), message: "No se pudo consultar DARKPOOL." };
+    }
+    data = JSON.parse(resp.getContentText() || "{}");
+  }
+
+  if (!data || data.ok === false) {
+    return { status: "error", error: "darkpool_invalid", message: "Respuesta inválida de DARKPOOL." };
+  }
+
+  const ahora = new Date();
+  const fechaStr = Utilities.formatDate(ahora, "GMT-3", "dd/MM/yyyy HH:mm");
+  const svgContent = construirSvgDarkpoolAmoled(data, fechaStr);
+  const seccion = Number(data.seccion_actual || 1);
+  const estadoTag = data.estado === "liquidada" ? "liquidada" : `r${seccion}`;
+  const fileName = `captura_darkpool_${data.fecha || "hoy"}_${estadoTag}_${Date.now()}.png`;
+
+  const targetFolder = obtenerCarpetaDia();
+  const resGuardado = guardarSvgEnDrive(svgContent, fileName, targetFolder);
+
+  return {
+    status: "ok",
+    tipo: "darkpool",
+    titulo: `DARKPOOL · ${data.estado === "liquidada" ? "LIQUIDADO" : "RONDA " + seccion}`,
+    drive_file_id: resGuardado.id,
+    url: resGuardado.url,
+    preview_url: resGuardado.previewUrl,
+    timestamp: ahora.toISOString()
+  };
+}
+
+/**
+ * Construye el SVG AMOLED de DARKPOOL mostrando tendencias (▲/▼/—), último evento
+ * global y costo mínimo de la ronda actual (sin exponer números ocultos).
+ */
+function construirSvgDarkpoolAmoled(data, fechaStr) {
+  const width = 800;
+  const nodos = Array.isArray(data.nodos) ? data.nodos : [];
+  const eventos = Array.isArray(data.eventos) ? data.eventos : [];
+  const ultimoEv = eventos.length > 0 ? eventos[eventos.length - 1] : null;
+  const esLiquidada = data.estado === "liquidada";
+  const seccion = Number(data.seccion_actual || 1);
+  const costo = Number(data.costo_escalon || 5);
+
+  const COLOR_MAP = {
+    carmesi: { hex: "#f43f5e", bg: "rgba(244, 63, 94, 0.12)" },
+    cian:    { hex: "#06b6d4", bg: "rgba(6, 182, 212, 0.12)" },
+    ambar:   { hex: "#f59e0b", bg: "rgba(245, 158, 11, 0.12)" },
+    violeta: { hex: "#a855f7", bg: "rgba(168, 85, 247, 0.12)" },
+    negro:   { hex: "#e2e8f0", bg: "rgba(148, 163, 184, 0.10)" }
+  };
+
+  const evHeight = ultimoEv ? 115 : 0;
+  const nodosHeight = nodos.length * 60;
+  const headerHeight = 165;
+  const ctaHeight = 90;
+  const footerHeight = 56;
+  const totalHeight = headerHeight + nodosHeight + evHeight + ctaHeight + footerHeight;
+
+  let y = headerHeight;
+  let nodosSvg = "";
+  nodos.forEach((n, idx) => {
+    const theme = COLOR_MAP[n.nodo_id] || { hex: "#38bdf8", bg: "rgba(56,189,248,0.1)" };
+    const tend = n.tendencia || "igual";
+    const tendLabel = tend === "subio" ? "▲ SUBIÓ" : (tend === "bajo" ? "▼ BAJÓ" : "— ESTABLE");
+    const tendColor = tend === "subio" ? "#10b981" : (tend === "bajo" ? "#ef4444" : "#94a3b8");
+    const tendBg = tend === "subio" ? "rgba(16,185,129,0.18)" : (tend === "bajo" ? "rgba(239,68,68,0.18)" : "rgba(148,163,184,0.14)");
+    const esGanador = esLiquidada && data.nodo_ganador && data.nodo_ganador === n.nodo_id;
+
+    nodosSvg += `
+      <g transform="translate(36, ${y})">
+        <rect width="728" height="50" rx="10" fill="${esGanador ? 'rgba(245,158,11,0.18)' : theme.bg}" stroke="${esGanador ? '#fbbf24' : theme.hex}" stroke-width="${esGanador ? '2' : '1.2'}" stroke-opacity="0.7"/>
+        <circle cx="28" cy="25" r="9" fill="${theme.hex}"/>
+        <text x="50" y="30" font-family="'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="800" fill="#ffffff">${escapeXml(n.nombre || n.nodo_id)}${esGanador ? "  🏆 GANADOR" : ""}</text>
+        <rect x="572" y="10" width="140" height="30" rx="8" fill="${tendBg}" stroke="${tendColor}" stroke-width="1"/>
+        <text x="642" y="30" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="900" fill="${tendColor}" text-anchor="middle">${tendLabel}</text>
+      </g>`;
+    y += 60;
+  });
+
+  let evSvg = "";
+  if (ultimoEv) {
+    const desc = String(ultimoEv.descripcion || "").slice(0, 78);
+    evSvg = `
+      <g transform="translate(36, ${y + 8})">
+        <rect width="728" height="92" rx="12" fill="rgba(139, 92, 246, 0.14)" stroke="#8b5cf6" stroke-width="1.4"/>
+        <text x="20" y="28" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="900" fill="#c084fc" letter-spacing="1">⚡ EVENTO GLOBAL · RONDA ${ultimoEv.seccion || seccion - 1}</text>
+        <text x="20" y="54" font-family="'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="900" fill="#ffffff">${escapeXml(String(ultimoEv.tipo_evento || "Evento").toUpperCase())}</text>
+        <text x="20" y="76" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" fill="#cbd5e1">${escapeXml(desc)}</text>
+      </g>`;
+    y += evHeight;
+  }
+
+  const ctaTitle = esLiquidada
+    ? `🏆 JORNADA LIQUIDADA · PREMIO REPARTIDO: ${Number(data.premio_final || 0)} PTS`
+    : `💰 COSTO MÍNIMO DE ESTA RONDA: ${costo} PTS / ESCALÓN`;
+  const ctaSub = esLiquidada
+    ? "Revisa el reparto oficial en amigosjugones.onrender.com/darkpool.html"
+    : `Ronda ${seccion} de 5 abierta · Envía tu orden oculta en amigosjugones.onrender.com/darkpool.html`;
+  const ctaStroke = esLiquidada ? "#fbbf24" : "#38bdf8";
+  const ctaFill = esLiquidada ? "rgba(245,158,11,0.16)" : "rgba(56,189,248,0.14)";
+
+  const ctaSvg = `
+    <g transform="translate(36, ${y + 12})">
+      <rect width="728" height="66" rx="12" fill="${ctaFill}" stroke="${ctaStroke}" stroke-width="1.5"/>
+      <text x="364" y="29" font-family="'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="900" fill="${ctaStroke}" text-anchor="middle">${escapeXml(ctaTitle)}</text>
+      <text x="364" y="51" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle">${escapeXml(ctaSub)}</text>
+    </g>`;
+
+  const badgeText = esLiquidada ? "🏆 JORNADA FINALIZADA" : `🕶️ RONDA ${seccion} DE 5 ABIERTA`;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${totalHeight}" viewBox="0 0 ${width} ${totalHeight}">
+  <rect width="${width}" height="${totalHeight}" fill="#07060f"/>
+  <rect x="14" y="14" width="${width - 28}" height="${totalHeight - 28}" rx="16" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-opacity="0.75"/>
+
+  <text x="400" y="52" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#f59e0b" text-anchor="middle" letter-spacing="2">COMUNIDAD AMIGOS JUGONES</text>
+  <text x="400" y="94" font-family="'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">DARKPOOL · MERCADO OCULTO</text>
+
+  <rect x="240" y="110" width="320" height="30" rx="15" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.4"/>
+  <text x="400" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="900" fill="#34d399" text-anchor="middle">${escapeXml(badgeText)}</text>
+
+  ${nodosSvg}
+  ${evSvg}
+  ${ctaSvg}
+
+  <text x="400" y="${totalHeight - 24}" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">Emitido: ${escapeXml(fechaStr)} · Tendencias sin números revelados · amigosjugones.onrender.com</text>
+</svg>`;
 }
 
 /**

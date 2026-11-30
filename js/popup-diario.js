@@ -20,11 +20,14 @@
     return (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('#')) ? u : '#';
   }
 
-  const ORQUESTADOR_URL = (window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL)
-    || "https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec";
   const STORAGE_KEY = 'aj_popup_mostrado_sesion';
 
   async function initPopupDiario() {
+    if (window.AJ_CONFIG && window.AJ_CONFIG.ready) {
+      await window.AJ_CONFIG.ready;
+    }
+    const ORQUESTADOR_URL = window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL;
+    if (!ORQUESTADOR_URL) return;
     // 1. Verificar si ya fue mostrado en esta sesión de navegación
     if (sessionStorage.getItem(STORAGE_KEY)) {
       return;
