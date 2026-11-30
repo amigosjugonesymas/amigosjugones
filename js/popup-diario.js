@@ -23,6 +23,12 @@
   const STORAGE_KEY = 'aj_popup_mostrado_sesion';
 
   async function initPopupDiario() {
+    // Reservar popups diarios únicamente para miembros que hayan iniciado sesión
+    const sess = window.AuthManager && window.AuthManager.session;
+    if (!sess || !sess.nick) {
+      return;
+    }
+
     if (window.AJ_CONFIG && window.AJ_CONFIG.ready) {
       await window.AJ_CONFIG.ready;
     }
@@ -177,10 +183,21 @@
   }
 
   // Ejecutar cuando el DOM esté listo con un pequeño delay de cortesía (1.2s) para no chocar con la carga inicial
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(initPopupDiario, 1200));
-  } else {
+  function bindAuthAndStart() {
     setTimeout(initPopupDiario, 1200);
+    if (window.AuthManager && typeof window.AuthManager.onAuthChange === 'function') {
+      window.AuthManager.onAuthChange((sess) => {
+        if (sess && sess.nick) {
+          setTimeout(initPopupDiario, 600);
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindAuthAndStart);
+  } else {
+    bindAuthAndStart();
   }
 })();
 
