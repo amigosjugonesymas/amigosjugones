@@ -317,7 +317,7 @@ function openPopup(id) {
             <div>🃏 <strong style="color:var(--text);">Tarjetas de Misiones (Grupal y Secreta):</strong> Desbloquear la tarjeta diaria de 7 desafíos del grupo y robar tu carta individual del día (exclusivo para miembros).</div>
             <div>🪙 <strong style="color:var(--text);">Saldo Oficial de Puntos:</strong> Visible en tiempo real en tu tarjeta de miembro.</div>
             <div>🗳️ <strong style="color:var(--text);">Votos en Encuestas Geek:</strong> Suma +1 PT directo a tu cuenta cada semana.</div>
-            <div>🕹️ <strong style="color:var(--text);">Minijuegos Arcade:</strong> Apuesta una ficha y asegura tu renta pasiva diaria en el podio.</div>
+            <div>🕹️ <strong style="color:var(--text);">Minijuegos Arcade:</strong> Apuesta <strong style="color:#f87171;">10 PTS</strong> para competir y asegurar tu renta pasiva diaria en el podio.</div>
             <div>🧠 <strong style="color:var(--text);">Críptico &amp; Trivia Geek:</strong> Resuelve los desafíos diarios para sumar puntos automáticos.</div>
             <div>🕶️ <strong style="color:var(--text);">DARKPOOL:</strong> Envía órdenes ocultas en las 5 rondas diarias y compite por el bote del nodo ganador.</div>
             <div>🏆 <strong style="color:var(--text);">Torneos BGA y Formularios:</strong> Acceso inmediato y desbloqueado.</div>
@@ -410,8 +410,8 @@ function openPopup(id) {
             </div>
 
             <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #f87171;">
-              <strong style="color:var(--text);">🏎️ Apostar en el Arcade (<span style="color:#f87171;">ficha de entrada</span>):</strong><br>
-              <span style="color:var(--text-dim);">Entrar a competir a la Carrera o a la Pelea descuenta una ficha de tu saldo. Es una inversión: arriesgas puntos para intentar conquistar el podio y asegurar tu renta pasiva diaria.</span>
+              <strong style="color:var(--text);">🏎️ Apostar en el Arcade (<span style="color:#f87171;">-10 PTS de entrada</span>):</strong><br>
+              <span style="color:var(--text-dim);">Cada intento en la Carrera o la Pelea cuesta <strong style="color:#fff;">10 PTS</strong> de tu saldo. Es una inversión: arriesgas esos puntos para conquistar el podio y asegurar tu renta pasiva diaria.</span>
             </div>
 
             <div style="background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border-left: 3px solid #f87171;">
