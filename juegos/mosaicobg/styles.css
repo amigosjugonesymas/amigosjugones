@@ -1,0 +1,562 @@
+/* ═══════════════════════════════════════════════════════════
+   MOSAICOBG — STYLESHEET
+   Arcade Cyberpunk Dark Theme · Suite Amigos Jugones
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+    --bg-deep: #0a0614;
+    --bg-dark: #120b22;
+    --bg-surface: #190f30;
+    --bg-card: rgba(28, 17, 54, 0.78);
+
+    --primary: #14b8a6;
+    --primary-glow: rgba(20, 184, 166, 0.45);
+    --accent-teal: #38bdf8;
+    --accent-pink: #ec4899;
+    --accent-cyan: #06b6d4;
+    --accent-gold: #f59e0b;
+
+    --text-main: #ffffff;
+    --text-dim: #cbd5e1;
+    --text-faint: #64748b;
+
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-neon: rgba(20, 184, 166, 0.4);
+    --border-teal: rgba(56, 223, 248, 0.4);
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-full: 9999px;
+
+    --shadow-main: 0 16px 36px rgba(0, 0, 0, 0.6);
+    --shadow-neon: 0 0 25px rgba(20, 184, 166, 0.35);
+    --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-deep);
+    background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(20, 184, 166, 0.16) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 75%, rgba(56, 223, 248, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg-deep) 0%, #0d071b 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+.app-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ── Header ── */
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.logo-container {
+    flex-shrink: 0;
+}
+
+.brand-logo {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 18px rgba(255, 209, 0, 0.45));
+    transition: transform 0.3s ease;
+}
+
+.brand-logo:hover {
+    transform: rotate(-4deg) scale(1.05);
+}
+
+.header-text {
+    flex: 1;
+}
+
+.community-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 209, 0, 0.12);
+    border: 1px solid var(--border-gold);
+    color: var(--accent-gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.app-title {
+    font-size: 2.1rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.highlight-text {
+    background: linear-gradient(135deg, #14b8a6 0%, #38bdf8 50%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+}
+
+.app-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    max-width: 680px;
+}
+
+/* ── Steps Banner ── */
+.steps-banner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.step-card {
+    background: rgba(24, 14, 46, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: var(--transition);
+}
+
+.step-card:hover {
+    border-color: var(--border-neon);
+    transform: translateY(-2px);
+    background: rgba(24, 14, 46, 0.85);
+}
+
+.step-num {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent-teal);
+    background: rgba(56, 223, 248, 0.12);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(56, 223, 248, 0.3);
+}
+
+.step-info h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.step-info p {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.3;
+}
+
+/* ── Main Form Card ── */
+.form-section {
+    margin-bottom: 36px;
+}
+
+.card-glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-main);
+    padding: 32px 36px;
+    position: relative;
+}
+
+/* ── Grid Size Options ── */
+.grid-size-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.grid-size-option {
+    flex: 1;
+    padding: 12px;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.grid-size-option:hover {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: var(--accent-teal);
+}
+
+.grid-size-option.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #0a0614;
+}
+
+/* ── Crop Zoom Options ── */
+.crop-zoom-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.crop-zoom-option {
+    flex: 1;
+    padding: 8px 12px;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.crop-zoom-option:hover {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: var(--accent-teal);
+}
+
+.crop-zoom-option.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #0a0614;
+}
+
+/* ── Bulk Images Upload ── */
+.bulk-drop-zone {
+    border: 2px dashed var(--border-teal);
+    border-radius: var(--radius-md);
+    padding: 40px 20px;
+    text-align: center;
+    margin: 24px 0;
+    transition: var(--transition);
+}
+
+.bulk-drop-zone:hover {
+    border-color: var(--accent-teal);
+    background: rgba(20, 184, 166, 0.05);
+}
+
+.bulk-drop-zone.dragover {
+    border-color: var(--primary);
+    background: rgba(20, 184, 166, 0.1);
+}
+
+.bulk-drop-zone-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    filter: var(--primary-glow);
+}
+
+.bulk-drop-zone-title {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+}
+
+.bulk-drop-zone-sub {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ── Editable Cell Labels ── */
+.cell-label-input {
+    width: 100%;
+    padding: 6px 10px;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    font-family: 'Outfit', sans-serif;
+    transition: var(--transition);
+}
+
+.cell-label-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(20, 184, 166, 0.2);
+}
+
+/* ── Cell Re-encuadrar Button ── */
+.re-encuadrar-btn {
+    padding: 6px 12px;
+    background: rgba(20, 184, 166, 0.2);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-left: 8px;
+}
+
+.re-encuadrar-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #0a0614;
+}
+
+/* ── QUIZ ANSWER FORM ── */
+.answer-input {
+    width: 100%;
+    padding: 10px;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-family: 'Outfit', sans-serif;
+    margin-top: 8px;
+}
+
+.answer-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(20, 184, 166, 0.2);
+}
+
+/* ── Download Buttons ── */
+.btn-download-card {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: #0a0614;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+}
+
+.btn-download-card:hover {
+    background: var(--accent-teal);
+    transform: translateY(-2px);
+}
+
+.btn-download-all {
+    padding: 12px 24px;
+    background: var(--accent-teal);
+    color: #0a0614;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 12px;
+    width: 100%;
+}
+
+.btn-download-all:hover {
+    background: #0d9488;
+}
+
+/* ── Form Tags ── */
+.quick-title-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.quick-tag {
+    padding: 6px 12px;
+    background: rgba(20, 184, 166, 0.2);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.quick-tag:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+/* ── Format Options Grid ── */
+.format-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.format-option-card {
+    padding: 16px;
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-md);
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.format-option-card:hover {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: var(--accent-teal);
+}
+
+.format-option-card.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #0a0614;
+}
+
+.format-option-card.active .format-icon {
+    color: #0a0614;
+}
+
+.format-option-card.active .format-details strong {
+    color: #0a0614;
+}
+
+.format-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.format-details {
+    margin-top: 8px;
+}
+
+.format-details strong {
+    color: var(--text-main);
+    font-weight: 600;
+    display: block;
+    margin-top: 4px;
+}
+
+/* ── Steps (for grid preview) ── */
+.preview-step-card {
+    background: rgba(24, 14, 46, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    text-align: center;
+    color: var(--text-main);
+    transition: var(--transition);
+}
+
+.preview-step-card:hover {
+    border-color: var(--border-neon);
+    background: rgba(24, 14, 46, 0.85);
+}
+
+/* ── Cell Grids (for solution card) ── */
+.cell-grid {
+    display: grid;
+    gap: 4px;
+}
+
+.cell-grid-3x3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.cell-grid-4x4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.cell-grid-5x5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.cell {
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid var(--border-teal);
+    border-radius: var(--radius-sm);
+    position: relative;
+    overflow: hidden;
+    min-height: 60px;
+}
+
+.cell-coordinate {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: rgba(0, 0, 0, 0.68);
+    color: var(--primary);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+/* ── Word Mask (for conceptox5bg reference) ── */
+/* .word-mask {
+  background: rgba(236, 72, 153, 0.1);
+  border: 1px solid var(--accent-pink);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin: 12px 0;
+} */
+
+/* ── Hints ── */
+.hint-note {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    margin-top: 4px;
+    font-style: italic;
+}
+
+/* ── Mobile Adjustments ── */
+@media (max-width: 600px) {
+    .app-container {
+        padding: 16px;
+    }
+
+    .step-card {
+        padding: 12px;
+    }
+
+    .card-glass {
+        padding: 20px;
+    }
+
+    .format-options-grid {
+        grid-template-columns: 1fr;
+    }
+}

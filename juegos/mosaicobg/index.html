@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MosaicoBG - Grilla de Fragmentos Ocultos | Amigos Jugones</title>
+    <meta name="description" content="Crea grillas con fragmentos recortados y coordenadas para adivinar en grupo">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-container">
+                <img src="assets/logo.png" alt="Amigos Jugones Logo" class="brand-logo">
+            </div>
+            <div class="header-text">
+                <div class="community-badge"><span>COMUNIDAD DE JUEGOS DE MESA Y MAS</span></div>
+                <h1 class="app-title">MosaicoBG <span class="highlight-text">GRÍLLA OCULTA</span></h1>
+                <p class="app-subtitle">Sube varias fotos y arma una grilla con fragmentos recortados. El grupo debe
+                    identificar el máximo posible en una sola imagen.</p>
+            </div>
+        </header>
+        <main class="main-content">
+            <section class="steps-banner">
+                <div class="step-card"><span class="step-num">1</span>
+                    <div class="step-info">
+                        <h3>Sube tus Imágenes</h3>
+                        <p>Selecciona hasta 25 fotos para la grilla.</p>
+                    </div>
+                </div>
+                <div class="step-card"><span class="step-num">2</span>
+                    <div class="step-info">
+                        <h3>Define el Recorte</h3>
+                        <p>Elige dificultad Fácil/Medio/Difícil y tamaño de grilla 3x3/4x4/5x5.</p>
+                    </div>
+                </div>
+                <div class="step-card"><span class="step-num">3</span>
+                    <div class="step-info">
+                        <h3>Genera y Comparte</h3>
+                        <p>Tarjeta del reto y tarjeta con solución revelada.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="form-section">
+                <div class="card-glass form-card">
+                    <div class="form-header">
+                        <h2>Crear Nuevo Mosaico</h2>
+                        <p>Completa todos los campos para generar las tarjetas del mosaico</p>
+                    </div>
+                    <form id="mosaicForm" onsubmit="return false;">
+                        <div class="form-group" id="creatorFields"
+                            style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:18px;">
+                            <div>
+                                <label for="creatorNameInput" class="form-label">Tu Nombre / Apodo <span
+                                        class="label-required">*</span></label>
+                                <input type="text" id="creatorNameInput" class="form-control"
+                                    placeholder="Ej. Carlos / El Jugador" maxlength="50" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="creatorIgInput" class="form-label">Tu Instagram <span
+                                        class="label-required">*</span></label>
+                                <input type="text" id="creatorIgInput" class="form-control"
+                                    placeholder="Ej. @carlos_gamer" maxlength="50" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Título del Mosaico <span class="label-required">*</span></label>
+                            <input type="text" id="challengeTitleInput" class="form-control"
+                                placeholder="Ej. ¿Cuántas películas reconoces?" maxlength="120">
+                            <div class="quick-title-tags">
+                                <button type="button" class="quick-tag" data-target="challengeTitleInput"
+                                    data-value="Que peliculas son?">Que peliculas son?</button>
+                                <button type="button" class="quick-tag" data-target="challengeTitleInput"
+                                    data-value="Que series son?">Que series son?</button>
+                                <button type="button" class="quick-tag" data-target="challengeTitleInput"
+                                    data-value="Que juegos de mesa son?">Que juegos de mesa son?</button>
+                                <button type="button" class="quick-tag" data-target="challengeTitleInput"
+                                    data-value="Clasicos del cine?">Clasicos del cine?</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tamaño de Grilla <span class="label-optional">(default
+                                    5x5)</span></label>
+                            <div class="grid-size-options">
+                                <div class="grid-size-option active" data-size="3x3">3x3 (9 casillas)</div>
+                                <div class="grid-size-option" data-size="4x4">4x4 (16 casillas)</div>
+                                <div class="grid-size-option" data-size="5x5">5x5 (25 casillas)</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dificultad del Recorte <span class="label-optional">(default
+                                    Medio)</span></label>
+                            <div class="crop-zoom-options">
+                                <div class="crop-zoom-option easy active" data-zoom="0.60">Fácil (~60% del lado menor)
+                                </div>
+                                <div class="crop-zoom-option medium" data-zoom="0.38">Medio (~38% — default)</div>
+                                <div class="crop-zoom-option hard" data-zoom="0.22">Difícil (~22% — muy cerrado)</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Carga Múltiple de Imágenes <span
+                                    class="label-required">*</span></label>
+                            <p class="bulk-drop-zone" id="bulkDropZone">
+                            <div class="bulk-drop-zone-icon">🖼️</div>
+                            <div class="bulk-drop-zone-title">Arrastra imágenes aquí o haz clic para subir</div>
+                            <div class="bulk-drop-zone-sub">JPG, PNG, WebP - Máx. 25 imágenes</div>
+                            <input type="file" id="bulkImagesInput" class="file-input-hidden" accept="image/*" multiple>
+                            </p>
+                            <input type="file" id="bulkImagesFileInput" class="file-input-hidden" accept="image/*"
+                                multiple style="display:none;">
+                        </div>
+                        <div id="bulkImagesPreview" class="hidden" style="margin-top:16px;"></div>
+                        <div class="form-group" style="margin-top:24px;">
+                            <label class="form-label">Formato de Imagen</label>
+                            <div class="format-options-grid">
+                                <label class="format-option-card active" id="cardOptionSquare">
+                                    <input type="radio" name="aspectRatio" value="1:1" checked style="display:none;">
+                                    <span class="format-icon">SQ</span>
+                                    <div class="format-details"><strong>1:1 Cuadrado</strong><span>WhatsApp / Feed
+                                            (1000x1000)</span></div>
+                                </label>
+                                <label class="format-option-card" id="cardOptionStory">
+                                    <input type="radio" name="aspectRatio" value="9:16" style="display:none;">
+                                    <span class="format-icon">VT</span>
+                                    <div class="format-details"><strong>9:16 Vertical</strong><span>Instagram Stories
+                                            (1080x1920)</span></div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="generateBtn" class="btn-primary" disabled>Generar Mosaico</button>
+                            <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled>Volver a
+                                Generar</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <div id="loader" class="loader-wrap hidden">
+                <div class="spinner"></div>
+                <p class="loader-text">Renderizando mosaico HD en proceso...</p>
+            </div>
+            <section id="resultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <div>
+                        <h2>Mosaico Generado</h2>
+                        <p class="section-subtitle">Descarga las imagenes listas para compartir.</p>
+                    </div>
+                    <button id="downloadAllBtn" class="btn-download-all">Descargar Ambas Tarjetas (PNG)</button>
+                </div>
+                <div id="cardsGrid" class="cards-grid"></div>
+            </section>
+        </main>
+        <footer class="app-footer">
+            <div class="web-footer-content">
+                <div class="web-footer-left">
+                    <div class="web-qr-card"><img src="assets/amigosjugonesymas_qr.png" alt="QR" class="web-qr-img">
+                    </div>
+                    <div class="web-copy-text">
+                        <p>2026 AMIGOS JUGONES</p>
+                    </div>
+                </div>
+                <div class="web-footer-center">
+                    <p class="web-ig-title">SIGUENOS en INSTAGRAM!</p>
+                    <p class="web-ig-sub">Juego creado en MosaicoBG: Grilla de Fragmentos Ocultos</p>
+                </div>
+                <div class="web-footer-right"><span class="web-black-label">Sistema creado por</span><img
+                        src="assets/logo_black.png" alt="BLACK" class="web-black-logo"></div>
+            </div>
+        </footer>
+        <script src="assets/logoData.js"></script>
+        <script src="assets/qrData.js"></script>
+        <script src="assets/blackLogoData.js"></script>
+        <script src="app.js"></script>
+    </div>
+</body>
+
+</html>

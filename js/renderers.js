@@ -1102,7 +1102,7 @@ function renderInstagramGrid(items, title) {
 }
 
 function renderInstagramCard(p) {
-  const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+  const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
   const badgeMap = {
     'partidas': { icon: '🎲', label: 'Partida' },
     'reels': { icon: '🎬', label: 'Reel' },
@@ -1342,19 +1342,19 @@ function renderTorneoLiveCard(t, isFinished) {
         <summary>👥 Lista de inscritos (${participantes.length})</summary>
         <div class="torneo-inscritos-chips">
           ${participantes.length === 0
-            ? '<span class="torneo-empty-note">Aún no se sincronizaron participantes.</span>'
-            : participantes.map(p => {
-                const club = p.nick_web || p.nick_aj;
-                const bga = p.bga_username || '';
-                const rk = (p.rank_actual && Number(p.rank_actual) < 999) ? `#${p.rank_actual} ` : '';
-                return `
+      ? '<span class="torneo-empty-note">Aún no se sincronizaron participantes.</span>'
+      : participantes.map(p => {
+        const club = p.nick_web || p.nick_aj;
+        const bga = p.bga_username || '';
+        const rk = (p.rank_actual && Number(p.rank_actual) < 999) ? `#${p.rank_actual} ` : '';
+        return `
                   <span class="torneo-player-chip ${club ? 'linked' : ''}">
                     ${rk ? `<strong>${rk}</strong>` : ''}
                     <span>${escapeHtml(club || bga)}</span>
                     ${club && bga && club.toLowerCase() !== bga.toLowerCase() ? `<small>BGA: ${escapeHtml(bga)}</small>` : ''}
                   </span>
                 `;
-              }).join('')}
+      }).join('')}
         </div>
       </details>
 
@@ -1419,24 +1419,24 @@ function renderTorneoBracketHTML(bracket) {
           <div class="torneo-bracket-round-title">${escapeHtml(r.name || 'Ronda')}</div>
           <div class="torneo-bracket-matches">
             ${(r.matches || []).map(m => {
-              const st = String(m.status || '').toLowerCase();
-              const isLive = st.includes('curso') || st.includes('progreso');
-              const pList = Array.isArray(m.players) ? m.players : [];
-              return `
+    const st = String(m.status || '').toLowerCase();
+    const isLive = st.includes('curso') || st.includes('progreso');
+    const pList = Array.isArray(m.players) ? m.players : [];
+    return `
                 <div class="torneo-match-box ${isLive ? 'is-live' : ''}">
                   <div class="torneo-match-status">${escapeHtml(m.status || '')}</div>
                   ${pList.map(pl => {
-                    const isWin = String(pl.rank || '') === '1' || pl.isWinner;
-                    return `
+      const isWin = String(pl.rank || '') === '1' || pl.isWinner;
+      return `
                       <div class="torneo-match-player ${isWin ? 'winner' : ''}">
                         <span>${escapeHtml(pl.name || 'Por definir')}</span>
                         ${pl.rank ? `<small>${escapeHtml(String(pl.rank))}.°</small>` : ''}
                       </div>
                     `;
-                  }).join('')}
+    }).join('')}
                 </div>
               `;
-            }).join('')}
+  }).join('')}
           </div>
         </div>
       `).join('')}
@@ -1449,18 +1449,18 @@ function renderTorneoSwissHTML(participantes) {
   return `
     <div class="torneo-swiss-list">
       ${sorted.map(p => {
-        const rk = Number(p.rank_actual || 0);
-        const medal = rk === 1 ? '🥇' : rk === 2 ? '🥈' : rk === 3 ? '🥉' : (rk > 0 && rk < 999 ? `#${rk}` : '•');
-        const name = escapeHtml(p.nick_web || p.nick_aj || p.bga_username || 'Jugador');
-        const score = escapeHtml(String(p.score || ''));
-        return `
+    const rk = Number(p.rank_actual || 0);
+    const medal = rk === 1 ? '🥇' : rk === 2 ? '🥈' : rk === 3 ? '🥉' : (rk > 0 && rk < 999 ? `#${rk}` : '•');
+    const name = escapeHtml(p.nick_web || p.nick_aj || p.bga_username || 'Jugador');
+    const score = escapeHtml(String(p.score || ''));
+    return `
           <div class="torneo-swiss-row rank-${rk <= 3 ? rk : 'other'}">
             <span class="swiss-rank">${medal}</span>
             <span class="swiss-name">${name}</span>
             <span class="swiss-score">${score ? `⭐ ${score}` : ''}</span>
           </div>
         `;
-      }).join('')}
+  }).join('')}
     </div>
   `;
 }
@@ -1487,15 +1487,15 @@ function renderSalonCampeonesLive(campeones, famaFallback) {
           </summary>
           <div class="campeon-torneos-list">
             ${(c.torneos || []).map(t => {
-              const m = t.rank === 1 ? '🥇 1.°' : t.rank === 2 ? '🥈 2.°' : '🥉 3.°';
-              return `
+    const m = t.rank === 1 ? '🥇 1.°' : t.rank === 2 ? '🥈 2.°' : '🥉 3.°';
+    return `
                 <div class="campeon-torneo-item">
                   <span>${m}</span>
                   <strong>${escapeHtml(t.tournament_name)}</strong>
                   <small>🎲 ${escapeHtml(t.game || 'BGA')} · ${escapeHtml(t.fecha || '')}</small>
                 </div>
               `;
-            }).join('')}
+  }).join('')}
           </div>
         </details>
       `).join('')}
@@ -3825,6 +3825,26 @@ const GAMES_CATALOG = [
     badge: 'PIXEL',
     desc: 'Pixeliza portadas o fotos con distintos niveles de resolución retro pixelada.',
     url: 'juegos/pixelbg/index.html'
+  },
+  {
+    id: 'mosaicobg',
+    title: 'MosaicoBG',
+    tagline: 'Grilla de Fragmentos Ocultos',
+    icon: '🟩',
+    color: '#14b8a6',
+    badge: 'MOSAICO',
+    desc: 'Sube varias portadas o fotos y arma una grilla con fragmentos recortados y coordenadas para adivinar en grupo.',
+    url: 'juegos/mosaicobg/index.html'
+  },
+  {
+    id: 'conceptox5bg',
+    title: 'Conceptox5BG',
+    tagline: '5 Pistas, 1 Concepto Secreto',
+    icon: '🧠',
+    color: '#f59e0b',
+    badge: 'IDEAS',
+    desc: 'Elige una palabra secreta y represéntala con 5 imágenes indirectas para que el grupo descubra el concepto.',
+    url: 'juegos/conceptox5bg/index.html'
   }
 ];
 
@@ -6178,7 +6198,7 @@ function startCbGame(pilotName, carColor) {
     if (activeNick) {
       const ak = window._ajArcadeToken || (function () { try { return sessionStorage.getItem('aj_arcade_token') || ''; } catch (_) { return ''; } })();
       window._ajArcadeToken = '';
-      try { sessionStorage.removeItem('aj_arcade_token'); } catch (_) {}
+      try { sessionStorage.removeItem('aj_arcade_token'); } catch (_) { }
       const submitUrl = `/api/submit_score?nick=${encodeURIComponent(activeNick)}&game=carrera&km=${finalKm}&bonus=${bonusCoins}&score=${totalScore}&arcade_token=${encodeURIComponent(ak)}`;
       fetch(submitUrl)
         .then(r => r.json())

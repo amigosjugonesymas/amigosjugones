@@ -1,0 +1,1109 @@
+/**
+ * ═══════════════════════════════════════════════════════════
+   MOSAICOBG — AMIGOS JUGONES
+   Grilla de Fragmentos Ocultos — Motor de Recorte en Canvas 2D
+   ═══════════════════════════════════════════════════════════ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // ── Elementos del DOM: Identidad del Creador ──
+    const creatorNameInput = document.getElementById('creatorNameInput');
+    const creatorIgInput = document.getElementById('creatorIgInput');
+
+    // ── Elementos del DOM: Carga Múltiple ──
+    const bulkDropZone = document.getElementById('bulkDropZone');
+    const bulkImagesInput = document.getElementById('bulkImagesInput');
+    const bulkImagesFileInput = document.getElementById('bulkImagesFileInput');
+    const bulkImagesPreview = document.getElementById('bulkImagesPreview');
+
+    // ── Elementos del DOM: Grilla y Opciones ──
+    const gridSizeOptions = document.querySelectorAll('.grid-size-option');
+    const cropZoomOptions = document.querySelectorAll('.crop-zoom-option');
+    const aspectRatioOptions = document.querySelectorAll('.format-option-card');
+
+    // ── Elementos del DOM: Formulario ──
+    const mosaicForm = document.getElementById('mosaicForm');
+    const generateBtn = document.getElementById('generateBtn');
+    const regenerateBtn = document.getElementById('regenerateBtn');
+    const loader = document.getElementById('loader');
+    const resultsSection = document.getElementById('resultsSection');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+    // ── Estado Global ──
+    const state = {
+        mainImage: null,
+        bulkImages: [], // {file, img, label, cropX, cropY}
+        aspectRatio: '1:1',
+        gridSize: '5x5',
+        cropZoom: '0.38', // Fácil/Medio/Difícil
+        generatedResults: []
+    };
+
+    let overlayIdCounter = 0;
+    let brandLogoImg = null;
+    let brandQRImg = null;
+    let brandBlackLogoImg = null;
+
+    // ── 1. SISTEMA DE SEGURIDAD Y NOMBRES RESERVADOS ──────────────────────────
+    const PROTECTED_NAMES = ['amigosjugonesymas', 'amigosjugones', 'black', 'jessy'];
+    const PROTECTED_SECRET_PASS = 'admin123';
+
+    function isProtectedName(str) {
+        if (!str) return false;
+        const clean = str.toLowerCase().trim().replace(/^@+/, '').replace(/[\s_\-\.]/g, '');
+        return PROTECTED_NAMES.some(name => {
+            const cleanName = name.toLowerCase().trim().replace(/^@+/, '').replace(/[\s_\-\.]/g, '');
+            return clean.includes(cleanName);
+        });
+    }
+
+    function getMatchedProtectedName(nameStr, igStr) {
+        if (isProtectedName(nameStr)) return nameStr.trim();
+        if (isProtectedName(igStr)) return igStr.trim();
+        return null;
+    }
+
+    function checkProtectedNameAccess(nameStr, igStr) {
+        const matched = getMatchedProtectedName(nameStr, igStr);
+        if (!matched) return Promise.resolve(true);
+
+        return new Promise((resolve) => {
+            let modalEl = document.getElementById('protected-name-modal');
+            if (!modalEl) {
+                modalEl = document.createElement('div');
+                modalEl.id = 'protected-name-modal';
+                modalEl.style.cssText = `
+          position: fixed; inset: 0; z-index: 99999;
+          background: rgba(10, 15, 25, 0.88); backdrop-filter: blur(8px);
+          display: flex; align-items: center; justify-content: center; padding: 20px;
+          font-family: 'Outfit', sans-serif;
+        `;
+                document.body.appendChild(modalEl);
+            }
+
+            modalEl.innerHTML = `
+        <div style="
+          background: #151d2a; border: 1px solid rgba(255, 209, 0, 0.4);
+          border-radius: 16px; padding: 28px; max-width: 420px; width: 100%;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); color: #fff; text-align: center;
+        ">
+          <div style="font-size: 42px; margin-bottom: 12px;">🔒</div>
+          <h3 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: #ffd100;">
+            Nombre Reservado Detectado
+          </h3>
+          <p style="margin: 0 0 16px 0; font-size: 14px; color: #cbd5e1; line-height: 1.5;">
+            El nombre o IG <strong style="color: #ffd100;">"${matched}"</strong> pertenece al equipo oficial de <strong>Amigos Jugones</strong>.
+          </p>
+          <p style="margin: 0 0 16px 0; font-size: 13px; color: #94a3b8;">
+            Ingresa la contraseña de administrador para continuar:
+          </p>
+          <input type="password" id="protected-pass-input" placeholder="Contraseña de administrador" style="
+            width: 100%; box-sizing: border-box; padding: 12px 14px; margin-bottom: 12px;
+            border-radius: 8px; border: 1px solid rgba(255,209,0,0.3); background: #0f172a;
+            color: #fff; font-size: 15px; outline: none; text-align: center;
+          " />
+          <div id="protected-pass-error" style="
+            color: #ff4d4d; font-size: 13px; margin-bottom: 12px; display: none; font-weight: 600;
+          ">
+            ❌ Contraseña incorrecta. Intento no autorizado.
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <button id="protected-cancel-btn" type="button" style="
+              flex: 1; padding: 10px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+              background: transparent; color: #cbd5e1; font-weight: 600; cursor: pointer;
+            ">Cancelar</button>
+            <button id="protected-verify-btn" type="button" style="
+              flex: 1; padding: 10px 16px; border-radius: 8px; border: none;
+              background: #ffd100; color: #000; font-weight: 700; cursor: pointer;
+            ">Verificar</button>
+          </div>
+        </div>
+      `;
+
+            modalEl.style.display = 'flex';
+            const passInput = modalEl.querySelector('#protected-pass-input');
+            const errorEl = modalEl.querySelector('#protected-pass-error');
+            const verifyBtn = modalEl.querySelector('#protected-verify-btn');
+            const cancelBtn = modalEl.querySelector('#protected-cancel-btn');
+
+            passInput.focus();
+
+            function cleanup() {
+                modalEl.style.display = 'none';
+                modalEl.innerHTML = '';
+            }
+
+            verifyBtn.onclick = () => {
+                if (passInput.value === PROTECTED_SECRET_PASS) {
+                    cleanup();
+                    resolve(true);
+                } else {
+                    errorEl.style.display = 'block';
+                    passInput.style.borderColor = '#ff4d4d';
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            };
+
+            passInput.onkeydown = (e) => {
+                if (e.key === 'Enter') verifyBtn.onclick();
+            };
+
+            cancelBtn.onclick = () => {
+                cleanup();
+                resolve(false);
+            };
+        });
+    }
+
+    // ── 2. CARGA ROBUSTA DE ASSETS DE MARCA ───────────────────────────────────
+    function loadBrandAssets() {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            const source = (typeof window.BRAND_LOGO_DATA_URL === 'string' && window.BRAND_LOGO_DATA_URL.length > 50)
+                ? window.BRAND_LOGO_DATA_URL
+                : 'assets/logo.png';
+
+            img.onload = () => {
+                brandLogoImg = img;
+                resolve(img);
+            };
+            img.onerror = () => {
+                const fallbackImg = new Image();
+                fallbackImg.src = source;
+                brandLogoImg = fallbackImg;
+                resolve(fallbackImg);
+            };
+            img.src = source;
+        });
+    }
+
+    function loadBrandQR() {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            const source = (typeof window.BRAND_QR_DATA_URL === 'string' && window.BRAND_QR_DATA_URL.length > 50)
+                ? window.BRAND_QR_DATA_URL
+                : 'assets/amigosjugonesymas_qr.png';
+
+            img.onload = () => {
+                brandQRImg = img;
+                resolve(img);
+            };
+            img.onerror = () => {
+                const fallbackImg = new Image();
+                fallbackImg.src = source;
+                brandQRImg = fallbackImg;
+                resolve(fallbackImg);
+            };
+            img.src = source;
+        });
+    }
+
+    function loadBrandBlackLogo() {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            const source = (typeof window.BLACK_LOGO_DATA_URL === 'string' && window.BLACK_LOGO_DATA_URL.length > 50)
+                ? window.BLACK_LOGO_DATA_URL
+                : 'assets/logo_black.png';
+
+            img.onload = () => {
+                brandBlackLogoImg = img;
+                resolve(img);
+            };
+            img.onerror = () => {
+                const fallbackImg = new Image();
+                fallbackImg.src = source;
+                brandBlackLogoImg = fallbackImg;
+                resolve(fallbackImg);
+            };
+            img.src = source;
+        });
+    }
+
+    // ── 3. FUNCIÓN DE RECORTE DE CELDA (drawCroppedCell) ─────────────────────
+    /**
+     * Dibuja una celda de la grilla con un recorte de la imagen.
+     * @param {CanvasRenderingContext2D} ctx - Contexto del canvas
+     * @param {HTMLImageElement} img - Imagen original
+     * @param {number} dx - Posición X destino
+     * @param {number} dy - Posición Y destino
+     * @param {number} size - Tamaño de la celda destino
+     * @param {number} cropX - Coordenada X normalizada (0..1) del origen
+     * @param {number} cropY - Coordenada Y normalizada (0..1) del origen
+     * @param {number} zoomRatio - Factor de zoom (0.22 Fácil, 0.38 Medio, 0.22 Difícil)
+     */
+    function drawCroppedCell(ctx, img, dx, dy, size, cropX, cropY, zoomRatio) {
+        const minSide = Math.min(img.width, img.height);
+        const sSize = Math.max(24, Math.round(minSide * zoomRatio));
+        const maxOffsetX = Math.max(0, img.width - sSize);
+        const maxOffsetY = Math.max(0, img.height - sSize);
+        const sx = Math.round(maxOffsetX * cropX);
+        const sy = Math.round(maxOffsetY * cropY);
+
+        ctx.save();
+        drawRoundRect(ctx, dx, dy, size, size, 10);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, sSize, sSize, dx, dy, size, size);
+        ctx.restore();
+    }
+
+    // ── 4. FUNCIÓN AUXILIAR: drawRoundRect ───────────────────────────────────
+    function drawRoundRect(ctx, x, y, w, h, radii = 0) {
+        if (radii <= 0) {
+            ctx.rect(x, y, w, h);
+        } else {
+            const r = Math.min(radii, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+    }
+
+    // ── 5. FUNCIÓN AUXILIAR: wrapText ────────────────────────────────────────
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let lineCount = 0;
+
+        for (let n = 0; n < words.length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = ctx.measureText(testLine);
+            const testWidth = metrics.width;
+            if (testWidth > maxWidth && n > 0) {
+                ctx.fillText(line, x, y + lineCount * lineHeight);
+                line = words[n] + ' ';
+                lineCount++;
+            } else {
+                line = testLine;
+            }
+        }
+        ctx.fillText(line, x, y + lineCount * lineHeight);
+    }
+
+    // ── 6. FUNCIÓN: generar Coordenadas de Grilla (A1..E5) ───────────────────
+    function generateGridCoordinates(gridSize) {
+        const sizes = { '3x3': 3, '4x4': 4, '5x5': 5 };
+        const size = sizes[gridSize] || 5;
+        const letters = 'ABCDE'.substring(0, size);
+        const numbers = '12345'.substring(0, size);
+        const coords = [];
+
+        for (let col = 0; col < size; col++) {
+            for (let row = 0; row < size; row++) {
+                coords.push(`${letters[col]}${numbers[row]}`);
+            }
+        }
+        return coords;
+    }
+
+    // ── 7. MANEJO DE CARGA MÚLTIPLE DE IMÁGENES ───────────────────────────────
+    function readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(e.target.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function loadImageFromURL(url) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    }
+
+    // Event listeners for bulk image upload
+    bulkDropZone.addEventListener('click', () => bulkImagesFileInput.click());
+    bulkImagesFileInput.addEventListener('change', handleBulkImageSelect);
+
+    bulkDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        bulkDropZone.classList.add('dragover');
+    });
+
+    bulkDropZone.addEventListener('dragleave', () => {
+        bulkDropZone.classList.remove('dragover');
+    });
+
+    bulkDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        bulkDropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        handleBulkFiles(files);
+    });
+
+    function handleBulkFiles(files) {
+        const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        handleBulkFilesArray(validFiles);
+    }
+
+    function handleBulkImageSelect(e) {
+        handleBulkFilesArray(Array.from(e.target.files));
+    }
+
+    function handleBulkFilesArray(files) {
+        // Limpiar preview anterior
+        bulkImagesPreview.innerHTML = '';
+        state.bulkImages = [];
+
+        // Procesar cada archivo
+        const maxFiles = 25; // 5x5 máximo
+        const processed = files.slice(0, maxFiles);
+
+        processed.forEach((file, index) => {
+            readFileAsDataURL(file).then((dataURL) => {
+                loadImageFromURL(dataURL).then((img) => {
+                    if (img) {
+                        // Generar label por defecto (nombre sin extensión)
+                        const name = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
+                        const label = name.charAt(0).toUpperCase() + name.slice(1);
+
+                        // Inicializar cropX/cropY aleatorios en zona central segura
+                        const cropX = 0.22 + Math.random() * 0.36; // 0.22 a 0.78
+                        const cropY = 0.22 + Math.random() * 0.36;
+
+                        state.bulkImages.push({
+                            file,
+                            img,
+                            label,
+                            cropX,
+                            cropY,
+                            index
+                        });
+
+                        // Agregar al preview
+                        addBulkImageToPreview({
+                            file,
+                            img,
+                            label,
+                            cropX,
+                            cropY,
+                            index
+                        });
+                    }
+                });
+            });
+        });
+
+        // Habilitar generar si tenemos suficientes imágenes
+        updateGenerateBtnState();
+    }
+
+    function addBulkImageToPreview(imageData) {
+        const div = document.createElement('div');
+        div.className = 'preview-step-card';
+        div.style.cssText = `
+      background: rgba(20, 184, 166, 0.1);
+      border: 1px solid var(--border-teal);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin: 4px 0;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    `;
+
+        div.innerHTML = `
+      <span>${imageData.label || `Imagen ${imageData.index + 1}`}</span>
+      <div>
+        <button class="re-encuadrar-btn" data-index="${imageData.index}">Re-encuadrar</button>
+        <button class="remove-image-btn" data-index="${imageData.index}">Quitar</button>
+      </div>
+    `;
+
+        bulkImagesPreview.appendChild(div);
+
+        // Agregar event listeners a los botones recién creados
+        const reEncuadrarBtn = div.querySelector('.re-encuadrar-btn');
+        if (reEncuadrarBtn) {
+            reEncuadrarBtn.addEventListener('click', () => {
+                const imageData = state.bulkImages.find(i => i.index === parseInt(reEncuadrarBtn.dataset.index));
+                if (imageData) {
+                    // Randomizar nuevo cropX/cropY en zona central segura
+                    imageData.cropX = 0.22 + Math.random() * 0.36;
+                    imageData.cropY = 0.22 + Math.random() * 0.36;
+                    // Actualizar vista (podríamos mostrar un preview pequeño)
+                    alert('Recorte re-encuadrado aleatoriamente');
+                }
+            });
+        }
+
+        const removeBtn = div.querySelector('.remove-image-btn');
+        if (removeBtn) {
+            removeBtn.addEventListener('click', () => {
+                // Remover de state
+                state.bulkImages = state.bulkImages.filter(i => i.index !== parseInt(removeBtn.dataset.index));
+                // Remover del DOM
+                div.remove();
+                // Actualizar preview
+                renderBulkImagesPreview();
+                updateGenerateBtnState();
+            });
+        }
+    }
+
+    function renderBulkImagesPreview() {
+        bulkImagesPreview.innerHTML = '';
+        state.bulkImages.forEach((imageData, index) => {
+            const div = document.createElement('div');
+            div.className = 'preview-step-card';
+            div.style.cssText = `
+        background: rgba(20, 184, 166, 0.1);
+        border: 1px solid var(--border-teal);
+        border-radius: var(--radius-md);
+        padding: 8px;
+        margin: 4px 0;
+        color: var(--text-main);
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      `;
+
+            div.innerHTML = `
+        <span>${imageData.label || `Imagen ${index + 1}`}</span>
+        <div>
+          <button class="re-encuadrar-btn" data-index="${imageData.index}">Re-encuadrar</button>
+          <button class="remove-image-btn" data-index="${imageData.index}">Quitar</button>
+        </div>
+      `;
+
+            bulkImagesPreview.appendChild(div);
+        });
+
+        // Re-agregar event listeners
+        setupBulkImageButtons();
+        updateGenerateBtnState();
+    }
+
+    function setupBulkImageButtons() {
+        const reEncuadrarBtns = document.querySelectorAll('.re-encuadrar-btn');
+        reEncuadrarBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const index = parseInt(btn.dataset.index);
+                const imageData = state.bulkImages.find(i => i.index === index);
+                if (imageData) {
+                    imageData.cropX = 0.22 + Math.random() * 0.36;
+                    imageData.cropY = 0.22 + Math.random() * 0.36;
+                    alert('Recorte re-encuadrado aleatoriamente');
+                }
+            });
+        });
+
+        const removeBtns = document.querySelectorAll('.remove-image-btn');
+        removeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const index = parseInt(btn.dataset.index);
+                state.bulkImages = state.bulkImages.filter(i => i.index !== index);
+                // Remover del DOM - encontrar y remover
+                const previewDivs = bulkImagesPreview.querySelectorAll('.preview-step-card');
+                previewDivs.forEach(div => {
+                    const innerIndex = parseInt(div.querySelector('.re-encuadrar-btn').dataset.index);
+                    if (innerIndex === index) {
+                        div.remove();
+                    }
+                });
+                renderBulkImagesPreview();
+                updateGenerateBtnState();
+            });
+        });
+    }
+
+    // ── 8. ACTUALIZAR ESTADO DE BOTÓN GENERAR ────────────────────────────────
+    function updateGenerateBtnState() {
+        const hasCreatorName = creatorNameInput && creatorNameInput.value.trim().length > 0;
+        const hasCreatorIg = creatorIgInput && creatorIgInput.value.trim().length > 0;
+        const hasEnoughImages = state.bulkImages.length >= (state.gridSize === '5x5' ? 25 : state.gridSize === '4x4' ? 16 : 9);
+
+        if (generateBtn) {
+            if (hasCreatorName && hasCreatorIg && hasEnoughImages) {
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('disabled');
+            } else {
+                generateBtn.disabled = true;
+                generateBtn.classList.add('disabled');
+            }
+        }
+    }
+
+    // Event listeners for grid size and crop zoom
+    gridSizeOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            gridSizeOptions.forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            state.gridSize = opt.dataset.size;
+            updateGenerateBtnState();
+        });
+    });
+
+    cropZoomOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            cropZoomOptions.forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            state.cropZoom = opt.dataset.zoom;
+            updateGenerateBtnState();
+        });
+    });
+
+    aspectRatioOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            aspectRatioOptions.forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            state.aspectRatio = opt.querySelector('input').value;
+            updateGenerateBtnState();
+        });
+    });
+
+    // Creator inputs
+    if (creatorNameInput) {
+        creatorNameInput.addEventListener('input', updateGenerateBtnState);
+    }
+    if (creatorIgInput) {
+        creatorIgInput.addEventListener('input', updateGenerateBtnState);
+    }
+
+    // ── 9. MANEJADOR PRINCIPAL DE GENERACIÓN ─────────────────────────────────
+    async function handleGenerate() {
+        const cName = creatorNameInput ? creatorNameInput.value.trim() : '';
+        const cIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+        const challengeTitle = document.getElementById('challengeTitleInput') ? document.getElementById('challengeTitleInput').value.trim() : '';
+
+        // Verificación de nombres protegidos
+        const isAuthorized = await checkProtectedNameAccess(cName, cIg);
+        if (!isAuthorized) return;
+
+        // Carga de assets de marca garantizada
+        await loadBrandAssets();
+        await loadBrandQR();
+        await loadBrandBlackLogo();
+
+        const aspectRatio = state.aspectRatio;
+        const isVertical = (aspectRatio === '9:16');
+
+        // Determinar dimensiones del canvas
+        const canvasW = isVertical ? 1080 : 1000;
+        const canvasH = isVertical ? 1920 : 1000;
+
+        // Mostrar loader
+        loader.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+        generateBtn.disabled = true;
+        if (regenerateBtn) regenerateBtn.disabled = true;
+
+        // Procesar imágenes bulk y generar recortes
+        await new Promise(r => setTimeout(r, 100));
+
+        // Si no hay imágenes bulk, generar imágenes placeholder
+        let imagesToProcess = state.bulkImages;
+        if (imagesToProcess.length === 0) {
+            imagesToProcess = generatePlaceholderImages(state.gridSize, isVertical);
+        }
+
+        // Generar tarjetas
+        const gridSize = state.gridSize;
+        const sizeNum = { '3x3': 3, '4x4': 4, '5x5': 5 }[gridSize] || 5;
+        const cellSize = isVertical ? Math.round((canvasH - 200) / sizeNum) : Math.round((canvasW - 200) / sizeNum);
+        const coords = generateGridCoordinates(gridSize);
+
+        // --- Tarjeta 1: Reto ---
+        retoCanvas = document.createElement('canvas');
+        retoCanvas.width = canvasW;
+        retoCanvas.height = canvasH;
+        retoCtx = retoCanvas.getContext('2d');
+
+        // Fondo Cyberpunk Dark Gradient
+        retoCtx.fillStyle = '#0c1a24';
+        retoCtx.fillRect(0, 0, canvasW, canvasH);
+
+        // Destellos Neón Turquesa
+        retoCtx.save();
+        retoCtx.fillStyle = 'rgba(6, 182, 212, 0.18)';
+        retoCtx.beginPath();
+        retoCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+        retoCtx.fill();
+
+        retoCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
+        retoCtx.beginPath();
+        retoCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+        retoCtx.fill();
+        retoCtx.restore();
+
+        // ── Header Bar Superior ──
+        const HEADER_H = isVertical ? 170 : 100;
+        retoCtx.fillStyle = 'rgba(12, 26, 36, 0.9)';
+        retoCtx.fillRect(0, 0, canvasW, HEADER_H);
+
+        retoCtx.fillStyle = '#14b8a6';
+        retoCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
+
+        // Título y Logo del Header
+        if (isVertical) {
+            const logoSize = 130;
+            const gapX = 20;
+            const subText = '🟩 Mosaico JUGÓN';
+
+            retoCtx.font = '900 54px "Outfit", sans-serif';
+            const titleW = retoCtx.measureText('MOSAICO').width;
+            retoCtx.font = '700 22px "Outfit", sans-serif';
+            const subW = retoCtx.measureText(subText).width;
+            const textW = Math.max(titleW, subW);
+            const totalUnitW = logoSize + gapX + textW;
+
+            const startX = Math.round((canvasW - totalUnitW) / 2);
+            const logoX = startX;
+            const logoY = Math.round((HEADER_H - logoSize) / 2);
+            const centerY = Math.round(HEADER_H / 2);
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                retoCtx.save();
+                retoCtx.shadowColor = 'rgba(20, 184, 166, 0.45)';
+                retoCtx.shadowBlur = 18;
+                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                retoCtx.restore();
+            }
+
+            const textX = logoX + logoSize + gapX;
+            retoCtx.save();
+            retoCtx.fillStyle = '#ffffff';
+            retoCtx.shadowColor = 'rgba(20, 184, 166, 0.6)';
+            retoCtx.shadowBlur = 14;
+            retoCtx.fillText('MOSAICO', textX, centerY - 6);
+            retoCtx.restore();
+
+            retoCtx.save();
+            retoCtx.fillStyle = '#06b6d4';
+            retoCtx.font = '700 22px "Outfit", sans-serif';
+            retoCtx.fillText(subText, textX, centerY + 30);
+            retoCtx.restore();
+        } else {
+            const logoSize = 78;
+            const logoX = 24;
+            const logoY = (HEADER_H - logoSize) / 2;
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                retoCtx.save();
+                retoCtx.shadowColor = 'rgba(20, 184, 166, 0.45)';
+                retoCtx.shadowBlur = 14;
+                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                retoCtx.restore();
+            }
+
+            const titleX = 118;
+            const titleY = HEADER_H / 2 + 8;
+            retoCtx.save();
+            retoCtx.fillStyle = '#ffffff';
+            retoCtx.shadowColor = 'rgba(20, 184, 166, 0.6)';
+            retoCtx.shadowBlur = 12;
+            retoCtx.font = '900 40px "Outfit", sans-serif';
+            retoCtx.fillText('MOSAICO', titleX, titleY);
+            retoCtx.restore();
+
+            retoCtx.save();
+            retoCtx.fillStyle = '#06b6d4';
+            retoCtx.font = '700 15px "Outfit", sans-serif';
+            retoCtx.fillText('Grilla de Fragmentos Ocultos', titleX, titleY + 22);
+            retoCtx.restore();
+
+            if (challengeTitle) {
+                retoCtx.save();
+                retoCtx.font = '700 15px "Outfit", sans-serif';
+                retoCtx.fillStyle = '#14b8a6';
+                retoCtx.fillText(challengeTitle, 24, 54);
+                retoCtx.restore();
+            }
+        }
+
+        // ── Área de la Grilla ──
+        let frameX, frameY, frameW, frameH;
+
+        if (isVertical) {
+            frameW = 920;
+            frameH = 920; // Cuadrado 1:1 idéntico al editor
+            frameX = (canvasW - frameW) / 2;
+            frameY = 200;
+        } else {
+            frameW = 500;
+            frameH = 500; // Cuadrado 1:1 idéntico al editor
+            frameX = (canvasW - frameW) / 2;
+            frameY = 118;
+        }
+
+        // Dibujar la grilla de celdas
+        const totalCells = sizeNum * sizeNum;
+
+        for (let i = 0; i < totalCells; i++) {
+            const row = Math.floor(i / sizeNum);
+            const col = i % sizeNum;
+
+            // Calcular posición de la celda
+            const cellX = frameX + col * (cellSize + 8) + 4;
+            const cellY = frameY + row * (cellSize + 8) + 4;
+
+            // Obtener la imagen para esta celda
+            const imageData = imagesToProcess[i];
+            const cropX = imageData ? imageData.cropX : 0.5;
+            const cropY = imageData ? imageData.cropY : 0.5;
+
+            // Dibujar el recorte de la imagen en la celda
+            if (imageData && imageData.img && imageData.img.complete) {
+                drawCroppedCell(
+                    retoCtx,
+                    imageData.img,
+                    cellX,
+                    cellY,
+                    cellSize,
+                    cropX,
+                    cropY,
+                    parseFloat(state.cropZoom)
+                );
+            } else {
+                // Celda vacía o placeholder
+                retoCtx.fillStyle = 'rgba(20, 184, 166, 0.1)';
+                retoCtx.fillRect(cellX, cellY, cellSize, cellSize);
+
+                // Agregar coordenada
+                retoCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                retoCtx.font = '700 12px "Outfit", sans-serif';
+                retoCtx.textAlign = 'center';
+                retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+            }
+
+            // Agregar etiqueta de coordenada A1, A2, etc.
+            retoCtx.fillStyle = '#14b8a6';
+            retoCtx.font = '700 10px "Outfit", sans-serif';
+            retoCtx.textAlign = 'center';
+            retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + 16);
+        }
+
+        // ── Badge y Footer ──
+        drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio);
+        drawCardFooter(ctx, canvasW, canvasH, aspectRatio);
+
+        // Guardar tarjeta de reto
+        retoResults = retoCanvas.toDataURL('image/png');
+
+        // --- Tarjeta 2: Solución ---
+        const solucionCanvas = document.createElement('canvas');
+        solucionCanvas.width = canvasW;
+        solucionCanvas.height = canvasH;
+        const solucionCtx = solucionCanvas.getContext('2d');
+
+        // Fondo Cyberpunk Dark Gradient (azul marino)
+        solucionCtx.fillStyle = '#0d1a28';
+        solucionCtx.fillRect(0, 0, canvasW, canvasH);
+
+        // Destellos Dorados
+        solucionCtx.save();
+        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+        solucionCtx.beginPath();
+        solucionCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+        solucionCtx.fill();
+
+        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        solucionCtx.beginPath();
+        solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+        solucionCtx.fill();
+        solucionCtx.restore();
+
+        // ── Header Bar Superior ──
+        solucionCtx.fillStyle = 'rgba(15, 30, 44, 0.9)';
+        solucionCtx.fillRect(0, 0, canvasW, HEADER_H);
+
+        solucionCtx.fillStyle = '#f59e0b';
+        solucionCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
+
+        // Título y Logo del Header
+        if (isVertical) {
+            const logoSize = 130;
+            const gapX = 20;
+            const subText = '🏆 SOLUCIÓN REVELADA';
+
+            solucionCtx.font = '900 54px "Outfit", sans-serif';
+            const titleW = solucionCtx.measureText('CONCEPTO x5').width;
+            solucionCtx.font = '700 22px "Outfit", sans-serif';
+            const subW = solucionCtx.measureText(subText).width;
+            const textW = Math.max(titleW, subW);
+            const totalUnitW = logoSize + gapX + textW;
+
+            const startX = Math.round((canvasW - totalUnitW) / 2);
+            const logoX = startX;
+            const logoY = Math.round((HEADER_H - logoSize) / 2);
+            const centerY = Math.round(HEADER_H / 2);
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                solucionCtx.save();
+                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+                solucionCtx.shadowBlur = 18;
+                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                solucionCtx.restore();
+            }
+
+            const textX = logoX + logoSize + gapX;
+            solucionCtx.save();
+            const aTitleGrad = solucionCtx.createLinearGradient(textX, 0, textX + titleW, 0);
+            aTitleGrad.addColorStop(0, '#ffffff');
+            aTitleGrad.addColorStop(0.5, '#f59e0b');
+            aTitleGrad.addColorStop(1, '#ec4899');
+
+            solucionCtx.fillStyle = aTitleGrad;
+            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+            solucionCtx.shadowBlur = 14;
+            solucionCtx.fillText('CONCEPTO x5', textX, centerY - 6);
+            solucionCtx.restore();
+
+            solucionCtx.save();
+            solucionCtx.fillStyle = '#f59e0b';
+            solucionCtx.font = '700 22px "Outfit", sans-serif';
+            solucionCtx.fillText(subText, textX, centerY + 30);
+            solucionCtx.restore();
+        } else {
+            const logoSize = 78;
+            const logoX = 24;
+            const logoY = (HEADER_H - logoSize) / 2;
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                solucionCtx.save();
+                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+                solucionCtx.shadowBlur = 14;
+                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                solucionCtx.restore();
+            }
+
+            const titleX = 118;
+            const titleY = HEADER_H / 2 + 8;
+            solucionCtx.save();
+            const aTitleGrad = solucionCtx.createLinearGradient(titleX, 0, titleX + 320, 0);
+            aTitleGrad.addColorStop(0, '#ffffff');
+            aTitleGrad.addColorStop(0.5, '#f59e0b');
+            aTitleGrad.addColorStop(1, '#ec4899');
+
+            solucionCtx.fillStyle = aTitleGrad;
+            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+            solucionCtx.shadowBlur = 12;
+            solucionCtx.font = '900 40px "Outfit", sans-serif';
+            solucionCtx.fillText('CONCEPTO x5', titleX, titleY);
+            solucionCtx.restore();
+
+            solucionCtx.save();
+            solucionCtx.fillStyle = '#f59e0b';
+            solucionCtx.font = '700 15px "Outfit", sans-serif';
+            solucionCtx.fillText('4 Fotos 1 Palabra Invertido', titleX, titleY + 22);
+            solucionCtx.restore();
+
+            if (challengeTitle) {
+                solucionCtx.save();
+                solucionCtx.font = '700 15px "Outfit", sans-serif';
+                solucionCtx.fillStyle = '#f59e0b';
+                solucionCtx.fillText(challengeTitle, 24, 54);
+                solucionCtx.restore();
+            }
+        }
+
+        // ── Composición de las imágenes en la tarjeta de solución ──
+        // Mostrar las imágenes completas (cover) en los mismos positions
+        for (let i = 0; i < totalCells; i++) {
+            const row = Math.floor(i / sizeNum);
+            const col = i % sizeNum;
+
+            const cellX = frameX + col * (cellSize + 8) + 4;
+            const cellY = frameY + row * (cellSize + 8) + 4;
+
+            const imageData = imagesToProcess[i];
+            const cropX = imageData ? imageData.cropX : 0.5;
+            const cropY = imageData ? imageData.cropY : 0.5;
+
+            // Dibujar la imagen completa (cover) en lugar del recorte
+            if (imageData && imageData.img.complete) {
+                // Dibujar imagen cover centrada
+                const imgSize = Math.min(cellSize * 0.8, 180);
+                const imgX = cellX + (cellSize - imgSize) / 2;
+                const imgY = cellY + (cellSize - imgSize) / 2;
+
+                // Usar drawImage con las coordenadas de recorte normalizadas pero mostrando más
+                solucionCtx.save();
+                solucionCtx.beginPath();
+                solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 12);
+                solucionCtx.clip();
+
+                // Calcular offsets para cover
+                const sSize = Math.max(24, Math.round(Math.min(imageData.img.width, imageData.img.height) * 1.0));
+                const sx = Math.max(0, (imageData.img.width - sSize) / 2);
+                const sy = Math.max(0, (imageData.img.height - sSize) / 2);
+
+                solucionCtx.drawImage(imageData.img, sx, sy, sSize, sSize, imgX, imgY, imgSize, imgSize);
+                solucionCtx.restore();
+
+                // Borde neón alrededor de la imagen
+                solucionCtx.save();
+                solucionCtx.strokeStyle = '#f59e0b';
+                solucionCtx.lineWidth = 3;
+                solucionCtx.roundRect(imgX - 2, imgY - 2, imgSize + 4, imgSize + 4, 14);
+                solucionCtx.stroke();
+                solucionCtx.restore();
+
+                // Número de celda en esquina superior izquierda
+                solucionCtx.fillStyle = '#f59e0b';
+                solucionCtx.font = '900 14px "Outfit", sans-serif';
+                solucionCtx.textAlign = 'center';
+                solucionCtx.fillText(i + 1, cellX + 12, cellY + 24);
+            } else {
+                // Celda vacía
+                solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';
+                solucionCtx.fillRect(cellX, cellY, cellSize, cellSize);
+
+                // Agregar coordenada
+                solucionCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                solucionCtx.font = '700 12px "Outfit", sans-serif';
+                solucionCtx.textAlign = 'center';
+                solucionCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+            }
+
+            // Agregar etiqueta de coordenada
+            solucionCtx.fillStyle = '#f59e0b';
+            solucionCtx.font = '700 10px "Outfit", sans-serif';
+            solucionCtx.textAlign = 'center';
+            solucionCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + 16);
+        }
+
+        // ── Mostrar palabra secreta o mensaje ──
+        // Para MosaicoBG no usamos word mask, solo un mensaje genérico
+        const wordMaskY = isVertical ? 1650 : 737;
+
+        if (isVertical) {
+            solucionCtx.fillStyle = '#f59e0b';
+            solucionCtx.font = '900 32px "Outfit", sans-serif';
+            solucionCtx.textAlign = 'center';
+            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+            solucionCtx.shadowBlur = 10;
+            solucionCtx.fillText('¡Solución del Mosaico!', canvasW / 2, wordMaskY + 20);
+        } else {
+            solucionCtx.fillStyle = '#f59e0b';
+            solucionCtx.font = '900 28px "Outfit", sans-serif';
+            solucionCtx.textAlign = 'center';
+            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+            solucionCtx.shadowBlur = 8;
+            solucionCtx.fillText('¡Solución del Mosaico!', canvasW / 2, wordMaskY + 20);
+        }
+
+        // ── Badge y Footer ──
+        drawCreatorBadge(solucionCtx, canvasW, canvasH, aspectRatio);
+        drawCardFooter(solucionCtx, canvasW, canvasH, aspectRatio);
+
+        // Guardar tarjeta de solución
+        const solucionResults = solucionCanvas.toDataURL('image/png');
+
+        // --- Mostrar resultados en UI ---
+        loader.classList.add('hidden');
+        resultsSection.classList.remove('hidden');
+
+        // Mostrar miniaturas de ambas tarjetas en #cardsGrid
+        lastRetoDataUrl = retoResults;
+        lastSolucionDataUrl = solucionResults;
+        cardsGrid.innerHTML = `
+      <div class="card-glass" style="padding: 20px; text-align: center;">
+        <h3>Tarjeta Reto</h3>
+        <img src="${retoResults}" alt="Tarjeta Mosaico Reto" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
+        <div style="margin-top: 12px;">
+          <button class="btn-download-card" data-type="reto">Descargar Reto</button>
+        </div>
+      </div>
+      <div class="card-glass" style="padding: 20px; text-align: center;">
+        <h3>Tarjeta Solución</h3>
+        <img src="${solucionResults}" alt="Tarjeta Mosaico Solución" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
+        <div style="margin-top: 12px;">
+          <button class="btn-download-card" data-type="solucion">Descargar Solución</button>
+        </div>
+      </div>
+    `;
+
+        // Agregar event listeners a los botones de descarga
+        setupDownloadButtons();
+
+        // Marcar regenerateBtn visible
+        generateBtn.classList.add('hidden');
+        regenerateBtn.classList.remove('hidden');
+        regenerateBtn.disabled = false;
+    }
+
+    let lastRetoDataUrl = '';
+    let lastSolucionDataUrl = '';
+
+    function setupDownloadButtons() {
+        const downloadButtons = document.querySelectorAll('.btn-download-card');
+        downloadButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.dataset.type;
+                const link = document.createElement('a');
+                link.download = `mosaicobg_${type}.png`;
+                link.href = type === 'reto' ? lastRetoDataUrl : lastSolucionDataUrl;
+                link.click();
+            });
+        });
+    }
+
+    // Función auxiliar para generar imágenes placeholder
+    function generatePlaceholderImages(gridSize, isVertical) {
+        const sizeMap = { '3x3': 3, '4x4': 4, '5x5': 5 };
+        const sizeNum = sizeMap[gridSize] || 5;
+        const totalCells = sizeNum * sizeNum;
+        const placeholderImages = [];
+
+        for (let i = 0; i < totalCells; i++) {
+            // Crear una imagen canvas simple con color
+            const cellW = isVertical ? Math.round((1080 - 200) / sizeNum) : Math.round((1000 - 200) / sizeNum);
+            const canvasSize = Math.min(200, cellW - 8);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            const ctx = canvas.getContext('2d');
+
+            // Generar color basado en el índice
+            const hues = ['#14b8a6', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
+            const hue = hues[i % hues.length];
+            ctx.fillStyle = hue;
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            // Agregar texto inicial
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String.fromCharCode(65 + (i % 26)), canvasSize / 2, canvasSize / 2 + 12);
+
+            const img = new Image();
+            img.src = canvas.toDataURL('image/png');
+            placeholderImages.push({ img, label: `Imagen ${i + 1}`, cropX: 0.5, cropY: 0.5 });
+        }
+        return placeholderImages;
+    }
+
+    // ── 10. EVENT LISTENERS ─────────────────────────────────────────────────
+    generateBtn.addEventListener('click', handleGenerate);
+    regenerateBtn.addEventListener('click', () => {
+        location.reload();
+    });
+
+    downloadAllBtn.addEventListener('click', () => {
+        if (!lastRetoDataUrl || !lastSolucionDataUrl) return;
+        const link1 = document.createElement('a');
+        link1.download = 'mosaicobg_reto.png';
+        link1.href = lastRetoDataUrl;
+        link1.click();
+
+        const link2 = document.createElement('a');
+        link2.download = 'mosaicobg_solucion.png';
+        link2.href = lastSolucionDataUrl;
+        link2.click();
+    });
+});
