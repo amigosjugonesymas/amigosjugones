@@ -653,6 +653,8 @@
                     if (btnSel) btnSel.classList.add('wrong');
                     if (btnCorrecta) btnCorrecta.classList.add('correct');
                 }
+                // Racha Global: registrar participación (gane o pierda)
+                if (window.registrarRachaGlobal) window.registrarRachaGlobal('trivia');
 
                 setTimeout(() => {
                     const modal = document.getElementById('modal-resultado');
@@ -739,6 +741,7 @@
             }
         })();
     </script>
+<script src="js/racha-global.js"></script>
 </body>
 
 </html>

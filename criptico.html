@@ -760,6 +760,9 @@
                     }
                 } catch (_e) { /* no-op */ }
 
+                // Racha Global: registrar participación
+                if (window.registrarRachaGlobal) window.registrarRachaGlobal('criptico');
+
                 const modal = document.getElementById('modal-victoria');
                 const resumen = document.getElementById('victoria-resumen');
                 const ptsEl = document.getElementById('victoria-pts');
@@ -832,6 +835,7 @@
             }
         })();
     </script>
+<script src="js/racha-global.js"></script>
 </body>
 
 </html>

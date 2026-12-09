@@ -1,97 +1,164 @@
 /* === Amigos Jugones — racha-global.js === */
 (function () {
-    window.registrarRachaGlobal = function (juego) {
-        const nick = AuthManager.getNick();
-        if (!nick) {
-            AuthManager.showModal();
-            return;
+    function apiUrl(path) {
+        if (window.AJ_CONFIG && typeof window.AJ_CONFIG.apiUrl === 'function') {
+            return window.AJ_CONFIG.apiUrl(path);
         }
-        fetch('/api/racha_global/registrar', {
+        return path;
+    }
+
+    function esc(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function mostrarAvisoLogros(logros) {
+        if (!Array.isArray(logros) || logros.length === 0) return;
+        const aviso = document.createElement('div');
+        aviso.style.cssText = [
+            'position:fixed',
+            'top:20px',
+            'right:20px',
+            'max-width:340px',
+            'background:linear-gradient(135deg,#1a102b,#0f0a1a)',
+            'border:1px solid #f59e0b',
+            'color:#fde68a',
+            'padding:14px 18px',
+            'border-radius:12px',
+            'z-index:10000',
+            'box-shadow:0 8px 28px rgba(0,0,0,0.65)',
+            'font-family:Outfit,sans-serif',
+            'font-size:0.9rem',
+            'line-height:1.4'
+        ].join(';');
+        const texto = logros.map(l => `${esc(l.emoji || '🏆')} <strong>${esc(l.nombre)}</strong> (+${Number(l.bonus_puntos || 0)} PTS)`).join('<br>');
+        aviso.innerHTML = `<div style="font-weight:800;color:#fbbf24;margin-bottom:4px;">🔥 ¡Logro de Racha Global!</div>${texto}`;
+        document.body.appendChild(aviso);
+        setTimeout(() => aviso.remove(), 6000);
+    }
+
+    window.registrarRachaGlobal = function (juego) {
+        const nick = (window.AuthManager && typeof window.AuthManager.getNick === 'function')
+            ? (window.AuthManager.getNick() || '').trim()
+            : '';
+        if (!nick) return Promise.resolve(null);
+
+        return fetch(apiUrl('/api/racha_global/registrar'), {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ nick, juego, fecha: new Date().toISOString().split('T')[0] })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nick, juego })
         })
             .then(res => res.json())
             .then(data => {
-                if (data.ok && data.hitos) {
-                    const nuevosLogros = data.hitos.filter(h => h.nuevo);
-                    if (nuevosLogros.length > 0) {
-                        // Mostrar aviso de nuevos logros
-                        const aviso = document.createElement('div');
-                        aviso.style.position = 'fixed';
-                        aviso.style.top = '20px';
-                        aviso.style.right = '20px';
-                        aviso.style.background = '#1a1a2e';
-                        aviso.style.color = '#ffd700';
-                        aviso.style.padding = '12px 20px';
-                        aviso.style.borderRadius = '8px';
-                        aviso.style.zIndex = '10000';
-                        aviso.style.boxShadow = '0 4px 12px rgba(0,0,0,0.5)';
-                        aviso.innerHTML = `<strong>🏆 Nueva medalla desbloqueada!</strong> ${nuevosLogros.map(l => l.titulo).join(', ')}`;
-                        document.body.appendChild(aviso);
-                        setTimeout(() => aviso.remove(), 5000);
+                if (data && data.ok) {
+                    if (Array.isArray(data.nuevos_logros) && data.nuevos_logros.length > 0) {
+                        mostrarAvisoLogros(data.nuevos_logros);
                     }
-                    // Actualizar widget visual
-                    if (window.refreshRachaGlobal) {
-                        window.refreshRachaGlobal();
+                    if (document.getElementById('racha-global-widget') && window.refreshRachaGlobal) {
+                        window.refreshRachaGlobal('racha-global-widget');
                     }
                 }
-            })
-            .catch(err => console.error('Error registrando racha global:', err));
-    };
-
-    window.refreshRachaGlobal = function (containerId = 'racha-global-widget') {
-        const nick = AuthManager.getNick();
-        const params = nick ? `?nick=${nick}` : '';
-        fetch(`/api/racha_global${params}`)
-            .then(res => res.json())
-            .then(data => {
-                const widget = document.getElementById(containerId);
-                if (!widget) return;
-                if (data && data.ok && data.hoy !== undefined) {
-                    const dias = data.hoy.racha_actual;
-                    let html = '';
-                    if (dias >= 30) {
-                        html = `<div style="font-size:1.2rem; color:#a855f7;">👑 ${dias} días</div>`;
-                    } else if (dias >= 15) {
-                        html = `<div style="font-size:1.2rem; color:#06b6d4;">💎 ${dias} días</div>`;
-                    } else if (dias >= 7) {
-                        html = `<div style="font-size:1.2rem; color:#eab308;">⚡ ${dias} días</div>`;
-                    } else if (dias >= 3) {
-                        html = `<div style="font-size:1.2rem; color:#f97316;">🔥 ${dias} días</div>`;
-                    } else {
-                        html = `<div style="font-size:1rem; color:#888;">${dias} día${dias !== 1 ? 's' : ''}</div>`;
-                    }
-                    // Agregar checklist de progreso
-                    const juegos = data.hoy.cant_juegos || 0;
-                    html += `<div style="font-size:0.7rem; color:#666; margin-top:4px;">
-            Progreso: ${juegos}/3 juegos ${juegos >= 3 ? '✓' : ''}
-          </div>`;
-                    widget.innerHTML = html;
-                    // Agregar badges de hitos
-                    if (data.hoy.hitos) {
-                        const hitosHtml = data.hoy.hitos.map(h =>
-                            `<span style="display:inline-block; margin-left:4px; font-size:0.65rem; color:#ffd700;">${h.titulo}</span>`
-                        ).join('');
-                        widget.innerHTML += `<div style="font-size:0.6rem; color:#666; margin-top:4px;">${hitosHtml}</div>`;
-                    }
-                } else {
-                    widget.innerHTML = '<div style="font-size:0.8rem; color:#666;">Sin sesión activa</div>';
-                    if (AuthManager.showModal) {
-                        widget.innerHTML += ' <button style="margin-left:4px; padding:2px 6px; font-size:0.6rem;">Login</button>';
-                    }
-                }
+                return data;
             })
             .catch(err => {
-                console.error('Error obteniendo racha global:', err);
-                widget.innerHTML = '<div style="font-size:0.8rem; color:#666;">Error</div>';
+                console.warn('[RachaGlobal] Error registrando actividad:', err);
+                return null;
             });
     };
 
+    window.refreshRachaGlobal = function (containerId = 'racha-global-widget') {
+        const widget = document.getElementById(containerId);
+        if (!widget) return;
+
+        const nick = (window.AuthManager && typeof window.AuthManager.getNick === 'function')
+            ? (window.AuthManager.getNick() || '').trim()
+            : '';
+
+        if (!nick) {
+            widget.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(15,12,28,0.85);border:1px solid rgba(249,115,22,0.35);">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-size:1.35rem;">🔥</span>
+                        <div>
+                            <div style="font-weight:800;font-size:0.92rem;color:#fed7aa;">Racha Global Diaria</div>
+                            <div style="font-size:0.78rem;color:#94a3b8;">Inicia sesión y completa Críptico, Trivia y Darkpool cada día para ganar medallas y puntos.</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.AuthManager && AuthManager.showModal && AuthManager.showModal()" style="padding:7px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-weight:700;font-size:0.8rem;cursor:pointer;">Iniciar sesión</button>
+                </div>`;
+            return;
+        }
+
+        fetch(apiUrl(`/api/racha_global?nick=${encodeURIComponent(nick)}`))
+            .then(res => res.json())
+            .then(data => {
+                if (!data || !data.ok) {
+                    widget.innerHTML = '';
+                    return;
+                }
+                const dias = Number(data.racha_actual || 0);
+                const maxDias = Number(data.racha_maxima || 0);
+                const hoy = data.hoy || {};
+                const hechos = [hoy.criptico, hoy.trivia, hoy.darkpool].filter(Boolean).length;
+                const hitos = Array.isArray(data.hitos) ? data.hitos : [];
+                const prox = data.proximo_hito || null;
+
+                let pct = 100;
+                let metaTexto = '¡Todos los hitos desbloqueados!';
+                if (prox && prox.meta_valor > 0) {
+                    pct = Math.min(100, Math.round((dias / prox.meta_valor) * 100));
+                    metaTexto = `Próximo logro: ${esc(prox.emoji || '🏆')} ${esc(prox.nombre)} (${dias}/${prox.meta_valor} días · +${prox.bonus_puntos} PTS)`;
+                }
+
+                const juegosHtml = [
+                    { ok: !!hoy.criptico, href: 'criptico.html', label: 'Críptico' },
+                    { ok: !!hoy.trivia, href: 'trivia.html', label: 'Trivia' },
+                    { ok: !!hoy.darkpool, href: 'darkpool.html', label: 'Darkpool' }
+                ].map(j => `
+                    <a href="${j.href}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;text-decoration:none;border:1px solid ${j.ok ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.28)'};background:${j.ok ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.55)'};color:${j.ok ? '#86efac' : '#cbd5e1'};">
+                        <span>${j.ok ? '✅' : '⬜'}</span><span>${j.label}</span>
+                    </a>`).join('');
+
+                const hitosHtml = hitos.map(h => `
+                    <span title="${esc(h.nombre)} (+${Number(h.bonus_puntos || 0)} PTS)" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;font-size:0.72rem;font-weight:700;border:1px solid ${h.desbloqueada ? 'rgba(250,204,21,0.55)' : 'rgba(148,163,184,0.2)'};background:${h.desbloqueada ? 'rgba(250,204,21,0.14)' : 'rgba(15,23,42,0.5)'};color:${h.desbloqueada ? '#fde047' : '#64748b'};">
+                        ${esc(h.emoji || '🏅')} ${Number(h.meta_valor)}d
+                    </span>`).join('');
+
+                widget.innerHTML = `
+                    <div style="padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(18,12,32,0.92),rgba(10,8,20,0.95));border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};box-shadow:0 4px 18px rgba(0,0,0,0.35);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span style="font-size:1.35rem;">🔥</span>
+                                <div>
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <span style="font-weight:800;font-size:0.98rem;color:#fff;">${dias} ${dias === 1 ? 'día' : 'días'} de Racha Global</span>
+                                        <span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;">Hoy: ${hechos}/3</span>
+                                        <span style="font-size:0.72rem;color:#94a3b8;">Récord: ${maxDias}d</span>
+                                    </div>
+                                    <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">${metaTexto}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                ${juegosHtml}
+                                <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(250,204,21,0.45);background:rgba(250,204,21,0.12);color:#fde047;font-size:0.74rem;font-weight:700;cursor:pointer;">📸 Imagen WhatsApp</button>
+                            </div>
+                        </div>
+                        <div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <div style="flex:1;min-width:140px;height:6px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden;">
+                                <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#f97316,#facc15);border-radius:999px;"></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${hitosHtml}</div>
+                        </div>
+                    </div>`;
+            })
+            .catch(err => console.warn('[RachaGlobal] Error cargando widget:', err));
+    };
+
     window.descargarTarjetaRachaGlobal = function () {
-        fetch('/api/racha_global/ranking')
+        fetch(apiUrl('/api/racha_global/ranking'))
             .then(res => res.json())
             .then(data => {
                 const canvas = document.createElement('canvas');
@@ -103,30 +170,58 @@
                 ctx.fillStyle = '#0a0614';
                 ctx.fillRect(0, 0, 1000, 1000);
 
+                // Marco neón sutil
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(24, 24, 952, 952);
+
                 // Título
                 ctx.fillStyle = '#f97316';
-                ctx.font = 'bold 60px Arial';
+                ctx.font = 'bold 42px Arial, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('🔥 GUARDIANES DE LA RACHA GLOBAL', 500, 100);
+                ctx.fillText('🔥 GUARDIANES DE LA RACHA GLOBAL', 500, 95);
 
-                // Fecha de hoy
+                // Fecha
                 ctx.fillStyle = '#ffd700';
-                ctx.font = '40px Arial';
-                ctx.fillText('Fecha: ' + new Date().toLocaleDateString('es-CL'), 500, 150);
+                ctx.font = 'bold 26px Arial, sans-serif';
+                ctx.fillText('Amigos Jugones · ' + new Date().toLocaleDateString('es-CL'), 500, 140);
 
-                // Top 10 jugadores
-                const jugadores = data.ranking || [];
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '30px Arial';
-                let y = 250;
-                ctx.fillText('Top 10 Jugadores', 500, 250);
+                // Lista Top 10
+                const jugadores = (data && Array.isArray(data.ranking)) ? data.ranking.slice(0, 10) : [];
+                if (jugadores.length === 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '28px Arial, sans-serif';
+                    ctx.fillText('Aún no hay rachas activas hoy. ¡Sé el primero!', 500, 480);
+                } else {
+                    jugadores.forEach((j, idx) => {
+                        const y = 205 + idx * 70;
+                        const isTop3 = idx < 3;
+                        ctx.fillStyle = isTop3 ? 'rgba(249,115,22,0.18)' : 'rgba(255,255,255,0.05)';
+                        ctx.fillRect(70, y - 42, 860, 56);
 
-                // Descargar
+                        ctx.textAlign = 'left';
+                        ctx.fillStyle = isTop3 ? '#ffd700' : '#cbd5e1';
+                        ctx.font = 'bold 26px Arial, sans-serif';
+                        const posEmoji = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        ctx.fillText(`${posEmoji}  ${String(j.nick || '')}`, 95, y - 5);
+
+                        ctx.textAlign = 'right';
+                        ctx.fillStyle = '#fb923c';
+                        ctx.fillText(`🔥 ${Number(j.racha_actual || 0)}d  (máx ${Number(j.racha_maxima || 0)}d)`, 905, y - 5);
+                    });
+                }
+
+                // Footer
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.font = '22px Arial, sans-serif';
+                ctx.fillText('Completa Críptico + Trivia + Darkpool cada día · amigosjugonesymas.github.io', 500, 940);
+
                 const link = document.createElement('a');
                 link.download = 'racha_global_hoy.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             })
-            .catch(err => console.error('Error generando tarjeta:', err));
+            .catch(err => console.error('[RachaGlobal] Error generando tarjeta:', err));
     };
 })();

@@ -537,6 +537,7 @@
         }
         showToast(data.mensaje || 'Orden ejecutada.', false);
         await cargarEstado();
+        if (window.refreshRachaGlobal) window.refreshRachaGlobal();
       } else {
         showToast((data && data.mensaje) || 'No se pudo registrar la apuesta.', true);
       }

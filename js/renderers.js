@@ -53,6 +53,9 @@ function renderInicio(el, d) {
       </div>
     </div>
 
+    <!-- Racha Global Widget -->
+    <div id="racha-global-widget" style="margin-bottom:14px;"></div>
+
     <!-- Ticker eliminado: novedades ahora en Columna C -->
 
     <!-- GRID 3 COLUMNAS: Misiones | Rankings | Feed -->
@@ -81,6 +84,7 @@ function renderInicio(el, d) {
 
     </div>
   `;
+  if (window.refreshRachaGlobal) window.refreshRachaGlobal('racha-global-widget');
   // Arrancar rotador en vivo (usa el mismo pool generado en renderCommunityFeed)
   setTimeout(function () {
     startLiveActivityRotator(generateLiveActivities(d));

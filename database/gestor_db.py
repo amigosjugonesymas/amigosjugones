@@ -5962,8 +5962,8 @@ def _init_racha_global_tablas(conn) -> None:
 
 def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str] = None) -> dict:
     """Registra participación diaria en criptico, trivia o darkpool y otorga medallas/puntos al completar los 3."""
-    nk = str(nick or "").strip()
-    jg = str(juego or "").strip().lower()
+    nk = (nick or "").strip()
+    jg = (juego or "").strip().lower()
     if not nk or jg not in ("criptico", "trivia", "darkpool"):
         return {"ok": False, "error": "parametros_invalidos"}
 
@@ -6050,7 +6050,7 @@ def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str]
 
 def obtener_estado_racha_global(nick: str, fecha: Optional[str] = None) -> dict:
     """Retorna estado de racha global (criptico, trivia, darkpool) y medallas/hitos."""
-    nk = str(nick or "").strip()
+    nk = (nick or "").strip()
     if not nk:
         return {"ok": False, "error": "nick_requerido"}
     hoy_dt = _ahora_chile().date()
