@@ -649,6 +649,25 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(res, 200)
             return
 
+        # ── 🏆 RACHA GLOBAL GET /api/racha_global ──────────────────────────────
+        if parsed.path == '/api/racha_global':
+            tok = self._extraer_session_token(params)
+            sesion = gestor_db.validar_session_token(tok) if tok else None
+            nick = sesion['nick'] if sesion else _safe_str(params.get('nick'))
+            fecha = _safe_str(params.get('fecha')) or None
+            if not nick:
+                self._send_json({"ok": False, "error": "nick_requerido"}, 400)
+                return
+            res = gestor_db.obtener_estado_racha_global(nick=nick, fecha=fecha)
+            self._send_json(res, 200)
+            return
+
+        # ── 🏆 RACHA GLOBAL GET /api/racha_global/ranking ──────────────────────
+        if parsed.path == '/api/racha_global/ranking':
+            ranking = gestor_db.obtener_ranking_racha_global(15) if hasattr(gestor_db, 'obtener_ranking_racha_global') else []
+            self._send_json({"ok": True, "ranking": ranking}, 200)
+            return
+
         # ── 🃏 DARKPOOL GET /api/admin/darkpool/estado ───────────────────────
         if parsed.path == '/api/admin/darkpool/estado':
             if not self._check_admin_token(params):
@@ -721,6 +740,11 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
                 puntos = _pts_por_tipo.get(tipo, 10)
                 motivo = str(params.get('motivo', tipo)).strip()[:200]
                 res = gestor_db.asignar_puntos(nick, puntos, tipo, motivo, 'GAS')
+                if res.get("ok") and tipo in ('TRIVIA_CORRECTA', 'CRIPTICO_RESUELTO'):
+                    try:
+                        gestor_db.registrar_actividad_racha_global(nick, 'trivia' if tipo == 'TRIVIA_CORRECTA' else 'criptico')
+                    except Exception:
+                        pass
                 self._send_json(res, 200)
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, 500)
@@ -2071,6 +2095,24 @@ class AJRequestHandler(http.server.SimpleHTTPRequestHandler):
             nodo_id = _safe_str(params.get('nodo_id'))
             escalones = _safe_int(params.get('escalones'), 0)
             res = gestor_db.registrar_apuesta_darkpool(sesion['nick'], nodo_id, escalones)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
+        # ── 🏆 RACHA GLOBAL POST /api/racha_global/registrar ────────────────────
+        if parsed.path == '/api/racha_global/registrar':
+            tok = self._extraer_session_token(params)
+            sesion = gestor_db.validar_session_token(tok)
+            if not sesion:
+                self._send_json({
+                    'ok': False,
+                    'error': 'sesion_invalida',
+                    'mensaje': 'Tu sesión expiró o no es válida. Vuelve a iniciar sesión para registrar actividad.'
+                }, 401)
+                return
+            nick = sesion['nick']
+            juego = _safe_str(params.get('juego'))
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.registrar_actividad_racha_global(nick, juego, fecha)
             self._send_json(res, 200 if res.get('ok') else 400)
             return
 

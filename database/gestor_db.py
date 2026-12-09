@@ -23,9 +23,12 @@ from typing import Optional
 
 # Asegurar compatibilidad UTF-8 en consola de Windows
 if sys.platform == "win32":
+    import io
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stderr.reconfigure(encoding="utf-8")
+        if isinstance(sys.stdout, io.TextIOWrapper):
+            sys.stdout.reconfigure(encoding="utf-8")
+        if isinstance(sys.stderr, io.TextIOWrapper):
+            sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
 
@@ -2845,7 +2848,7 @@ def obtener_intentos_acceso_fallidos(limit: int = 100) -> list:
         init_seguridad_tabla()
     except Exception:
         pass
-    lim = max(1, min(int(limit or 100), 500))
+    lim = max(1, min(limit or 100, 500))
     with get_db() as conn:
         rows = conn.execute(
             """SELECT id, telefono, nick_intentado, motivo, uso_clave_comunitaria, device_id, created_at
@@ -4867,6 +4870,11 @@ def _init_medallas_tablas() -> None:
                 # Juegos creados en Juntas (1 → 5)
                 ("anfitrion_novato",  "Anfitrión",           "🎯", "#fbbf24", "Creaste tu 1.er juego",      "JUEGOS_CREADOS",       1,   5),
                 ("anfitrion_pro",     "Game Master",         "🎮", "#f59e0b", "Creaste 5 juegos en Juntas", "JUEGOS_CREADOS",       5,  20),
+                # Racha Global 3 Juegos (3 → 7 → 15 → 30 días)
+                ("racha_global_3",    "Constante",           "🔥", "#f97316", "3 días seguidos jugando Críptico, Trivia y DARKPOOL", "RACHA_GLOBAL",  3,  3),
+                ("racha_global_7",    "Semana Perfecta",     "⚡", "#eab308", "7 días seguidos jugando Críptico, Trivia y DARKPOOL",  "RACHA_GLOBAL",  7,  7),
+                ("racha_global_15",   "Imparable",           "💎", "#06b6d4", "15 días seguidos jugando Críptico, Trivia y DARKPOOL", "RACHA_GLOBAL", 15, 15),
+                ("racha_global_30",   "Leyenda Jugona",      "👑", "#a855f7", "30 días seguidos jugando Críptico, Trivia y DARKPOOL", "RACHA_GLOBAL", 30, 30),
             ]
             for row in base_medallas:
                 cod, nom, emo, col, desc, gat, mv, bp = row
@@ -5669,6 +5677,13 @@ def registrar_apuesta_darkpool(nick: str, nodo_id: str, escalones: int, fecha: O
         )
         conn.commit()
 
+    # ── Hook Racha Global: registrar actividad DARKPOOL ──────────────────────
+    try:
+        fecha_hoy = now[:10]
+        registrar_actividad_racha_global(nk, "darkpool", fecha=fecha_hoy)
+    except Exception:
+        pass
+
     try:
         exportar_ranking_json()
     except Exception:
@@ -5919,6 +5934,219 @@ def obtener_estado_darkpool_admin(fecha: Optional[str] = None) -> dict:
     }
 
 
+
+# =============================================================================
+# MÓDULO DE RACHA GLOBAL (3 JUEGOS: CRÍPTICO + TRIVIA + DARKPOOL)
+# =============================================================================
+
+def _init_racha_global_tablas(conn) -> None:
+    """Crea las tablas de racha_global si no existen."""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS racha_global (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            nick            TEXT NOT NULL,
+            juego           TEXT NOT NULL,
+            fecha           TEXT NOT NULL,
+            registrado_en   TEXT DEFAULT (datetime('now')),
+            UNIQUE(nick, juego, fecha)
+        )
+    """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_racha_global_nick_fecha
+        ON racha_global(nick, fecha)
+    """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_racha_global_fecha
+        ON racha_global(fecha)
+    """)
+
+def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str] = None) -> dict:
+    """Registra participación diaria en criptico, trivia o darkpool y otorga medallas/puntos al completar los 3."""
+    nk = str(nick or "").strip()
+    jg = str(juego or "").strip().lower()
+    if not nk or jg not in ("criptico", "trivia", "darkpool"):
+        return {"ok": False, "error": "parametros_invalidos"}
+
+    hoy_dt = _ahora_chile().date()
+    fecha_str = fecha or hoy_dt.isoformat()
+    ayer_str = (datetime.date.fromisoformat(fecha_str) - datetime.timedelta(days=1)).isoformat()
+    now_iso = _ahora_chile().isoformat()
+    medallas_nuevas = []
+
+    with get_db() as conn:
+        _init_racha_global_tablas(conn)
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS racha_global_diaria (
+                nick        TEXT NOT NULL,
+                fecha       TEXT NOT NULL,
+                criptico    INTEGER NOT NULL DEFAULT 0,
+                trivia      INTEGER NOT NULL DEFAULT 0,
+                darkpool    INTEGER NOT NULL DEFAULT 0,
+                completado  INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (nick, fecha)
+            )
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS racha_global_estado (
+                nick                TEXT PRIMARY KEY,
+                racha_actual        INTEGER NOT NULL DEFAULT 0,
+                racha_maxima        INTEGER NOT NULL DEFAULT 0,
+                ultimo_dia_completo TEXT DEFAULT '',
+                actualizado_en      TEXT DEFAULT ''
+            )
+        """)
+        cur.execute("INSERT OR IGNORE INTO racha_global_diaria (nick, fecha) VALUES (?, ?)", (nk, fecha_str))
+        cur.execute(f"UPDATE racha_global_diaria SET {jg} = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+        cur.execute("SELECT criptico, trivia, darkpool, completado FROM racha_global_diaria WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+        fila = cur.fetchone()
+        c_ok = int(fila["criptico"]) if fila else 0
+        t_ok = int(fila["trivia"]) if fila else 0
+        d_ok = int(fila["darkpool"]) if fila else 0
+        comp = int(fila["completado"]) if fila else 0
+
+        if c_ok == 1 and t_ok == 1 and d_ok == 1 and comp == 0:
+            cur.execute("UPDATE racha_global_diaria SET completado = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+            cur.execute("SELECT racha_actual, racha_maxima, ultimo_dia_completo FROM racha_global_estado WHERE nick = ?", (nk,))
+            est = cur.fetchone()
+            racha_prev = int(est["racha_actual"]) if est else 0
+            max_prev = int(est["racha_maxima"]) if est else 0
+            ult = str(est["ultimo_dia_completo"] or "") if est else ""
+
+            if ult == ayer_str:
+                nueva_racha = racha_prev + 1
+            elif ult == fecha_str:
+                nueva_racha = racha_prev
+            else:
+                nueva_racha = 1
+            nueva_max = max(max_prev, nueva_racha)
+
+            cur.execute("""
+                INSERT INTO racha_global_estado (nick, racha_actual, racha_maxima, ultimo_dia_completo, actualizado_en)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(nick) DO UPDATE SET
+                    racha_actual = excluded.racha_actual,
+                    racha_maxima = excluded.racha_maxima,
+                    ultimo_dia_completo = excluded.ultimo_dia_completo,
+                    actualizado_en = excluded.actualizado_en
+            """, (nk, nueva_racha, nueva_max, fecha_str, now_iso))
+
+            cur.execute("SELECT codigo, nombre, emoji, meta_valor, bonus_puntos FROM medallas_catalogo WHERE gatillante = 'RACHA_GLOBAL' AND meta_valor <= ? ORDER BY meta_valor ASC", (nueva_racha,))
+            for m in cur.fetchall():
+                cur.execute("SELECT 1 FROM medallas_jugadores WHERE nick = ? AND codigo_medalla = ?", (nk, m["codigo"]))
+                if not cur.fetchone():
+                    cur.execute("INSERT OR IGNORE INTO medallas_jugadores (nick, codigo_medalla, motivo) VALUES (?, ?, ?)", (nk, m["codigo"], f"Racha Global {m['meta_valor']} días"))
+                    medallas_nuevas.append({"codigo": m["codigo"], "nombre": m["nombre"], "emoji": m["emoji"], "meta_valor": int(m["meta_valor"]), "bonus_puntos": int(m["bonus_puntos"])})
+        conn.commit()
+
+    for m in medallas_nuevas:
+        if m["bonus_puntos"] > 0:
+            asignar_puntos(nk, m["bonus_puntos"], "RACHA_GLOBAL", f"Logro Racha Global ({m['meta_valor']} días): {m['nombre']}", "Sistema")
+
+    res = obtener_estado_racha_global(nk, fecha_str)
+    res["nuevos_logros"] = medallas_nuevas
+    return res
+
+
+def obtener_estado_racha_global(nick: str, fecha: Optional[str] = None) -> dict:
+    """Retorna estado de racha global (criptico, trivia, darkpool) y medallas/hitos."""
+    nk = str(nick or "").strip()
+    if not nk:
+        return {"ok": False, "error": "nick_requerido"}
+    hoy_dt = _ahora_chile().date()
+    fecha_str = fecha or hoy_dt.isoformat()
+    ayer_str = (datetime.date.fromisoformat(fecha_str) - datetime.timedelta(days=1)).isoformat()
+
+    with get_db() as conn:
+        _init_racha_global_tablas(conn)
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS racha_global_diaria (
+                nick        TEXT NOT NULL,
+                fecha       TEXT NOT NULL,
+                criptico    INTEGER NOT NULL DEFAULT 0,
+                trivia      INTEGER NOT NULL DEFAULT 0,
+                darkpool    INTEGER NOT NULL DEFAULT 0,
+                completado  INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (nick, fecha)
+            )
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS racha_global_estado (
+                nick                TEXT PRIMARY KEY,
+                racha_actual        INTEGER NOT NULL DEFAULT 0,
+                racha_maxima        INTEGER NOT NULL DEFAULT 0,
+                ultimo_dia_completo TEXT DEFAULT '',
+                actualizado_en      TEXT DEFAULT ''
+            )
+        """)
+        cur.execute("SELECT criptico, trivia, darkpool, completado FROM racha_global_diaria WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+        fila = cur.fetchone()
+        cur.execute("SELECT racha_actual, racha_maxima, ultimo_dia_completo FROM racha_global_estado WHERE nick = ?", (nk,))
+        est = cur.fetchone()
+
+        racha_db = int(est["racha_actual"]) if est else 0
+        racha_max = int(est["racha_maxima"]) if est else 0
+        ult = str(est["ultimo_dia_completo"] or "") if est else ""
+        racha_visible = racha_db if ult in (fecha_str, ayer_str) else 0
+
+        cur.execute("SELECT codigo, nombre, emoji, color, meta_valor, bonus_puntos FROM medallas_catalogo WHERE gatillante = 'RACHA_GLOBAL' ORDER BY meta_valor ASC")
+        catalogo = cur.fetchall()
+        cur.execute("SELECT codigo_medalla FROM medallas_jugadores WHERE nick = ?", (nk,))
+        obtenidas = {r["codigo_medalla"] for r in cur.fetchall()}
+
+        hitos = []
+        proximo = None
+        for m in catalogo:
+            desb = m["codigo"] in obtenidas
+            item = {"codigo": m["codigo"], "nombre": m["nombre"], "emoji": m["emoji"], "color": m["color"], "meta_valor": int(m["meta_valor"]), "bonus_puntos": int(m["bonus_puntos"]), "desbloqueada": desb}
+            hitos.append(item)
+            if not desb and proximo is None:
+                proximo = item
+
+    return {
+        "ok": True,
+        "nick": nk,
+        "fecha": fecha_str,
+        "racha_actual": racha_visible,
+        "racha_maxima": racha_max,
+        "hoy": {
+            "criptico": bool(fila and fila["criptico"]),
+            "trivia": bool(fila and fila["trivia"]),
+            "darkpool": bool(fila and fila["darkpool"]),
+            "completado": bool(fila and fila["completado"]),
+        },
+        "hitos": hitos,
+        "proximo_hito": proximo,
+    }
+
+
+def obtener_ranking_racha_global(limit: int = 15) -> list:
+    """Devuelve top de jugadores con racha global activa (hoy o ayer)."""
+    hoy_dt = _ahora_chile().date()
+    hoy_str = hoy_dt.isoformat()
+    ayer_str = (hoy_dt - datetime.timedelta(days=1)).isoformat()
+    lim = max(1, min(limit or 15, 50))
+    with get_db() as conn:
+        _init_racha_global_tablas(conn)
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS racha_global_estado (
+                nick                TEXT PRIMARY KEY,
+                racha_actual        INTEGER NOT NULL DEFAULT 0,
+                racha_maxima        INTEGER NOT NULL DEFAULT 0,
+                ultimo_dia_completo TEXT DEFAULT '',
+                actualizado_en      TEXT DEFAULT ''
+            )
+        """)
+        cur.execute("""
+            SELECT nick, racha_actual, racha_maxima, ultimo_dia_completo
+            FROM racha_global_estado
+            WHERE ultimo_dia_completo IN (?, ?) AND racha_actual > 0
+            ORDER BY racha_actual DESC, racha_maxima DESC
+            LIMIT ?
+        """, (hoy_str, ayer_str, lim))
+        return [dict(r) for r in cur.fetchall()]
 
 # =============================================================================
 # =============================================================================
