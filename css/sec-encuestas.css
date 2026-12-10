@@ -1,0 +1,829 @@
+/* ═══════════════════════════════════════════════════════
+   ENCUESTAS GEEK — NUEVO LAYOUT DE TARJETAS SEPARADAS
+   ═══════════════════════════════════════════════════════ */
+
+/* Wrapper principal de la sección encuestas (no-scroll de página) */
+.enc-layout-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: hidden;
+  box-sizing: border-box;
+  gap: 0;
+}
+
+/* Barra superior con tabs y nick */
+.enc-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 4px;
+}
+
+/* Tabs de categorías */
+.enc-category-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.enc-category-tabs::-webkit-scrollbar { display: none; }
+
+.enc-tab-btn {
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.enc-tab-btn:hover {
+  background: rgba(99, 102, 241, 0.15) !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  color: var(--text) !important;
+}
+
+/* Stage principal scrollable en el eje Y */
+.enc-main-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 2px 8px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99,102,241,0.4) transparent;
+}
+.enc-main-stage::-webkit-scrollbar { width: 5px; }
+.enc-main-stage::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.4);
+  border-radius: 4px;
+}
+
+/* Panel de una categoría ocupa todo el ancho del stage */
+.enc-panel {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "cover  voting  ranking"
+    "cover  chart   verdicts";
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* ── Base de todas las tarjetas encuesta ── */
+.enc-card {
+  background: rgba(13, 12, 35, 0.75);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  padding: 16px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.enc-card:hover {
+  border-color: rgba(99, 102, 241, 0.38);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 18px rgba(99,102,241,0.08);
+}
+.enc-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 15%; right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(99,102,241,0.55), transparent);
+}
+
+/* ── TARJETA PORTADA (columna izquierda, 2 filas) ── */
+.enc-card-cover {
+  grid-area: cover;
+  align-self: stretch;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 16px;
+  box-sizing: border-box;
+}
+
+.enc-cover-img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.75);
+  border: 1px solid rgba(255,255,255,0.1);
+  display: block;
+}
+
+.enc-cover-placeholder {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+.enc-cover-meta {
+  width: 100%;
+  text-align: center;
+}
+
+.enc-cover-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.enc-cover-info-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.enc-cover-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.enc-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #22c55e;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.enc-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: encPulse 1.8s infinite;
+}
+
+.enc-reward-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 8px;
+  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.enc-cover-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.enc-timer-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.enc-share-btn {
+  width: 100%;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--accent-light);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.enc-share-btn:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.5);
+  transform: translateY(-1px);
+  color: white;
+}
+
+/* ── TARJETA VOTACIÓN ── */
+.enc-card-voting {
+  grid-area: voting;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.enc-options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px 0 8px 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99,102,241,0.35) transparent;
+}
+.enc-options-container::-webkit-scrollbar { width: 4px; }
+.enc-options-container::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.35);
+  border-radius: 4px;
+}
+
+.enc-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  transition: all 0.15s ease-out;
+  user-select: none;
+}
+.enc-option-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateX(3px);
+  border-color: rgba(255,255,255,0.15);
+}
+.enc-option-row.selected {
+  background: var(--sel-bg, rgba(99, 102, 241, 0.2)) !important;
+  border-color: var(--sel-border, rgba(99, 102, 241, 0.8)) !important;
+  box-shadow: 0 0 16px var(--sel-glow, rgba(99, 102, 241, 0.3));
+  transform: translateX(3px);
+}
+
+.enc-num-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 0.88rem;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.enc-comment-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 10px;
+  color: white;
+  font-size: 0.78rem;
+  padding: 8px 12px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+.enc-comment-input:focus {
+  border-color: var(--accent-light);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+}
+
+/* ── TARJETA GRÁFICO TENDENCIA ── */
+.enc-card-chart {
+  grid-area: chart;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.enc-trend-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  height: 90px;
+  padding: 4px 2px 0 2px;
+  margin: 10px 0 4px 0;
+}
+
+.enc-trend-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.enc-trend-col:hover { opacity: 0.82; }
+.enc-trend-col:hover .enc-trend-bar-fill {
+  filter: brightness(1.35);
+}
+
+.enc-trend-val {
+  font-size: 0.62rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: white;
+  min-height: 12px;
+  line-height: 1;
+}
+
+.enc-trend-bar-track {
+  width: 100%;
+  max-width: 18px;
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.enc-trend-bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.enc-trend-num {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ── TARJETA RANKING / PODIO ── */
+.enc-card-ranking {
+  grid-area: ranking;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.enc-podium-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.enc-podium-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.enc-podium-card:hover {
+  transform: translateX(3px);
+}
+.enc-podium-card.gold {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.05));
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.12);
+}
+.enc-podium-card.silver {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.12), rgba(71, 85, 105, 0.04));
+  border-color: rgba(148, 163, 184, 0.38);
+}
+.enc-podium-card.bronze {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.12), rgba(120, 53, 15, 0.04));
+  border-color: rgba(180, 83, 9, 0.38);
+}
+
+/* Lista de ranking más allá del podio con scroll interno automático */
+.enc-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  flex: 1;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99,102,241,0.35) transparent;
+}
+.enc-ranking-list::-webkit-scrollbar { width: 3px; }
+.enc-ranking-list::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.35);
+  border-radius: 4px;
+}
+
+/* ── TARJETA MURO DE VEREDICTOS ── */
+.enc-card-verdicts {
+  grid-area: verdicts;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.enc-verdicts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  flex: 1;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99,102,241,0.35) transparent;
+}
+.enc-verdicts-list::-webkit-scrollbar { width: 4px; }
+.enc-verdicts-list::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.35);
+  border-radius: 4px;
+}
+
+/* Scroll personalizado legacy */
+.enc-votos-lista::-webkit-scrollbar { width: 4px; }
+.enc-votos-lista::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.04);
+  border-radius: 4px;
+}
+.enc-votos-lista::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.4);
+  border-radius: 4px;
+}
+
+/* Countdown badge */
+.enc-countdown {
+  font-size: 0.65rem;
+  color: var(--accent-light);
+  font-family: var(--font-mono);
+  background: rgba(99,102,241,0.12);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(99,102,241,0.28);
+  flex-shrink: 0;
+}
+
+/* Botones de pestañas de categorías */
+.enc-tab-btn {
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+.enc-tab-btn:hover {
+  background: rgba(99, 102, 241, 0.15) !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  color: var(--text) !important;
+}
+
+/* Scroll personalizado en lista de quién votó */
+.enc-votos-lista::-webkit-scrollbar {
+  width: 4px;
+}
+.enc-votos-lista::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+.enc-votos-lista::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.4);
+  border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ENCUESTAS GEEK — LAYOUT 9:16 & PODIO EN CONSTRUCCIÓN
+   ═══════════════════════════════════════════════════════ */
+.enc-layout-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.enc-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.enc-category-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.enc-category-tabs::-webkit-scrollbar { display: none; }
+
+.enc-main-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 20px;
+  padding: 8px 0 2px 0;
+  overflow: hidden;
+}
+
+/* ── Panel Izquierdo: Ademán de Ranking ── */
+.enc-ranking-col {
+  flex: 1;
+  max-width: 440px;
+  min-width: 300px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(15, 14, 38, 0.65);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.enc-ranking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.enc-podium-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.enc-podium-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.2s;
+}
+
+.enc-podium-card.gold {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(217, 119, 6, 0.04));
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.1);
+}
+
+.enc-podium-card.silver {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.1), rgba(71, 85, 105, 0.04));
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.enc-podium-card.bronze {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.1), rgba(120, 53, 15, 0.04));
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+/* Muro de Veredictos Recientes (con scroll interno) */
+.enc-verdicts-box {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.enc-verdicts-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+.enc-verdicts-list::-webkit-scrollbar {
+  width: 4px;
+}
+.enc-verdicts-list::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.35);
+  border-radius: 4px;
+}
+
+/* ── Tarjeta 9:16 de Votación ── */
+.enc-card-916 {
+  aspect-ratio: 9 / 16;
+  height: 100%;
+  max-height: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #121033 0%, #080816 100%);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  border-radius: 20px;
+  padding: 12px 14px 10px 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.15);
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+}
+
+.enc-card-916::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 15%; right: 15%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.8), transparent);
+}
+
+.enc-options-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 3px;
+  margin: 5px 0;
+}
+.enc-options-container::-webkit-scrollbar {
+  width: 4px;
+}
+.enc-options-container::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.35);
+  border-radius: 4px;
+}
+
+/* Fila de opción 1-10 */
+.enc-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: all 0.15s ease-out;
+  user-select: none;
+}
+
+.enc-option-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateX(2px);
+}
+
+.enc-option-row.selected {
+  background: var(--sel-bg, rgba(99, 102, 241, 0.2)) !important;
+  border-color: var(--sel-border, rgba(99, 102, 241, 0.8)) !important;
+  box-shadow: 0 0 14px var(--sel-glow, rgba(99, 102, 241, 0.3));
+}
+
+.enc-num-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 0.8rem;
+  color: white;
+  flex-shrink: 0;
+}
+
+.enc-comment-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: var(--radius-sm);
+  color: white;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+.enc-comment-input:focus {
+  border-color: var(--accent-light);
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+}
+
+/* ── Gráfico de Tendencia de Respuestas ── */
+.enc-trend-box {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  flex-shrink: 0;
+}
+
+.enc-trend-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+  height: 52px;
+  padding: 4px 2px 0 2px;
+}
+
+.enc-trend-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  cursor: pointer;
+}
+
+.enc-trend-col:hover .enc-trend-bar-fill {
+  filter: brightness(1.25);
+}
+
+.enc-trend-val {
+  font-size: 0.58rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: white;
+  min-height: 10px;
+  line-height: 1;
+}
+
+.enc-trend-bar-track {
+  width: 100%;
+  max-width: 14px;
+  flex: 1;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.enc-trend-bar-fill {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.enc-trend-num {
+  font-size: 0.62rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1;
+}
+

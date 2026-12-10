@@ -1,0 +1,773 @@
+/* ═══════════════════════════════════════════════════════════
+   TORNEOS BGA & RINCÓN DE LA FAMA (PODIO DE HONOR)
+   ═══════════════════════════════════════════════════════════ */
+
+/* Grid de Torneos */
+.torneo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.torneo-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card, #121024);
+  border: 1px solid var(--border, rgba(168, 85, 247, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.torneo-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.2);
+}
+
+.torneo-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #080814;
+  overflow: hidden;
+}
+
+.torneo-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.torneo-card:hover .torneo-card-img {
+  transform: scale(1.05);
+}
+
+.torneo-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.torneo-status-badge.en_curso {
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.torneo-status-badge.inscripciones {
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fde68a;
+}
+
+.torneo-game-tag {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  background: rgba(8, 8, 20, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+
+.torneo-card-body {
+  padding: 16px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.torneo-card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text, #fff);
+  line-height: 1.35;
+  margin: 0;
+}
+
+.torneo-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.torneo-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-dim, #9ca3af);
+}
+
+.torneo-meta-item strong {
+  color: var(--text, #e2e8f0);
+}
+
+.torneo-meta-item.premio {
+  color: #fbbf24;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.08);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.torneo-card-footer {
+  padding: 12px 18px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Rincón de la Fama (Hall of Fame) */
+.fama-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.fama-card {
+  background: var(--card, #121024);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: var(--radius-lg, 16px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+.fama-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fama-game-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #f59e0b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fama-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text, #fff);
+  margin: 0;
+}
+
+.fama-date {
+  font-size: 0.75rem;
+  color: var(--text-faint, #6b7280);
+}
+
+/* Podio de 3 escalones */
+.fama-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 8px 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.fama-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.fama-crown {
+  font-size: 1.4rem;
+  animation: notif-pulse 2.5s infinite;
+  margin-bottom: 2px;
+}
+
+.fama-step-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.fama-step.oro .fama-step-badge {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+}
+
+.fama-step.plata .fama-step-badge {
+  background: linear-gradient(135deg, #94a3b8, #64748b);
+  color: #fff;
+}
+
+.fama-step.bronce .fama-step-badge {
+  background: linear-gradient(135deg, #d97706, #92400e);
+  color: #fff;
+}
+
+.fama-step-nick {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text, #fff);
+  margin-bottom: 6px;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fama-step-pillar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s ease;
+}
+
+.fama-step.oro .fama-step-pillar {
+  height: 80px;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.35) 0%, rgba(245, 158, 11, 0.08) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.fama-step.plata .fama-step-pillar {
+  height: 55px;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.3) 0%, rgba(148, 163, 184, 0.06) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.fama-step.bronce .fama-step-pillar {
+  height: 40px;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.25) 0%, rgba(217, 119, 6, 0.05) 100%);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+.fama-desc {
+  font-size: 0.78rem;
+  color: var(--text-dim, #9ca3af);
+  line-height: 1.45;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+}
+
+/* ── BOTÓN RÁPIDO DE SKINS (sidebar footer, solo localhost) ── */
+.skin-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px 4px;
+  padding: 9px 14px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(236, 72, 153, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  border-radius: 10px;
+  color: var(--primary-light);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+
+.skin-quick-btn:hover {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(236, 72, 153, 0.25));
+  border-color: var(--primary-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px var(--primary-glow);
+  color: white;
+}
+
+.skin-quick-btn span:first-child {
+  font-size: 1.1rem;
+}
+
+.feed-activity-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+.feed-activity-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(3px);
+}
+.feed-activity-row:last-child {
+  border-bottom: none;
+}
+
+.feed-activity-row.anim-enter {
+  animation: feedItemSlideIn 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.feed-activity-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-right: 6px;
+  line-height: 1.3;
+}
+.feed-activity-tag.tag-torneo { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+.feed-activity-tag.tag-ig { background: rgba(236, 72, 153, 0.18); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+.feed-activity-tag.tag-mercado { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+.feed-activity-tag.tag-radar { background: rgba(6, 182, 212, 0.18); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+.feed-activity-tag.tag-evento { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+.feed-activity-tag.tag-encuesta { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.feed-activity-tag.tag-arcade { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.15); }
+
+.feed-live-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+
+
+/* ---------------------------------------------------------------
+   CATEGORY GROUPS � Sidebar Comunidad (3 grupos visuales)
+   --------------------------------------------------------------- */
+.cg-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 10px 6px 10px;
+}
+.cg-wrapper {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.cg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  user-select: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+.cg-header:hover { filter: brightness(1.12); }
+.cg-header:not(.cg-active) { opacity: 0.82; }
+.cg-header:not(.cg-active):hover { opacity: 1; filter: brightness(1.1); }
+.cg-grad-gold { background: linear-gradient(135deg, rgba(180,130,20,0.55) 0%, rgba(120,80,10,0.45) 100%); }
+.cg-grad-blue { background: linear-gradient(135deg, rgba(30,90,200,0.55) 0%, rgba(15,50,140,0.45) 100%); }
+.cg-grad-pink { background: linear-gradient(135deg, rgba(160,30,140,0.55) 0%, rgba(90,20,120,0.45) 100%); }
+.cg-header-left { display: flex; align-items: center; gap: 9px; pointer-events: none; }
+.cg-big-icon { font-size: 1.45rem; line-height: 1; pointer-events: none; }
+.cg-title-wrap { display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.cg-title { font-size: 0.78rem; font-weight: 700; color: #ffffff; letter-spacing: 0.02em; line-height: 1.2; }
+.cg-subtitle { font-size: 0.62rem; color: rgba(255,255,255,0.55); font-weight: 500; margin-top: 1px; }
+.cg-chevron { font-size: 1.1rem; color: rgba(255,255,255,0.6); transition: transform 0.22s cubic-bezier(0.4,0,0.2,1); pointer-events: none; line-height: 1; }
+.cg-body { max-height: 0; overflow: hidden; transition: max-height 0.28s cubic-bezier(0.4,0,0.2,1), opacity 0.22s ease; opacity: 0; background: rgba(0,0,0,0.18); }
+.cg-body.cg-open { max-height: 320px; opacity: 1; }
+.nav-item.cg-nav-item { padding: 8px 12px 8px 16px !important; font-size: 0.82rem !important; border-radius: 0 !important; border-left: 2px solid transparent !important; background: transparent !important; }
+.nav-item.cg-nav-item:hover { background: rgba(255,255,255,0.06) !important; border-left-color: rgba(255,255,255,0.25) !important; padding-left: 20px !important; transition: all 0.15s ease !important; }
+.nav-item.cg-nav-item.active { background: rgba(124,58,237,0.18) !important; border-left-color: var(--primary-light) !important; color: #fff !important; font-weight: 600 !important; }
+
+/* ==========================================================================
+   MODAL DE PREMIOS VISIBLES
+   ========================================================================== */
+.premios-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 8, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.premios-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.premios-modal {
+  background: var(--card, #121224);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-lg, 16px);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(245, 158, 11, 0.2);
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.25s ease;
+}
+
+.premios-modal-overlay.open .premios-modal {
+  transform: translateY(0) scale(1);
+}
+
+.premios-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.premios-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-dim, #94a3b8);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm, 6px);
+  transition: color 0.2s, background 0.2s;
+}
+
+.premios-modal-close:hover {
+  color: var(--text, #fff);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.premios-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.premios-modal-body::-webkit-scrollbar {
+  width: 4px;
+}
+.premios-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.3);
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   EL SALÓN DE HONOR — ESTILOS VITRINA TIPO MERCADO JUGÓN
+   ========================================================================== */
+.honor-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary, #f59e0b) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 18px rgba(245, 158, 11, 0.2) !important;
+}
+
+.honor-pill-btn:hover {
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: var(--text, #fff) !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+.honor-pill-btn.active:hover {
+  background: var(--primary, #f59e0b) !important;
+  color: #000 !important;
+}
+
+/* ── Salón de Honor: Pestañas de categorías y buscador ── */
+.honor-tabs-bar {
+  display: flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  gap: 2px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.honor-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.honor-tab-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.honor-tab-count {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-dim);
+  line-height: 1.2;
+}
+
+.honor-tab-btn.active .honor-tab-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+/* ── MÓDULO ADMINISTRATIVO PARA EL SALÓN DE HONOR ── */
+.honor-admin-btn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(139, 92, 246, 0.25));
+  border: 1px solid var(--primary, #f59e0b);
+  color: var(--text, #fff);
+  padding: 8px 16px;
+  border-radius: var(--radius-md, 10px);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.honor-admin-btn:hover {
+  background: var(--primary, #f59e0b);
+  color: #000;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+
+.honor-card-edit-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+  color: var(--text-dim, #94a3b8);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.honor-card-edit-btn:hover {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.honor-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.honor-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.honor-modal {
+  background: var(--card, #121224);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-lg, 16px);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.25s ease;
+}
+
+.honor-modal-overlay.open .honor-modal {
+  transform: translateY(0) scale(1);
+}
+
+.honor-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+.honor-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.honor-modal-body label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-dim, #94a3b8);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.honor-modal-body input,
+.honor-modal-body textarea,
+.honor-modal-body select {
+  width: 100%;
+  background: var(--card2, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-md, 10px);
+  padding: 10px 12px;
+  color: var(--text, #fff);
+  font-size: 0.88rem;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.honor-modal-body input:focus,
+.honor-modal-body textarea:focus,
+.honor-modal-body select:focus {
+  border-color: var(--primary, #f59e0b);
+}
+
+
+/* ── Salón de Honor: Scroll Interno y Footer Fijo (Regla idéntica a Radar y Mercado) ── */
+#honor-panels {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+#honor-panels::-webkit-scrollbar,
+#honor-cards-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+#honor-panels::-webkit-scrollbar-thumb,
+#honor-cards-container::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+
+/* === Torneos BGA en Vivo y Salón de Campeones (Mobile-First) === */
+.torneo-live-stack { display: flex; flex-direction: column; gap: 16px; }
+.torneo-loading-box { padding: 28px; text-align: center; color: var(--text-dim, #9ca3af); }
+.torneo-live-card { padding: 16px; border: 1px solid rgba(139, 92, 246, 0.25); display: flex; flex-direction: column; gap: 12px; }
+.torneo-live-card.is-active { border-color: rgba(16, 185, 129, 0.4); }
+.torneo-live-top { display: flex; flex-direction: column; gap: 10px; }
+.torneo-live-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.torneo-game-pill, .torneo-state-pill { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(139, 92, 246, 0.16); color: #ddd6fe; }
+.torneo-state-pill.live { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; display: inline-flex; align-items: center; gap: 6px; }
+.torneo-state-pill.done { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulseLiveDot 1.4s infinite; }
+.torneo-live-title { font-size: 1.05rem; font-weight: 800; margin: 0; color: var(--text, #fff); }
+.torneo-live-sub { font-size: 0.78rem; color: var(--text-dim, #9ca3af); margin-top: 3px; }
+.btn-torneo-bga-sm { align-self: flex-start; padding: 7px 12px; border-radius: 8px; background: linear-gradient(135deg, #f59e0b, #db2777); color: #fff; font-size: 0.76rem; font-weight: 800; text-decoration: none; }
+.torneo-progress-track { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; }
+.torneo-progress-fill { height: 5px; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #10b981); transition: width 0.5s ease; margin-bottom: 6px; }
+.torneo-progress-steps { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim, #9ca3af); font-weight: 600; }
+.torneo-progress-steps .done { color: #a7f3d0; font-weight: 700; }
+.torneo-accordion { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 8px 12px; }
+.torneo-accordion summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text, #fff); list-style: none; }
+.torneo-inscritos-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.torneo-player-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+.torneo-player-chip.linked { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+.torneo-player-chip small { color: var(--text-dim, #9ca3af); font-size: 0.68rem; }
+.torneo-bracket-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 10px 2px 4px; }
+.torneo-bracket-round { min-width: 190px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.torneo-bracket-round-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #c4b5fd; text-align: center; padding: 4px 8px; background: rgba(139, 92, 246, 0.15); border-radius: 6px; }
+.torneo-bracket-matches { display: flex; flex-direction: column; gap: 8px; }
+.torneo-match-box { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 8px; font-size: 0.75rem; }
+.torneo-match-box.is-live { border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.15); }
+.torneo-match-status { font-size: 0.65rem; color: var(--text-dim, #9ca3af); margin-bottom: 4px; }
+.torneo-match-player { display: flex; justify-content: space-between; padding: 2px 0; }
+.torneo-match-player.winner { color: #6ee7b7; font-weight: 700; }
+.torneo-swiss-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.torneo-swiss-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 0.8rem; }
+.torneo-swiss-row.rank-1 { border-left: 3px solid #f59e0b; }
+.torneo-swiss-row.rank-2 { border-left: 3px solid #38bdf8; }
+.torneo-swiss-row.rank-3 { border-left: 3px solid #fb923c; }
+.swiss-rank { font-weight: 800; min-width: 28px; }
+.swiss-name { flex: 1; font-weight: 600; }
+.swiss-score { color: #fde68a; font-weight: 700; font-size: 0.76rem; }
+.campeones-list { display: flex; flex-direction: column; gap: 10px; }
+.campeon-row { padding: 12px 14px; border: 1px solid rgba(245, 158, 11, 0.22); }
+.campeon-summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.campeon-rank { font-size: 1rem; font-weight: 900; color: #f59e0b; min-width: 28px; }
+.campeon-info { flex: 1; min-width: 140px; }
+.campeon-name { font-weight: 800; font-size: 0.95rem; }
+.campeon-xp { font-size: 0.74rem; color: var(--text-dim, #9ca3af); }
+.campeon-medals { display: flex; gap: 6px; flex-wrap: wrap; }
+.medal-pill { font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+.medal-pill.oro { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+.medal-pill.plata { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+.medal-pill.bronce { background: rgba(251, 146, 60, 0.2); color: #fed7aa; }
+.campeon-torneos-list { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 6px; }
+.campeon-torneo-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.78rem; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,0.03); }
+.campeon-torneo-item small { color: var(--text-dim, #9ca3af); margin-left: auto; }

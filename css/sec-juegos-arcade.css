@@ -1,0 +1,985 @@
+/* ═══════════════════════════════════════════════════════
+   SECCIÓN: JUEGOS & GENERADORES (SUITE ARCADE)
+   ═══════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════
+   SECCIÓN: GENERADORES JUGONES — GALERÍA TIPO APP STORE
+   ═══════════════════════════════════════════════════════ */
+
+.games-suite-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Área de scroll que contiene la galería */
+.games-appstore-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 4px 6px;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.5) rgba(255, 255, 255, 0.03);
+}
+
+.games-appstore-scroll::-webkit-scrollbar { width: 8px; }
+.games-appstore-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 8px; }
+.games-appstore-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary), var(--accent));
+  border-radius: 8px;
+  border: 2px solid #0e0c1f;
+}
+
+/* Grid de tarjetas */
+.games-appstore-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Tarjeta individual ── */
+.game-appstore-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: rgba(14, 8, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  min-height: 145px;
+}
+
+.game-appstore-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  border-color: var(--game-color, rgba(168, 85, 247, 0.6));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.6),
+    0 0 18px color-mix(in srgb, var(--game-color, #a855f7) 30%, transparent);
+}
+
+/* Efecto glow de fondo en hover */
+.game-card-glow {
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--game-color, #a855f7) 15%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.game-appstore-card:hover .game-card-glow {
+  opacity: 1;
+}
+
+/* Cabecera: ícono + badge */
+.game-card-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 4px;
+}
+
+.game-card-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--game-color, #a855f7) 20%, rgba(0, 0, 0, 0.4));
+  border: 1px solid color-mix(in srgb, var(--game-color, #a855f7) 40%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.25s ease;
+}
+
+.game-appstore-card:hover .game-card-icon-wrap {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--game-color, #a855f7) 50%, transparent);
+}
+
+.game-card-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.game-card-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: color-mix(in srgb, var(--game-color, #a855f7) 25%, rgba(0, 0, 0, 0.5));
+  color: var(--game-color, #a855f7);
+  border: 1px solid color-mix(in srgb, var(--game-color, #a855f7) 50%, transparent);
+  padding: 2px 7px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Cuerpo: nombre + tagline + descripción */
+.game-card-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 3px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.game-card-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+
+.game-card-tagline {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--game-color, #a855f7);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+.game-card-desc {
+  font-size: 0.73rem;
+  color: var(--text-dim);
+  line-height: 1.32;
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Pie: botón jugar + ícono ext */
+.game-card-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 10px;
+  margin-top: auto;
+}
+
+.game-card-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--game-color, #a855f7);
+  transition: gap 0.2s ease;
+}
+
+.game-appstore-card:hover .game-card-open-btn {
+  gap: 10px;
+}
+
+.game-card-ext-icon {
+  font-size: 0.85rem;
+  color: var(--text-faint);
+  transition: color 0.2s ease;
+}
+
+.game-appstore-card:hover .game-card-ext-icon {
+  color: var(--game-color, #a855f7);
+}
+
+/* Barra de color inferior */
+.game-card-color-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--game-color, #a855f7) 80%, transparent),
+    var(--game-color, #a855f7)
+  );
+  opacity: 0.7;
+  transition: opacity 0.25s ease, height 0.25s ease;
+}
+
+.game-appstore-card:hover .game-card-color-bar {
+  opacity: 1;
+  height: 4px;
+}
+
+/* Ajuste de pantalla completa sin scroll para la Suite de Juegos */
+.page-juegos .main-content {
+  padding: 10px 16px 4px;
+}
+.page-juegos .footer-desktop {
+  padding: 6px 20px;
+}
+
+.games-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(24, 12, 44, 0.8) 0%, rgba(14, 8, 28, 0.9) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.games-header-icon {
+  font-size: 2.2rem;
+  filter: drop-shadow(0 4px 12px rgba(168, 85, 247, 0.5));
+}
+
+.games-suite-title {
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.games-suite-desc {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ── Barra de Pestañas Arcade con Flexbox Responsivo ── */
+.games-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.game-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(20, 12, 38, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 1 1 calc(25% - 10px);
+  min-width: 140px;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.game-tab-btn:hover {
+  background: rgba(168, 85, 247, 0.22);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.25);
+}
+
+.game-tab-btn.active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.5) 0%, rgba(236, 72, 153, 0.5) 100%);
+  border-color: var(--accent-gold);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 209, 0, 0.35);
+}
+
+.game-tab-icon {
+  font-size: 1.15rem;
+}
+
+.game-tab-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: rgba(255, 209, 0, 0.2);
+  color: #ffd100;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 209, 0, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ── Visor Embebido Iframe ── */
+.games-viewer-card {
+  background: rgba(14, 8, 28, 0.9);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.games-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: rgba(10, 5, 20, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.games-toolbar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.games-dot-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.games-iframe-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 400px;
+  background: #0d0618;
+  position: relative;
+}
+
+.games-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SECCIÓN: CIRCUITO BLACK — PUSH YOUR LUCK (CARRERA)
+   ═══════════════════════════════════════════════════════ */
+
+.carrera-suite-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.carrera-scroll-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.carrera-scroll-viewport::-webkit-scrollbar {
+  width: 6px;
+}
+.carrera-scroll-viewport::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+}
+.carrera-scroll-viewport::-webkit-scrollbar-thumb {
+  background: rgba(236, 72, 153, 0.4);
+  border-radius: 4px;
+}
+.carrera-scroll-viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Grid Principal de Carrera */
+.carrera-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Panel de ranking: sticky en escritorio, siempre visible */
+.cb-ranking-panel {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(6,182,212,0.4) transparent;
+}
+.cb-ranking-panel::-webkit-scrollbar { width: 4px; }
+.cb-ranking-panel::-webkit-scrollbar-track { background: transparent; }
+.cb-ranking-panel::-webkit-scrollbar-thumb { background: rgba(6,182,212,0.35); border-radius: 4px; }
+
+/* Botones y Controles en el HUD */
+.cb-hud-btn, #cb-btn-music, #cb-btn-sfx, #cb-btn-fs {
+  background: rgba(0,0,0,0.8) !important;
+  border: 1px solid rgba(255,255,255,0.2) !important;
+  border-radius: 7px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  backdrop-filter: blur(8px) !important;
+  color: #fff !important;
+}
+.cb-hud-btn:hover, #cb-btn-music:hover, #cb-btn-sfx:hover, #cb-btn-fs:hover {
+  background: rgba(255,255,255,0.15) !important;
+  transform: scale(1.08) !important;
+}
+.cb-hud-btn:active, #cb-btn-music:active, #cb-btn-sfx:active, #cb-btn-fs:active {
+  transform: scale(0.95) !important;
+}
+.cb-blinking {
+  animation: cbPulseRec 1.1s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+}
+
+/* Botón destacado para compartir video de la partida */
+.cb-share-video-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.cb-share-video-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 26px rgba(37, 211, 102, 0.55);
+  filter: brightness(1.08);
+}
+.cb-share-video-btn:active {
+  transform: translateY(0);
+}
+
+/* Gabinete Arcade de Circuito Black */
+#cb-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+#cb-game-cabinet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(236, 72, 153, 0.4);
+  box-shadow: 0 0 30px rgba(236, 72, 153, 0.2), 0 12px 40px rgba(0, 0, 0, 0.8);
+  background: #080812;
+}
+
+#cb-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* Soporte de Pantalla Completa (Fullscreen API) */
+#cb-canvas-wrapper:fullscreen,
+#cb-canvas-wrapper:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #040209 !important;
+}
+
+#cb-canvas-wrapper:fullscreen #cb-game-cabinet,
+#cb-canvas-wrapper:-webkit-full-screen #cb-game-cabinet {
+  height: 96vh !important;
+  width: auto !important;
+  max-width: 100vw !important;
+  aspect-ratio: 9 / 16 !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(6, 182, 212, 0.55) !important;
+  box-shadow: 0 0 50px rgba(6, 182, 212, 0.35) !important;
+}
+
+#cb-game-cabinet #cb-hud {
+  position: absolute;
+  top: 38px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#cb-game-cabinet #cb-telemetry-result {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+/* Escenario de Pista Cyberpunk */
+.cb-track-stage {
+  position: relative;
+  height: 230px;
+  background: radial-gradient(ellipse at top, #1a082b 0%, #080312 80%);
+  border-radius: 16px;
+  border: 1px solid rgba(236, 72, 153, 0.3);
+  overflow: hidden;
+  perspective: 400px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Rejilla de asfalto con movimiento */
+.cb-track-ground {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 20%, rgba(6, 182, 212, 0.15) 100%),
+    repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.25) 0px, rgba(236, 72, 153, 0.25) 2px, transparent 2px, transparent 40px);
+  transform: rotateX(55deg);
+  transform-origin: bottom center;
+  animation: trackMove 1.4s linear infinite;
+}
+
+.cb-track-ground.fast {
+  animation: trackMove 0.4s linear infinite;
+}
+
+.cb-track-ground.stopped {
+  animation-play-state: paused;
+}
+
+/* Líneas laterales de neón */
+.cb-neon-rails {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  border-left: 3px dashed rgba(6, 182, 212, 0.8);
+  border-right: 3px dashed rgba(6, 182, 212, 0.8);
+  transform: rotateX(55deg);
+  transform-origin: bottom center;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.5), inset 0 0 15px rgba(6, 182, 212, 0.5);
+}
+
+/* El Bólido */
+.cb-car-wrapper {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  transition: transform 0.3s ease;
+}
+
+.cb-car-sprite {
+  font-size: 3.5rem;
+  filter: drop-shadow(0 0 20px rgba(236, 72, 153, 0.8));
+  animation: carVibe 0.15s infinite alternate;
+  display: inline-block;
+}
+
+.cb-car-sprite.fast {
+  animation: carVibeFast 0.08s infinite alternate;
+}
+
+.cb-car-sprite.crashed {
+  animation: carCrash 1.2s forwards;
+  filter: grayscale(80%) drop-shadow(0 0 25px rgba(239, 68, 68, 0.9));
+}
+
+/* Llamaradas de escape */
+.cb-flames {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.2rem;
+  animation: flamePulse 0.1s infinite alternate;
+  opacity: 0.8;
+}
+
+/* HUD Cockpit */
+.cb-hud-card {
+  background: rgba(13, 8, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+.cb-hud-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--accent), var(--gold));
+}
+
+/* Tacómetro de KM */
+.cb-speedometer-box {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 12px;
+  padding: 12px 18px;
+  text-align: center;
+  box-shadow: inset 0 0 20px rgba(6, 182, 212, 0.15);
+}
+
+.cb-speedometer-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(56, 189, 248, 0.7);
+  line-height: 1;
+}
+
+.cb-speedometer-lbl {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Termómetro de Calor */
+.cb-heat-container {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cb-heat-segments {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cb-heat-block {
+  flex: 1;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+/* Colores de calor */
+.cb-heat-block.active-1 {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+  border-color: #10b981;
+}
+.cb-heat-block.active-2 {
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  border-color: #38bdf8;
+}
+.cb-heat-block.active-3 {
+  background: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+  border-color: #f59e0b;
+}
+.cb-heat-block.active-4 {
+  background: #ef4444;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
+  border-color: #ef4444;
+  animation: heatCriticalBlink 0.6s infinite alternate;
+}
+.cb-heat-block.active-5 {
+  background: #991b1b;
+  box-shadow: 0 0 20px #ef4444;
+  border-color: #ef4444;
+}
+
+/* Botones de Acción Push Your Luck */
+.cb-btn-nitro {
+  background: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: all 0.2s ease;
+  flex: 1.3;
+}
+
+.cb-btn-nitro:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 35px rgba(249, 115, 22, 0.6);
+}
+
+.cb-btn-nitro:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cb-btn-nitro:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(60%);
+}
+
+.cb-btn-boxes {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(14, 165, 233, 0.3) 100%);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.2);
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.cb-btn-boxes:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.35) 0%, rgba(14, 165, 233, 0.5) 100%);
+  color: #ffffff;
+  border-color: #38bdf8;
+  box-shadow: 0 8px 30px rgba(6, 182, 212, 0.4);
+  transform: translateY(-2px);
+}
+
+.cb-btn-boxes:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Log de Telemetría en vivo */
+.cb-radio-log {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 10px 14px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.cb-radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.cb-radio-item.nitro { color: #f97316; font-weight: 700; }
+.cb-radio-item.hazard { color: #ef4444; font-weight: 700; }
+.cb-radio-item.clean { color: #38bdf8; }
+.cb-radio-item.safe { color: #10b981; }
+
+/* Ficha de Telemetría TCG Cyberpunk (Resultado) */
+.cb-telemetry-card {
+  background: linear-gradient(145deg, #130a24 0%, #090314 100%);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 0 35px rgba(245, 158, 11, 0.35), 0 20px 40px rgba(0, 0, 0, 0.8);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.cb-telemetry-card.crashed {
+  border-color: #ef4444;
+  box-shadow: 0 0 35px rgba(239, 68, 68, 0.4), 0 20px 40px rgba(0, 0, 0, 0.8);
+}
+
+.cb-telemetry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.cb-telemetry-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cb-telemetry-stamp.gold {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.cb-telemetry-stamp.red {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #ef4444;
+}
+
+.cb-share-whatsapp-btn {
+  background: #25d366;
+  color: #0b2e13;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.cb-share-whatsapp-btn:hover {
+  background: #20ba59;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(37, 211, 102, 0.5);
+}
+
+/* Tabla de Mini-Ranking */
+.cb-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cb-ranking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cb-ranking-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateX(4px);
+}
+
+.cb-ranking-row.podium-1 {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, transparent 100%);
+}
+
+.cb-ranking-row.podium-2 {
+  border-color: rgba(148, 163, 184, 0.5);
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.12) 0%, transparent 100%);
+}
+
+.cb-ranking-row.podium-3 {
+  border-color: rgba(180, 83, 9, 0.5);
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.12) 0%, transparent 100%);
+}
+
+.cb-rent-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Grid principal de encuesta: col principal + sidebar de ranking */
