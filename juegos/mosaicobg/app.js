@@ -481,16 +481,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <input type="text" class="mosaic-answer-input" data-idx="${index}" placeholder="Nombre / respuesta (ej. Matrix)" value="${(imageData.answer || '').replace(/"/g, '"')}">`;
 
             bulkImagesPreview.appendChild(div);
-        });
 
-        // Agregar listener para guardar respuesta en state
-        const input = div.querySelector('.mosaic-answer-input');
-        if (input) {
-            input.addEventListener('input', (e) => {
-                const idx = parseInt(input.dataset.idx);
-                state.bulkImages[idx].answer = e.target.value;
-            });
-        }
+            const input = div.querySelector('.mosaic-answer-input');
+            if (input) {
+                input.addEventListener('input', (e) => {
+                    state.bulkImages[index].answer = e.target.value;
+                });
+            }
+        });
 
         // Re-agregar event listeners
         setupBulkImageButtons();
@@ -797,7 +795,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ── Badge y Footer ──
-        retoCtx;
+        drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
+        drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
 
         // Guardar tarjeta de reto
         retoResults = retoCanvas.toDataURL('image/png');
