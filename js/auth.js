@@ -306,7 +306,7 @@
             if (data && data.ok) {
               if (data.arcade_token) {
                 window._ajArcadeToken = data.arcade_token;
-                try { sessionStorage.setItem('aj_arcade_token', data.arcade_token); } catch (_) {}
+                try { sessionStorage.setItem('aj_arcade_token', data.arcade_token); } catch (_) { }
               }
               console.log('[SQLite DB] Saldo sincronizado exitosamente en SQLite:', data.remaining, 'PTS');
             }
@@ -563,7 +563,7 @@
       }
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['"<>&]/g, c => ({'\'':'&#39;','"':'&quot;','<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['"<>&]/g, c => ({ '\'': '&#39;', '"': '&quot;', '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
       const meses = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -795,7 +795,7 @@
       }
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({ '\'': '&#39;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '&': '&amp;' }[c]));
       const user = this.getUser() || {};
       const igPre = user.instagram || '';
 
@@ -970,7 +970,7 @@
       }
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({ '\'': '&#39;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '&': '&amp;' }[c]));
 
       const diasSemana = [
         { key: 'LUNES', short: 'LUN', emoji: '🌙', label: 'Lunes' },
@@ -1379,7 +1379,7 @@
       }
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({ '\'': '&#39;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '&': '&amp;' }[c]));
       const fechaHoy = new Date().toISOString().slice(0, 10);
 
       // Desafíos estándar de la tarjeta diaria
@@ -2229,8 +2229,12 @@
                   <span>🛡️</span> <span>Cuenta Blindada (Privada)</span>
                 </div>
               `}
+              <div id="racha-sidebar-badge" style="margin-top:4px;"></div>
             </div>
           `;
+          if (window.refreshRachaGlobal) {
+            window.refreshRachaGlobal('racha-sidebar-badge');
+          }
         } else {
           sidebarBadge.innerHTML = `
             <button onclick="AuthManager.showModal()" style="width: 100%; justify-content: center; cursor: pointer; border: 1px solid rgba(168, 85, 247, 0.4); padding: 8px 10px; font-size: 0.78rem; font-weight: 800; border-radius: 10px; display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(236, 72, 153, 0.25)); color: #fff; transition: all .2s;">
@@ -2553,7 +2557,7 @@
       ];
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({ '\'': '&#39;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '&': '&amp;' }[c]));
       const modalId = 'aj-proyecto-modal';
 
       let modal = document.getElementById(modalId);
@@ -2723,7 +2727,7 @@
       this.closeModal();
 
       const nick = this.getNick();
-      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({'\'':'&#39;','<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]));
+      const safeNick = typeof escapeHtml === 'function' ? escapeHtml(nick) : nick.replace(/['<>&"]/g, c => ({ '\'': '&#39;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '&': '&amp;' }[c]));
       const modalId = 'aj-evento-modal';
 
       let modal = document.getElementById(modalId);

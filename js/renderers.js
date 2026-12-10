@@ -5,7 +5,9 @@
 function _safeHref(url, fallback) {
   const fb = (fallback !== undefined) ? fallback : '#';
   if (!url) return fb;
-  return /^https?:\/\//.test(String(url)) ? String(url) : fb;
+  const u = String(url).trim();
+  if (/^(https?:\/\/|juegos\/|[a-z0-9_-]+\.html)/i.test(u)) return u;
+  return fb;
 }
 
 function renderInicio(el, d) {
