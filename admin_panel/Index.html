@@ -27,10 +27,6 @@
         <span class="icon">👥</span> Miembros & Seguridad
         <span class="badge" id="badge-miembros">--</span>
       </li>
-      <li class="nav-item" onclick="switchTab('tab-identidades')">
-        <span class="icon">🪪</span> Identidades & BGA
-        <span class="badge" id="badge-identidades" style="background:#6366f1; color:#fff; font-weight:700;">4 Nombres</span>
-      </li>
       <li class="nav-item" onclick="switchTab('tab-capturas')">
         <span class="icon">📸</span> Capturas On-Demand
         <span class="badge" style="background:#7c3aed; color:#fff;">8 Tipos</span>
@@ -77,6 +73,10 @@
         <span class="icon">🎮</span> Control Macrojuego
         <span class="badge" style="background:#10b981; color:#fff; font-weight:700;">Hoy</span>
       </li>
+      <li class="nav-item" onclick="switchTab('tab-darkpool'); darkpoolCargarAdmin()">
+        <span class="icon">🃏</span> DARKPOOL
+        <span class="badge" style="background:#7c3aed; color:#fff; font-weight:700;">5R</span>
+      </li>
       <li class="nav-item" onclick="switchTab('tab-ghostred')">
         <span class="icon">👻</span> Moderación GhostRed
         <span class="badge" style="background:#10b981; color:#fff; font-weight:700;">Live</span>
@@ -91,11 +91,14 @@
         <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
         <div class="page-title" id="page-title">👥 Gestión de Miembros & Seguridad</div>
       </div>
-      <div class="header-right">
+      <div class="header-right" style="display:flex; align-items:center; gap:10px;">
         <div class="status-pill">
           <div class="status-dot"></div>
           <span>API CONECTADA</span>
         </div>
+        <button onclick="abrirGuiaSeccionActual()" title="¿Qué hace esta sección?" aria-label="Ayuda de esta sección"
+          style="width:34px; height:34px; border-radius:50%; border:1px solid rgba(168,85,247,0.65); background:rgba(124,58,237,0.22); color:#e9d5ff; font-weight:900; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 0 12px rgba(139,92,246,0.25); transition:transform 0.15s;"
+          onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">!</button>
       </div>
     </header>
 
@@ -128,8 +131,8 @@
             <button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="saveLimiteDispositivos()">💾 Guardar</button>
           </div>
         </div>
-        <div style="display:flex; gap:12px; margin-bottom:16px;">
-          <input type="text" id="member-search-input" placeholder="Buscar por teléfono (+569...), Nick Gamer o Nombre de Agenda..." onkeyup="filterMembers()">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <input type="text" id="member-search-input" style="flex:1; min-width:220px;" placeholder="Buscar por teléfono (+569...), Nick Gamer o Nombre de Agenda..." onkeyup="filterMembers()">
           <button class="btn btn-secondary" onclick="refreshMembersList()">🔄 Refrescar</button>
         </div>
 
@@ -152,63 +155,63 @@
           </table>
         </div>
       </div>
-    </section>
 
-    <!-- MÓDULO: REGISTRO MAESTRO DE IDENTIDADES Y VINCULACIÓN BGA (MAPEO DE 4 NOMBRES) -->
-    <section id="tab-identidades" class="tab-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-        <div>
-          <h2 style="margin:0; font-size:1.35rem; color:#fff; display:flex; align-items:center; gap:10px;">
-            <span>🪪</span> Registro Maestro de Identidades & Vinculación BGA
-          </h2>
-          <p style="color:var(--text-muted); font-size:0.86rem; margin:4px 0 0 0;">
-            Mapeo unificado de los 4 identificadores: Teléfono WhatsApp ↔ Nick Web ↔ Nombre Agenda Admin ↔ Nick BGA. Reconcilia y acredita torneos retroactivos al instante.
-          </p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-secondary" onclick="loadIdentidadesMaster()">🔄 Refrescar Lista</button>
-          <button class="btn btn-primary" onclick="abrirModalNuevaIdentidad()">➕ Registrar Nuevo Miembro</button>
-        </div>
-      </div>
-
-      <!-- Barra de Filtros y Búsqueda Reactiva -->
-      <div class="card" style="margin-bottom:20px; padding:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
-          <div style="flex:1; min-width:260px;">
-            <input type="text" id="identidades-search" placeholder="🔍 Buscar por Teléfono, Nick Web, Nombre Agenda o Nick BGA..." oninput="filtrarIdentidadesEnVivo()" style="width:100%; padding:10px 14px; border-radius:8px; background:#0c0914; border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:0.9rem;">
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="identidades-pills">
-            <button class="btn btn-primary btn-sm pill-btn active" id="pill-id-todos" onclick="setIdentidadesFiltro('todos')">Todos (<span id="count-id-todos">0</span>)</button>
-            <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-registrados" onclick="setIdentidadesFiltro('registrados')">🟢 Registrados Web (<span id="count-id-registrados">0</span>)</button>
-            <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-pendientes" onclick="setIdentidadesFiltro('pendientes')">⏳ Con Torneos Pendientes (<span id="count-id-pendientes">0</span>)</button>
-            <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-sin_bga" onclick="setIdentidadesFiltro('sin_bga')">⚠️ Sin Nick BGA (<span id="count-id-sin-bga">0</span>)</button>
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
           </div>
         </div>
-      </div>
-
-      <!-- Tabla Maestra -->
-      <div class="card">
-        <div class="table-container">
-          <table id="identidades-table">
+        <div class="table-wrap">
+          <table>
             <thead>
               <tr>
-                <th>📱 Teléfono (WhatsApp)</th>
-                <th>🌐 Nick en Web</th>
-                <th>📝 Nombre Agenda Admin</th>
-                <th>🎲 Nick BGA</th>
-                <th>💎 Saldo PTS</th>
-                <th>🏆 Torneos BGA</th>
-                <th style="text-align:center;">⚡ Acciones</th>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
               </tr>
             </thead>
-            <tbody id="identidades-tbody">
-              <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Cargando registro maestro de identidades...</td></tr>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
+    <!-- MÓDULO: REGISTRO MAESTRO DE IDENTIDADES Y VINCULACIÓN BGA (MAPEO DE 4 NOMBRES) -->
     <!-- 2. MÓDULO ANALYTICS & TURSO -->
     <section id="tab-analytics" class="tab-content">
       <div class="grid-kpi">
@@ -295,6 +298,34 @@
           </table>
         </div>
       </div>
+
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
     <!-- 4. MÓDULO COMUNICADOS & BANNERS -->
@@ -423,7 +454,7 @@
 
         <!-- Tabla resumen -->
         <div id="macro-reporte-tabla" style="display:none; margin-bottom:16px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
             <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:12px;">
               <div style="font-size:0.72rem; color:#34d399; font-weight:800; text-transform:uppercase; margin-bottom:6px;">🟢 Ganadores del Día</div>
               <div id="macro-tabla-ganadores" style="font-size:0.82rem; color:#cbd5e1; line-height:1.7;"></div>
@@ -691,6 +722,34 @@
           </table>
         </div>
       </div>
+
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
     <!-- 7. MÓDULO ENCUESTAS GEEK -->
@@ -707,27 +766,195 @@
     <!-- 8. MÓDULO CLAVES ARCADE -->
     <section id="tab-claves" class="tab-content">
       <div class="card">
-        <div class="card-title">🔑 Control de la Palabra Clave Semanal Arcade</div>
-        <div class="form-group">
-          <label>Clave Semanal Vigente (Requerida en Circuito Black y Cyber Ninja)</label>
-          <input type="text" id="arcade-key-input" value="AJ2026" style="font-family:var(--font-mono); font-size:16px; letter-spacing:1px;">
-        </div>
-        <div style="display:flex; gap:12px;">
-          <button class="btn" onclick="saveArcadeKey()">💾 Guardar Nueva Clave</button>
-          <button class="btn btn-secondary" onclick="generateRandomKey()">🎲 Generar Clave Temática de Mesa</button>
+        <div class="card-title">🔑 Clave Semanal Vigente (Rotación Automática Lunara)</div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Clave Activa en la Web (hoja CLAVE_SEMANAL)</div>
+            <div id="arcade-clave-activa-badge" style="font-family:var(--font-mono); font-size:1.35rem; font-weight:700; color:#10b981; letter-spacing:2px;">Cargando...</div>
+          </div>
+          <button class="btn btn-secondary" onclick="rotarClaveSiguiente()">🔄 Rotar a la Siguiente Clave Ahora</button>
         </div>
       </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">➕ Agregar Clave a la Cola / Activar Manualmente</div>
+        <div class="form-group">
+          <label>Nueva Palabra Clave Semanal (Requerida en Circuito Black y Cyber Ninja)</label>
+          <input type="text" id="arcade-key-input" placeholder="Ej: CATAN2026" style="font-family:var(--font-mono); font-size:16px; letter-spacing:1px; text-transform:uppercase;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn" onclick="agregarClaveCola()">➕ Agregar a la Cola (Pendiente)</button>
+          <button class="btn btn-secondary" onclick="generateRandomKey()">🎲 Generar Clave Temática</button>
+          <button class="btn btn-secondary" onclick="saveArcadeKey()">⚡ Activar Ahora Mismo</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div class="card-title" style="margin:0;">📋 Cola de Claves Semanales (CLAVES_CATALOGO)</div>
+          <button class="btn btn-secondary btn-sm" onclick="loadArcadeClaves()">🔄 Refrescar</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>Clave</th>
+                <th>Estado</th>
+                <th>Agregada</th>
+                <th>Activada</th>
+                <th>Origen</th>
+                <th style="text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="arcade-claves-tbody">
+              <tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">⏳ Cargando cola de claves...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
     <!-- 9. MÓDULO TEMPORADA & MEDALLAS -->
     <section id="tab-temporada" class="tab-content">
       <div class="card">
-        <div class="card-title">🏆 Carrera a los 1000 PTS & Cierre de Mes</div>
-        <p style="color:var(--text-muted); font-size:13.5px; margin-bottom:16px;">
-          Al presionar el botón de cierre, se saca la fotografía oficial del ranking, se distribuyen las medallas de Oro, Plata y Bronce y se actualiza el Salón de la Fama.
-        </p>
-        <button class="btn btn-secondary" onclick="triggerMonthlySnapshot()">📸 Ejecutar Snapshot Mensual y Entregar Medallas</button>
+        <div class="card-title">🎖️ Crear Nueva Medalla y Otorgar Logros</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
+          <div>
+            <div style="font-weight:600; margin-bottom:8px; color:#fff;">➕ Crear Medalla en el Catálogo</div>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" id="medalla-emoji-input" value="🏅" placeholder="Emoji" style="width:64px; text-align:center; font-size:18px;">
+              <input type="text" id="medalla-nombre-input" placeholder="Nombre (ej: Estratega Pro)" style="flex:1;">
+              <input type="color" id="medalla-color-input" value="#ffd700" title="Color de insignia" style="width:46px; padding:2px;">
+            </div>
+            <input type="text" id="medalla-desc-input" placeholder="Descripción / hito para ganarla..." style="width:100%; margin-bottom:8px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:3px;">🔗 Gatillante automático</label>
+                <select id="medalla-gatillante-input" style="width:100%; font-size:0.82rem;">
+                  <option value="MANUAL">🔒 MANUAL (solo admin)</option>
+                  <option value="PUNTOS_TOTALES">💯 Puntos Totales</option>
+                  <option value="CRIPTICOS_RESUELTOS">🔐 Crípticos Resueltos</option>
+                  <option value="TORNEOS_JUGADOS">🎲 Torneos Jugados</option>
+                  <option value="TORNEOS_GANADOS">🏆 Torneos Ganados</option>
+                  <option value="PODIOS_BGA">🥉 Podios BGA</option>
+                  <option value="TRIVIAS_CORRECTAS">🧠 Trivias Correctas</option>
+                  <option value="VOTOS_ENCUESTA">🗳️ Votos Encuesta</option>
+                  <option value="JUEGOS_CREADOS">🎮 Juegos Creados</option>
+                  <option value="PARTIDAS_ARCADE">🕹️ Partidas Arcade</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:3px;">🎯 Meta (umbral numérico)</label>
+                <input type="number" id="medalla-meta-input" value="0" min="0" placeholder="ej: 10" style="width:100%; font-size:0.82rem;">
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+              <div style="flex:1;">
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:3px;">⭐ Bonus PTS al desbloquear</label>
+                <input type="number" id="medalla-bonus-input" value="0" min="0" placeholder="ej: 25" style="width:100%; font-size:0.82rem;">
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                <button class="btn" onclick="crearMedallaAdmin()">💾 Guardar Medalla</button>
+                <button class="btn btn-secondary btn-sm" onclick="verificarMedallasAutomaticasAdmin()" title="Revisar todos los jugadores y otorgar medallas pendientes">⚡ Verificar Auto-Medallas</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:600; margin-bottom:8px; color:#fff;">🎁 Otorgar Medalla a un Miembro</div>
+            <select id="otorgar-medalla-nick" style="width:100%; margin-bottom:8px;"></select>
+            <select id="otorgar-medalla-codigo" style="width:100%; margin-bottom:8px;"></select>
+            <input type="text" id="otorgar-medalla-motivo" placeholder="Motivo opcional (ej: Ganador torneo Faraway)" style="width:100%; margin-bottom:10px;">
+            <button class="btn btn-secondary" onclick="otorgarMedallaAdmin()">🏅 Otorgar Medalla</button>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">Catálogo de Medallas Disponibles:</div>
+          <div id="medallas-catalogo-grid" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
       </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="margin:0;">🏆 Carrera Global hacia los <span id="temp-meta-label">1000</span> PTS</div>
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Progreso en vivo de los miembros conectados y vinculados en la plataforma.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadTemporadaRanking()">🔄 Refrescar</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jugador</th>
+                <th>Estado Web</th>
+                <th>Avance hacia la Meta</th>
+                <th>Medallas</th>
+                <th style="text-align:center;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="temporada-ranking-tbody">
+              <tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">⏳ Cargando ranking de temporada...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CATASTRO DE INTENTOS DE ACCESO CON TELÉFONO NO REGISTRADO -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">🕵️ Catastro de Intentos No Registrados</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="text-muted" style="font-size:12px;">Números que intentaron entrar sin estar en el grupo</span>
+            <button class="btn btn-outline" onclick="loadIntentosAcceso()">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha (UTC)</th>
+                <th>Teléfono Ingresado</th>
+                <th>Nick Intentado</th>
+                <th>Clave del Grupo</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="intentos-acceso-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:16px;">Cargando catastro de intentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
     <!-- 10. MÓDULO SKINS & MANTENIMIENTO -->
@@ -1300,122 +1527,155 @@
         <div class="kpi-card">
           <div class="kpi-label">💎 Puntos por Entregar</div>
           <div class="kpi-val" id="kpi-bga-puntos-estimados">0</div>
-          <div class="kpi-sub">1º=100 · 2º=70 · 3º=50 · Top=30</div>
+          <div class="kpi-sub" id="kpi-bga-puntos-sub">1º=3 · 2º=2 · 3º=1 · Part.=1</div>
         </div>
       </div>
 
-      <!-- BLOQUE 1: TORNEOS ACTIVOS & RANKING EN VIVO -->
-      <div class="card" style="margin-bottom:24px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-          <div>
-            <div class="card-title" style="margin-bottom:4px;">🏆 Torneos Sincronizados (Board Game Arena)</div>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Sincronizados automáticamente vía la extensión Lunara desde el navegador.</div>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn btn-secondary" onclick="loadTorneosYMiembrosBGA()">🔄 Refrescar Datos</button>
-            <button class="btn btn-primary" onclick="scrollToCanvasGenerator()">🎨 Generar Imagen WhatsApp</button>
-          </div>
-        </div>
+      <!-- SUB-TABS DE TORNEOS BGA -->
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px;">
+        <button class="btn btn-primary" id="subtab-btn-activos" onclick="switchBgaSubtab('activos')">🏆 Torneos Activos</button>
+        <button class="btn btn-secondary" id="subtab-btn-identidades" onclick="switchBgaSubtab('identidades')">👥 Identidades & BGA</button>
+        <button class="btn btn-secondary" id="subtab-btn-grafico" onclick="switchBgaSubtab('grafico')">🎨 Gráfico WhatsApp</button>
+      </div>
 
-        <div id="bga-torneos-container">
-          <div style="text-align:center; padding:30px; color:var(--text-muted);">
-            ⏳ Cargando torneos activos desde la base de datos...
+      <!-- SUB-TAB 1: TORNEOS ACTIVOS & RANKING EN VIVO -->
+      <div id="bga-subtab-activos" class="bga-subtab-panel">
+        <div class="card" style="margin-bottom:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <div class="card-title" style="margin-bottom:4px;">🏆 Torneos Sincronizados (Board Game Arena)</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">Sincronizados automáticamente vía la extensión Lunara desde el navegador.</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="loadTorneosYMiembrosBGA()">🔄 Refrescar Datos</button>
+              <button class="btn btn-primary" onclick="scrollToCanvasGenerator()">🎨 Generar Imagen WhatsApp</button>
+            </div>
+          </div>
+
+          <div id="bga-torneos-container">
+            <div style="text-align:center; padding:30px; color:var(--text-muted);">
+              ⏳ Cargando torneos activos desde la base de datos...
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- BLOQUE 2: GENERADOR DE IMÁGENES DE ESTADO (WHATSAPP READY) -->
-      <div class="card" id="bga-image-generator-card" style="margin-bottom:24px; border:1px solid rgba(245, 158, 11, 0.3); background:linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, rgba(13, 11, 24, 0.95) 100%);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+      <!-- SUB-TAB 2: IDENTIDADES & VINCULACIÓN BGA -->
+      <div id="bga-subtab-identidades" class="bga-subtab-panel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
           <div>
-            <div class="card-title" style="margin-bottom:4px;">🎨 Generador Gráfico de Estado para WhatsApp</div>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Crea tarjetas oficiales en alta resolución con el estado actual del torneo para publicar directamente al grupo.</div>
+            <h2 style="margin:0; font-size:1.2rem; color:#fff; display:flex; align-items:center; gap:10px;">
+              <span>🪪</span> Registro Maestro de Identidades & Vinculación BGA
+            </h2>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin:4px 0 0 0;">
+              Mapeo unificado de los 4 identificadores: Teléfono WhatsApp ↔ Nick Web ↔ Nombre Agenda Admin ↔ Nick BGA. Reconcilia y acredita torneos retroactivos al instante.
+            </p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary" id="btn-phase-pre" onclick="setTournamentPhase('pre')">📋 Inscriptos</button>
-            <button class="btn btn-secondary" id="btn-phase-ronda" onclick="setTournamentPhase('ronda')">⚔️ Ronda Activa</button>
-            <button class="btn btn-secondary" id="btn-phase-semis" onclick="setTournamentPhase('semis')">🥊 Semifinales</button>
-            <button class="btn btn-primary" id="btn-phase-final" onclick="setTournamentPhase('final')">🏆 Podio & Puntos</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="loadIdentidadesMaster()">🔄 Refrescar Lista</button>
+            <button class="btn btn-primary" onclick="abrirModalNuevaIdentidad()">➕ Registrar Nuevo Miembro</button>
           </div>
         </div>
 
-        <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
-          <!-- Preview Canvas -->
-          <div style="flex:1; min-width:320px; max-width:540px; background:#0b0813; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.8rem; color:var(--text-muted);">
-              <span>VISTA PREVIA (1080 x 1350 HD)</span>
-              <span id="canvas-status-badge" style="background:#7c3aed; color:#fff; padding:2px 8px; border-radius:10px; font-weight:600; font-size:0.75rem;">Fase: Podio Final</span>
+        <div class="card" style="margin-bottom:20px; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div style="flex:1; min-width:260px;">
+              <input type="text" id="identidades-search" placeholder="🔍 Buscar por Teléfono, Nick Web, Nombre Agenda o Nick BGA..." oninput="filtrarIdentidadesEnVivo()" style="width:100%; padding:10px 14px; border-radius:8px; background:#0c0914; border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:0.9rem;">
             </div>
-            <canvas id="bga-tournament-canvas" width="1080" height="1350" style="width:100%; height:auto; border-radius:8px; display:block; background:#0e0a1a;"></canvas>
-            
-            <div style="display:flex; gap:10px; margin-top:12px;">
-              <button class="btn btn-primary" style="flex:1;" onclick="descargarImagenTorneo()">
-                📥 Descargar PNG
-              </button>
-              <button class="btn btn-secondary" style="flex:1;" onclick="copiarImagenTorneo()">
-                📋 Copiar al Portapapeles
-              </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="identidades-pills">
+              <button class="btn btn-primary btn-sm pill-btn active" id="pill-id-todos" onclick="setIdentidadesFiltro('todos')">Todos (<span id="count-id-todos">0</span>)</button>
+              <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-registrados" onclick="setIdentidadesFiltro('registrados')">🟢 Registrados Web (<span id="count-id-registrados">0</span>)</button>
+              <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-pendientes" onclick="setIdentidadesFiltro('pendientes')">⏳ Con Torneos Pendientes (<span id="count-id-pendientes">0</span>)</button>
+              <button class="btn btn-secondary btn-sm pill-btn" id="pill-id-sin_bga" onclick="setIdentidadesFiltro('sin_bga')">⚠️ Sin Nick BGA (<span id="count-id-sin-bga">0</span>)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table id="identidades-table">
+              <thead>
+                <tr>
+                  <th>📱 Teléfono (WhatsApp)</th>
+                  <th>🌐 Nick en Web</th>
+                  <th>📝 Nombre Agenda Admin</th>
+                  <th>🎲 Nick BGA</th>
+                  <th>💎 Saldo PTS</th>
+                  <th>🏆 Torneos BGA</th>
+                  <th style="text-align:center;">⚡ Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="identidades-tbody">
+                <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Cargando registro maestro de identidades...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: GENERADOR DE IMÁGENES DE ESTADO (WHATSAPP READY) -->
+      <div id="bga-subtab-grafico" class="bga-subtab-panel" style="display:none;">
+        <div class="card" id="bga-image-generator-card" style="margin-bottom:24px; border:1px solid rgba(245, 158, 11, 0.3); background:linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, rgba(13, 11, 24, 0.95) 100%);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <div class="card-title" style="margin-bottom:4px;">🎨 Generador Gráfico de Estado para WhatsApp</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">Crea tarjetas oficiales en alta resolución con el estado actual del torneo para publicar directamente al grupo.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="btn-phase-pre" onclick="setTournamentPhase('pre')">📋 Inscriptos</button>
+              <button class="btn btn-secondary" id="btn-phase-ronda" onclick="setTournamentPhase('ronda')">⚔️ Ronda Activa</button>
+              <button class="btn btn-secondary" id="btn-phase-semis" onclick="setTournamentPhase('semis')">🥊 Semifinales</button>
+              <button class="btn btn-primary" id="btn-phase-final" onclick="setTournamentPhase('final')">🏆 Podio & Puntos</button>
             </div>
           </div>
 
-          <!-- Controles y opciones de diseño -->
-          <div style="flex:1; min-width:280px;">
-            <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.06); margin-bottom:16px;">
-              <div style="font-weight:600; margin-bottom:10px; color:#fff;">⚙️ Configuración del Gráfico</div>
+          <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
+            <!-- Preview Canvas -->
+            <div style="flex:1; min-width:min(100%, 320px); max-width:540px; background:#0b0813; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.8rem; color:var(--text-muted);">
+                <span>VISTA PREVIA (1080 x 1350 HD)</span>
+                <span id="canvas-status-badge" style="background:#7c3aed; color:#fff; padding:2px 8px; border-radius:10px; font-weight:600; font-size:0.75rem;">Fase: Podio Final</span>
+              </div>
+              <canvas id="bga-tournament-canvas" width="1080" height="1350" style="width:100%; height:auto; border-radius:8px; display:block; background:#0e0a1a;"></canvas>
               
-              <div style="margin-bottom:12px;">
-                <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Torneo Seleccionado:</label>
-                <select id="canvas-select-torneo" onchange="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
-                  <option value="">Selecciona un torneo...</option>
-                </select>
+              <div style="display:flex; gap:10px; margin-top:12px;">
+                <button class="btn btn-primary" style="flex:1;" onclick="descargarImagenTorneo()">
+                  📥 Descargar PNG
+                </button>
+                <button class="btn btn-secondary" style="flex:1;" onclick="copiarImagenTorneo()">
+                  📋 Copiar al Portapapeles
+                </button>
               </div>
+            </div>
 
-              <div style="margin-bottom:12px;">
-                <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Título Personalizado para la Imagen:</label>
-                <input type="text" id="canvas-custom-title" placeholder="Ej: GRAN FINAL TORNEO CHAKRA" oninput="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
-              </div>
+            <!-- Controles y opciones de diseño -->
+            <div style="flex:1; min-width:280px;">
+              <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.06); margin-bottom:16px;">
+                <div style="font-weight:600; margin-bottom:10px; color:#fff;">⚙️ Configuración del Gráfico</div>
+                
+                <div style="margin-bottom:12px;">
+                  <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Torneo Seleccionado:</label>
+                  <select id="canvas-select-torneo" onchange="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
+                    <option value="">Selecciona un torneo...</option>
+                  </select>
+                </div>
 
-              <div style="margin-bottom:12px;">
-                <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Mensaje de Cabecera o Subtítulo:</label>
-                <input type="text" id="canvas-custom-subtitle" placeholder="Ej: Ronda 3 · Eliminación Directa" oninput="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
-              </div>
+                <div style="margin-bottom:12px;">
+                  <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Título Personalizado para la Imagen:</label>
+                  <input type="text" id="canvas-custom-title" placeholder="Ej: GRAN FINAL TORNEO CHAKRA" oninput="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
+                </div>
 
-              <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin-top:14px; background:rgba(0,0,0,0.25); padding:10px; border-radius:8px;">
-                💡 <b>Tip de publicación:</b> Al presionar <i>Copiar al Portapapeles</i> puedes ir a WhatsApp Web o la App y presionar <b>Ctrl + V</b> para pegar la imagen directamente en el chat grupal con el texto formateado.
+                <div style="margin-bottom:12px;">
+                  <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Mensaje de Cabecera o Subtítulo:</label>
+                  <input type="text" id="canvas-custom-subtitle" placeholder="Ej: Ronda 3 · Eliminación Directa" oninput="actualizarCanvasTorneo()" style="width:100%; padding:8px 12px; border-radius:8px; background:#1e1830; color:#fff; border:1px solid rgba(255,255,255,0.1); font-size:0.88rem;">
+                </div>
+
+                <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin-top:14px; background:rgba(0,0,0,0.25); padding:10px; border-radius:8px;">
+                  💡 <b>Tip de publicación:</b> Al presionar <i>Copiar al Portapapeles</i> puedes ir a WhatsApp Web o la App y presionar <b>Ctrl + V</b> para pegar la imagen directamente en el chat grupal con el texto formateado.
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- BLOQUE 3: DIRECTORIO DE VINCULACIÓN (TELÉFONO ↔ NICK ↔ BGA ↔ AGENDA) -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-          <div>
-            <div class="card-title" style="margin-bottom:4px;">📱 Directorio de Nombres & Vinculaciones BGA</div>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Asocia el número de WhatsApp con su usuario en Board Game Arena y el nombre que le asignes en el club.</div>
-          </div>
-          <div style="display:flex; gap:10px; width:100%; max-width:400px;">
-            <input type="text" id="bga-member-search" placeholder="Buscar por teléfono (+569...), Nick o BGA..." onkeyup="filterBgaMembers()" style="width:100%; padding:8px 14px; border-radius:8px; background:#1a1429; color:#fff; border:1px solid rgba(255,255,255,0.1);">
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table id="bga-members-table">
-            <thead>
-              <tr>
-                <th>Teléfono (WhatsApp)</th>
-                <th>Nombre Asignado (Agenda)</th>
-                <th>Nick Web (Página)</th>
-                <th>Usuario BGA</th>
-                <th>Puntos</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="bga-members-tbody">
-              <tr><td colspan="6" style="text-align:center; padding:20px;">Cargando lista de miembros y usuarios BGA...</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -1467,7 +1727,73 @@
         </form>
       </div>
     </div>
+    <!-- MÓDULO DARKPOOL -->
+    <section id="tab-darkpool" class="tab-content">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">⏰ Horarios Automáticos de Cierre de Rondas (Hora Chile)</div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+          Las 5 rondas avanzan y disparan su Evento Global <strong>automáticamente</strong> al cumplirse cada hora (la Ronda 5 liquida el día).
+        </p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-bottom:12px;">
+          <div class="form-group"><label>Cierre R1</label><input type="time" id="dp-hora-1" value="11:00"></div>
+          <div class="form-group"><label>Cierre R2</label><input type="time" id="dp-hora-2" value="14:00"></div>
+          <div class="form-group"><label>Cierre R3</label><input type="time" id="dp-hora-3" value="17:00"></div>
+          <div class="form-group"><label>Cierre R4</label><input type="time" id="dp-hora-4" value="20:00"></div>
+          <div class="form-group"><label>Cierre R5 (Final)</label><input type="time" id="dp-hora-5" value="22:30"></div>
+        </div>
+        <button class="btn btn-success" onclick="darkpoolGuardarHorarios()">💾 Guardar Horarios</button>
+        <div id="dp-horarios-msg" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.85rem;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">🃏 DARKPOOL — Estado de Jornada</div>
+        <div id="dp-admin-resumen" style="margin-bottom:14px; font-size:0.9rem; color:var(--text-muted);">Cargando estado de DARKPOOL...</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-secondary" onclick="darkpoolCargarAdmin()">🔄 Refrescar</button>
+          <button class="btn btn-primary" onclick="darkpoolCerrarSeccion()">⚡ Forzar Cierre de Ronda</button>
+          <button class="btn btn-danger" onclick="darkpoolLiquidar()">🏁 Forzar Liquidación</button>
+        </div>
+        <div id="dp-admin-msg" style="display:none; padding:10px 12px; border-radius:8px; font-size:0.85rem; margin-bottom:12px;"></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Nodo</th>
+                <th>Escalones Ocultos</th>
+                <th>Tendencia</th>
+              </tr>
+            </thead>
+            <tbody id="dp-admin-nodos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 Eventos Globales Aplicados Hoy</div>
+        <div id="dp-admin-eventos" style="font-size:0.86rem; color:var(--text-muted);">Sin eventos aún.</div>
+      </div>
+    </section>
+
   </main>
+</div>
+
+<!-- MODAL GUÍA DE SECCIÓN (!) -->
+<div id="modal-guia-seccion" onclick="if(event.target===this)cerrarGuiaSeccion()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#161124; border:1px solid rgba(168,85,247,0.5); border-radius:16px; width:100%; max-width:540px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+      <h3 id="guia-modal-titulo" style="margin:0; font-size:1.15rem; color:#fff; display:flex; align-items:center; gap:8px;"></h3>
+      <button onclick="cerrarGuiaSeccion()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+    </div>
+    <p id="guia-modal-desc" style="color:#e2e8f0; font-size:0.92rem; line-height:1.55; margin:0 0 16px 0;"></p>
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:14px; margin-bottom:14px;">
+      <div style="font-size:0.78rem; font-weight:700; color:#c084fc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Qué puedes hacer aquí</div>
+      <ul id="guia-modal-acciones" style="margin:0; padding-left:18px; color:#cbd5e1; font-size:0.86rem; line-height:1.6;"></ul>
+    </div>
+    <div id="guia-modal-fuente" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:16px;"></div>
+    <div style="text-align:right;">
+      <button class="btn btn-primary" onclick="cerrarGuiaSeccion()">Entendido</button>
+    </div>
+  </div>
 </div>
 
 <!-- CONTENEDOR TOAST NOTIFICACIONES -->
