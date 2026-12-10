@@ -1,6 +1,19 @@
+import http.server
 import os
 import sys
 import time as _time
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    class HandlerBase(http.server.SimpleHTTPRequestHandler):
+        def _send_json(self, data: Any, status: int = 200) -> None: ...
+        def _check_admin_token(self, params: Any) -> bool: ...
+        def _is_admin(self, params: Any) -> bool: ...
+        def _extraer_session_token(self, params: Any) -> str: ...
+        def _is_static_allowed(self, path: str) -> bool: ...
+        def _handle_submit_score(self, params: Any) -> None: ...
+else:
+    HandlerBase = object
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:

@@ -15,7 +15,7 @@
 
   // URLs oficiales de Google Apps Script (fallback inicial; se sincronizan con /api/config-publica)
   var ORQUESTADOR_URL = 'https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec';
-  var ADMIN_PANEL_URL = 'https://script.google.com/macros/s/AKfycbynoMLX00_PXftcvAM8E4NUqlmue7PB7w256AjZfzg3rbC_TSzkT_Z4dWKRe4eiuI_Pkw/exec';
+  var ADMIN_PANEL_URL = 'https://script.google.com/macros/s/AKfycbycvLobBgtpotJ1rkYDzOs_47Vldi8EL2iPA5xpHYq-rZOYaXJqmCMcdLyEO5rxWkWG4w/exec';
 
   // URL del backend Python: en local usa localhost:8877; en producción apunta a Render Cloud oficial
   var PROD_API_URL = 'https://amigosjugones.onrender.com';
@@ -55,8 +55,7 @@
     window.AJ_CONFIG.ready = Promise.resolve(window.AJ_CONFIG);
   }
 
-  // Interceptor global para enrutar automáticamente todas las llamadas /api/* 
-  // hacia el backend en producción (Render Cloud) de forma transparente.
+  // Interceptor global para enrutar automáticamente todas las llamadas /api/ hacia el backend en producción (Render Cloud) de forma transparente.
   if (typeof window.fetch === 'function') {
     var _rawFetch = window.fetch;
     window.fetch = function (input, init) {
@@ -72,7 +71,7 @@
           if (parsed.pathname.startsWith('/api/') && !isLocal) {
             input = new Request(API_BASE_URL + parsed.pathname + parsed.search, input);
           }
-        } catch (e) {}
+        } catch (e) { }
       }
       return _rawFetch.call(this, input, init);
     };

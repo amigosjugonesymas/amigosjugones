@@ -6,11 +6,11 @@ from datetime import datetime, timezone, timedelta
 
 from routes.shared import (
     BASE_DIR, gestor_db, ADMIN_SECRET_TOKEN, _ARCADE_TOKENS,
-    _time, _safe_int, _safe_str, _safe_url,
+    _time, _safe_int, _safe_str, _safe_url, HandlerBase,
 )
 
 
-class GetRoutesMixin:
+class GetRoutesMixin(HandlerBase):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         params = urllib.parse.parse_qs(parsed.query)
@@ -220,7 +220,7 @@ class GetRoutesMixin:
         # ─── API: CONFIGURACIÓN PÚBLICA CENTRALIZADA (URLs GAS) ────────────────
         if parsed.path == '/api/config-publica':
             orq_url = (os.environ.get('ORQUESTADOR_URL') or 'https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec').strip()
-            adm_url = (os.environ.get('ADMIN_PANEL_URL') or 'https://script.google.com/macros/s/AKfycbynoMLX00_PXftcvAM8E4NUqlmue7PB7w256AjZfzg3rbC_TSzkT_Z4dWKRe4eiuI_Pkw/exec').strip()
+            adm_url = (os.environ.get('ADMIN_PANEL_URL') or 'https://script.google.com/macros/s/AKfycbycvLobBgtpotJ1rkYDzOs_47Vldi8EL2iPA5xpHYq-rZOYaXJqmCMcdLyEO5rxWkWG4w/exec').strip()
             self._send_json({
                 "ok": True,
                 "orquestador_url": orq_url,

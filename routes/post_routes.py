@@ -6,11 +6,11 @@ from datetime import datetime, timezone, timedelta
 
 from routes.shared import (
     BASE_DIR, gestor_db, ADMIN_SECRET_TOKEN, _ARCADE_TOKENS,
-    _time, _safe_int, _safe_str, _safe_url,
+    _time, _safe_int, _safe_str, _safe_url, HandlerBase,
 )
 
 
-class PostRoutesMixin:
+class PostRoutesMixin(HandlerBase):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         MAX_BODY_SIZE = 10 * 1024 * 1024  # 10 MB — evitar DoS por Content-Length enorme
