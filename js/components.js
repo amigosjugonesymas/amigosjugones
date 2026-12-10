@@ -8,7 +8,8 @@ const NAV_ITEMS = [
     { id: 'criptico', icon: '🧠', label: 'Críptico del Día', url: 'criptico.html', section: 'Principal' },
     { id: 'trivia', icon: '🧩', label: 'Trivia Geek', url: 'trivia.html', section: 'Principal' },
     { id: 'darkpool', icon: '🃏', label: 'DARKPOOL', url: 'darkpool.html', section: 'Principal' },
-    { id: 'juegos', icon: '🎮', label: 'Juegos & Arcade', url: 'juegos.html', section: 'Principal' },
+    { id: 'juegos', icon: '🕹️', label: 'Arcade', url: 'juegos.html', section: 'Principal' },
+    { id: 'crea-juego', icon: '🧩', label: 'Crea un Juego', url: 'crea-juego.html', section: 'Principal' },
     { id: 'torneos', icon: '🏆', label: 'Torneos BGA', url: 'torneos.html', section: 'Comunidad', cat: 'competencia' },
     { id: 'concursos', icon: '🥇', label: 'Concursos', url: 'concursos.html', section: 'Comunidad', cat: 'competencia' },
     { id: 'eventos', icon: '🌟', label: 'Eventos Destacados', url: 'eventos.html', section: 'Comunidad', cat: 'competencia' },
@@ -39,9 +40,9 @@ const INTERNAL_PAGE_MAP = {
 /**
  * toggleCatGroup() — abre/cierra un grupo de categoría del sidebar
  */
-window.toggleCatGroup = function(catId) {
+window.toggleCatGroup = function (catId) {
     const body = document.getElementById('catgroup-body-' + catId);
-    const hdr  = document.getElementById('catgroup-hdr-' + catId);
+    const hdr = document.getElementById('catgroup-hdr-' + catId);
     if (!body || !hdr) return;
     const isOpen = body.classList.toggle('cg-open');
     hdr.classList.toggle('cg-active', isOpen);
@@ -49,7 +50,7 @@ window.toggleCatGroup = function(catId) {
     if (chevron) chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
     try {
         localStorage.setItem('aj_catgroup_' + catId, isOpen ? 'open' : 'closed');
-    } catch(e) {}
+    } catch (e) { }
 };
 
 function getCurrentPageId() {
@@ -76,12 +77,12 @@ function renderSidebar() {
 
     const currentPageId = getCurrentPageId();
 
-    const mainItems        = NAV_ITEMS.filter(n => n.section === 'Principal');
-    const catCompetencia   = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'competencia');
-    const catAgenda        = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'agenda');
-    const catSocial        = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'social');
-    const resourceItems    = NAV_ITEMS.filter(n => n.section === 'Recursos');
-    const adminItems       = NAV_ITEMS.filter(n => n.section === 'Administración');
+    const mainItems = NAV_ITEMS.filter(n => n.section === 'Principal');
+    const catCompetencia = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'competencia');
+    const catAgenda = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'agenda');
+    const catSocial = NAV_ITEMS.filter(n => n.section === 'Comunidad' && n.cat === 'social');
+    const resourceItems = NAV_ITEMS.filter(n => n.section === 'Recursos');
+    const adminItems = NAV_ITEMS.filter(n => n.section === 'Administración');
 
     function getNavLabel(item) {
         if (typeof window.__t === 'function') {
@@ -127,7 +128,7 @@ function renderSidebar() {
         try {
             const saved = localStorage.getItem('aj_catgroup_' + catId);
             isOpen = saved === 'open'; // Solo abierto si el usuario lo abrió explícitamente
-        } catch(e) { isOpen = false; }
+        } catch (e) { isOpen = false; }
         const count = items.length;
         let html = `
             <div class="cg-wrapper">
@@ -280,7 +281,7 @@ function renderTopbar() {
  * Genera un color único y consistente para un nick dado.
  */
 function onlineNickColor(nick) {
-    const colors = ['#7c3aed','#db2777','#0891b2','#059669','#d97706','#dc2626','#7c3aed','#4f46e5'];
+    const colors = ['#7c3aed', '#db2777', '#0891b2', '#059669', '#d97706', '#dc2626', '#7c3aed', '#4f46e5'];
     let hash = 0;
     for (let i = 0; i < nick.length; i++) hash = nick.charCodeAt(i) + ((hash << 5) - hash);
     return colors[Math.abs(hash) % colors.length];
@@ -290,7 +291,7 @@ function onlineNickColor(nick) {
  * Genera un avatar de iniciales como elemento HTML.
  */
 function onlineAvatarHTML(usuario) {
-    const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+    const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
     const nick = usuario.nick || '?';
     const safeNick = _esc(nick);
     const initials = nick.slice(0, 2).toUpperCase();
@@ -352,7 +353,7 @@ function onlineActualizar() {
             labels.forEach(l => {
                 l.textContent = count === 0 ? 'nadie online'
                     : count === 1 ? '1 en línea'
-                    : `${count} en línea`;
+                        : `${count} en línea`;
             });
 
             const html = count === 0
@@ -417,13 +418,13 @@ function onlineHeartbeat() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nick, pagina })
     })
-    .then(r => r.ok ? r.json() : null)
-    .then(res => {
-        if (res && res.ok && typeof onlineActualizar === 'function') {
-            onlineActualizar();
-        }
-    })
-    .catch(() => {});
+        .then(r => r.ok ? r.json() : null)
+        .then(res => {
+            if (res && res.ok && typeof onlineActualizar === 'function') {
+                onlineActualizar();
+            }
+        })
+        .catch(() => { });
 }
 window.onlineHeartbeat = onlineHeartbeat;
 
@@ -579,7 +580,7 @@ function notifRenderPublicoContent() {
     if (clearBtn) clearBtn.style.display = 'inline-flex';
 
     body.innerHTML = visibles.map(a => {
-        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
         const safeId = String(a.id).replace(/[^a-zA-Z0-9_-]/g, '');
         const badgeLabel = a.tipo === 'urgente' ? '⚠️ Urgente' : (a.tipo === 'evento' ? '🏆 Torneo / Evento' : 'ℹ️ Oficial');
         return `
@@ -704,7 +705,7 @@ function notifGetPrivadas(nick) {
     ];
     try {
         localStorage.setItem(key, JSON.stringify(seed));
-    } catch(e) {}
+    } catch (e) { }
     return seed;
 }
 
@@ -712,13 +713,13 @@ function notifSavePrivadas(nick, list) {
     if (!nick || nick === 'Invitado') return;
     try {
         localStorage.setItem(notifGetPrivadasStorageKey(nick), JSON.stringify(list || []));
-    } catch (e) {}
+    } catch (e) { }
 }
 
 /**
  * Agrega programáticamente una notificación privada a un miembro.
  */
-window.notifAgregarPrivada = function(notif, targetNick) {
+window.notifAgregarPrivada = function (notif, targetNick) {
     const nick = targetNick || (window.AuthManager && window.AuthManager.getNick());
     if (!nick || nick === 'Invitado') return;
     const list = notifGetPrivadas(nick);
@@ -747,7 +748,7 @@ window.notifAgregarPrivada = function(notif, targetNick) {
  * Verifica y acredita notificaciones automáticas por eventos del Macrojuego
  * (Renta pasiva diaria de Arcade y alertas de posición).
  */
-window.notifVerificarEventosMacrojuego = function(d) {
+window.notifVerificarEventosMacrojuego = function (d) {
     if (!window.AuthManager || !window.AuthManager.isAuthenticated()) return;
     const nick = window.AuthManager.getNick();
     if (!nick || nick === 'Invitado') return;
@@ -859,7 +860,7 @@ function notifRenderPrivadasContent(nick) {
     if (clearBtn) clearBtn.style.display = 'inline-flex';
 
     body.innerHTML = list.map(item => {
-        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
+        const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
         const safeItemId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '');
         let badgeText = 'ℹ️ Movimiento';
         if (item.tipo === 'renta') badgeText = '💰 Renta Diaria';
@@ -998,8 +999,8 @@ function notifCargarAvisos() {
         .then(r => r.ok ? r.json() : null)
         .catch(() => null)
         .then(data => {
-            const avisos = (data && data.ok && Array.isArray(data.avisos) && data.avisos.length) 
-                ? data.avisos 
+            const avisos = (data && data.ok && Array.isArray(data.avisos) && data.avisos.length)
+                ? data.avisos
                 : SAMPLE_AVISOS;
             _avisosActivos = avisos;
 
@@ -1031,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Auto-registro global de PWA Service Worker para aceleración móvil en toda la comunidad
     if ('serviceWorker' in navigator && !window.__sw_registered) {
         window.__sw_registered = true;
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js').catch(function () { });
     }
 
     renderSidebar();

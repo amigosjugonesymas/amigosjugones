@@ -17,20 +17,20 @@
 
   // Catálogo maestro de skins
   const SKIN_CATALOG = {
-    default:         { emoji: '🎲', label: 'Arcade Default',      banner: '',                                         colors: ['#7c3aed','#ec4899','#06b6d4','#080814'], dates: 'Todo el año' },
-    halloween:       { emoji: '🎃', label: 'Halloween',            banner: '¡Trick or Roll! 🕷️',                      colors: ['#d35400','#6c3483','#00e676','#070409'], dates: '20 Oct – 1 Nov' },
-    navidad:         { emoji: '🎄', label: 'Navidad',              banner: '¡Feliz Navidad, Amigos Jugones! 🎅',       colors: ['#c0392b','#27ae60','#f1c40f','#04100a'], dates: '15 Dic – 6 Ene' },
-    'año_nuevo':     { emoji: '🎆', label: 'Año Nuevo',            banner: '¡Feliz Año Nuevo! 🥂',                    colors: ['#f1c40f','#e74c3c','#3498db','#050510'], dates: '31 Dic – 3 Ene' },
-    san_valentin:    { emoji: '💝', label: 'San Valentín',         banner: '¡Por el amor al juego! 💕',               colors: ['#e91e63','#c62828','#ff80ab','#0d0508'], dates: '10 Feb – 15 Feb' },
-    fiestas_patrias: { emoji: '⭐', label: 'Fiestas Patrias 🇨🇱', banner: '¡Viva Chile, Jugadores! 🇨🇱',            colors: ['#c0392b','#1a5276','#f1c40f','#08050d'], dates: '15 Sep – 19 Sep' },
-    aniversario:     { emoji: '🏆', label: 'Aniversario',          banner: '¡Aniversario de Amigos Jugones! 🎉',       colors: ['#d4af37','#9b59b6','#1abc9c','#06050a'], dates: 'Fecha del grupo' },
-    verano:          { emoji: '🌊', label: 'Verano',               banner: '¡A jugar este verano! 🌞',                colors: ['#00acc1','#ff7043','#aeea00','#030d14'], dates: '15 Dic – 15 Mar' },
-    invierno:        { emoji: '❄️', label: 'Invierno',             banner: '¡Juegos de invierno! ⛄',                 colors: ['#1565c0','#00bcd4','#b3e5fc','#040810'], dates: '21 Jun – 21 Sep' },
-    pascua:          { emoji: '🐣', label: 'Pascua',               banner: '¡Felices Pascuas, Amigos! 🌸',            colors: ['#7b1fa2','#388e3c','#ffd54f','#080d06'], dates: 'Semana Santa' },
-    dia_del_juego:   { emoji: '🕹️', label: 'Día del Videojuego',  banner: '¡Happy World Gaming Day! 🎮',              colors: ['#00ff41','#ff00ff','#00ffff','#000000'], dates: '29 Jul' },
-    dia_del_amigo:   { emoji: '👫', label: 'Día del Amigo',        banner: '¡Por la amistad y los dados! 🎲',         colors: ['#ff6f00','#ffb300','#ad1457','#0a0605'], dates: '20 Jul' },
-    luditon:         { emoji: '❤️', label: 'Luditón — Teletón',    banner: '¡Jugamos con todo el corazón! ❤️🎲',  colors: ['#e50027','#ffd100','#38bdf8','#060c18'], dates: 'Evento Luditón' },
-    ludaton:         { emoji: '❤️', label: 'Luditón — Teletón',    banner: '¡Jugamos con todo el corazón! ❤️🎲',  colors: ['#e50027','#ffd100','#38bdf8','#060c18'], dates: 'Evento Luditón' }
+    default: { emoji: '🎲', label: 'Arcade Default', banner: '', colors: ['#7c3aed', '#ec4899', '#06b6d4', '#080814'], dates: 'Todo el año' },
+    halloween: { emoji: '🎃', label: 'Halloween', banner: '¡Trick or Roll! 🕷️', colors: ['#d35400', '#6c3483', '#00e676', '#070409'], dates: '20 Oct – 1 Nov' },
+    navidad: { emoji: '🎄', label: 'Navidad', banner: '¡Feliz Navidad, Amigos Jugones! 🎅', colors: ['#c0392b', '#27ae60', '#f1c40f', '#04100a'], dates: '15 Dic – 6 Ene' },
+    'año_nuevo': { emoji: '🎆', label: 'Año Nuevo', banner: '¡Feliz Año Nuevo! 🥂', colors: ['#f1c40f', '#e74c3c', '#3498db', '#050510'], dates: '31 Dic – 3 Ene' },
+    san_valentin: { emoji: '💝', label: 'San Valentín', banner: '¡Por el amor al juego! 💕', colors: ['#e91e63', '#c62828', '#ff80ab', '#0d0508'], dates: '10 Feb – 15 Feb' },
+    fiestas_patrias: { emoji: '⭐', label: 'Fiestas Patrias 🇨🇱', banner: '¡Viva Chile, Jugadores! 🇨🇱', colors: ['#c0392b', '#1a5276', '#f1c40f', '#08050d'], dates: '15 Sep – 19 Sep' },
+    aniversario: { emoji: '🏆', label: 'Aniversario', banner: '¡Aniversario de Amigos Jugones! 🎉', colors: ['#d4af37', '#9b59b6', '#1abc9c', '#06050a'], dates: 'Fecha del grupo' },
+    verano: { emoji: '🌊', label: 'Verano', banner: '¡A jugar este verano! 🌞', colors: ['#00acc1', '#ff7043', '#aeea00', '#030d14'], dates: '15 Dic – 15 Mar' },
+    invierno: { emoji: '❄️', label: 'Invierno', banner: '¡Juegos de invierno! ⛄', colors: ['#1565c0', '#00bcd4', '#b3e5fc', '#040810'], dates: '21 Jun – 21 Sep' },
+    pascua: { emoji: '🐣', label: 'Pascua', banner: '¡Felices Pascuas, Amigos! 🌸', colors: ['#7b1fa2', '#388e3c', '#ffd54f', '#080d06'], dates: 'Semana Santa' },
+    dia_del_juego: { emoji: '🕹️', label: 'Día del Videojuego', banner: '¡Happy World Gaming Day! 🎮', colors: ['#00ff41', '#ff00ff', '#00ffff', '#000000'], dates: '29 Jul' },
+    dia_del_amigo: { emoji: '👫', label: 'Día del Amigo', banner: '¡Por la amistad y los dados! 🎲', colors: ['#ff6f00', '#ffb300', '#ad1457', '#0a0605'], dates: '20 Jul' },
+    luditon: { emoji: '❤️', label: 'Luditón — Teletón', banner: '¡Jugamos con todo el corazón! ❤️🎲', colors: ['#e50027', '#ffd100', '#38bdf8', '#060c18'], dates: 'Evento Luditón' },
+    ludaton: { emoji: '❤️', label: 'Luditón — Teletón', banner: '¡Jugamos con todo el corazón! ❤️🎲', colors: ['#e50027', '#ffd100', '#38bdf8', '#060c18'], dates: 'Evento Luditón' }
   };
 
   // Iconos y etiquetas temáticas para la navegación según cada skin
@@ -38,6 +38,7 @@
     halloween: {
       inicio: { icon: '🎃', label: 'Cuartel del Terror' },
       juegos: { icon: '🕹️', label: 'Arcade Maldito' },
+      'crea-juego': { icon: '🧪', label: 'Crea tu Hechizo' },
       eventos: { icon: '🦇', label: 'Aquelarre Geek' },
       concursos: { icon: '⚰️', label: 'Duelos Siniestros' },
       juntas: { icon: '🕷️', label: 'Mesas Embrujadas' },
@@ -58,6 +59,7 @@
     navidad: {
       inicio: { icon: '🎅', label: 'Polo Norte' },
       juegos: { icon: '🎁', label: 'Arcade de Regalos' },
+      'crea-juego': { icon: '🎁', label: 'Crea tu Reto' },
       eventos: { icon: '⭐', label: 'Nochebuena Festiva' },
       concursos: { icon: '🧝', label: 'Desafíos Élficos' },
       juntas: { icon: '🍪', label: 'Mesas Navideñas' },
@@ -78,6 +80,7 @@
     san_valentin: {
       inicio: { icon: '💘', label: 'Nido Jugón' },
       juegos: { icon: '💌', label: 'Arcade Romántico' },
+      'crea-juego': { icon: '💘', label: 'Crea tu Reto' },
       eventos: { icon: '🌹', label: 'Citas & Eventos' },
       concursos: { icon: '💍', label: 'Duelos en Pareja' },
       juntas: { icon: '🍷', label: 'Juntas con Amor' },
@@ -98,6 +101,7 @@
     año_nuevo: {
       inicio: { icon: '🍾', label: 'Gala de Medianoche' },
       juegos: { icon: '🎇', label: 'Arcade Neón 365' },
+      'crea-juego': { icon: '✨', label: 'Crea tu Reto' },
       eventos: { icon: '🥂', label: 'Fiestas de Gala' },
       concursos: { icon: '🥇', label: 'Copas de Oro' },
       juntas: { icon: '🎲', label: 'Partidas de Fin de Año' },
@@ -118,6 +122,7 @@
     fiestas_patrias: {
       inicio: { icon: '🇨🇱', label: 'La Fonda Jugona' },
       juegos: { icon: '🥟', label: 'Rayuela & Arcade' },
+      'crea-juego': { icon: '🪁', label: 'Crea tu Juego' },
       eventos: { icon: '🪁', label: 'Ramadas Oficiales' },
       concursos: { icon: '🥩', label: 'Torneo Dieciochero' },
       juntas: { icon: '🎸', label: 'Juntas Criollas' },
@@ -138,6 +143,7 @@
     dia_del_juego: {
       inicio: { icon: '👾', label: 'Spawn Point' },
       juegos: { icon: '🕹️', label: 'Main Arcade Room' },
+      'crea-juego': { icon: '👾', label: 'Game Maker' },
       eventos: { icon: '🎮', label: 'LAN Party & Raids' },
       concursos: { icon: '🏆', label: 'Speedrun Contests' },
       juntas: { icon: '🎲', label: 'Tabletop Session' },
@@ -158,6 +164,7 @@
     verano: {
       inicio: { icon: '🏖️', label: 'Playa Jugona' },
       juegos: { icon: '🏄', label: 'Arcade Veraniego' },
+      'crea-juego': { icon: '🏖️', label: 'Crea un Reto' },
       eventos: { icon: '🕶️', label: 'Sunset Parties' },
       concursos: { icon: '🏆', label: 'Copas de Verano' },
       juntas: { icon: '🍹', label: 'Tardes de Piscina' },
@@ -178,6 +185,7 @@
     invierno: {
       inicio: { icon: '🏔️', label: 'Refugio Invernal' },
       juegos: { icon: '🧤', label: 'Arcade Bajo Cero' },
+      'crea-juego': { icon: '🧊', label: 'Crea un Reto' },
       eventos: { icon: '🎿', label: 'Fogatas & Juegos' },
       concursos: { icon: '🏆', label: 'Duelos Gélidos' },
       juntas: { icon: '☕', label: 'Tardes de Chocolate' },
@@ -198,6 +206,7 @@
     aniversario: {
       inicio: { icon: '🏆', label: 'Salón Aniversario' },
       juegos: { icon: '💎', label: 'Arcade Joya' },
+      'crea-juego': { icon: '🎨', label: 'Crea un Juego' },
       eventos: { icon: '🎉', label: 'Gala Cumpleaños' },
       concursos: { icon: '👑', label: 'Torneo Aniversario' },
       juntas: { icon: '🎂', label: 'Partida con Pastel' },
@@ -218,6 +227,7 @@
     pascua: {
       inicio: { icon: '🐣', label: 'Pradera de Pascua' },
       juegos: { icon: '🐰', label: 'Arcade Conejo' },
+      'crea-juego': { icon: '🥚', label: 'Crea tu Reto' },
       eventos: { icon: '🌸', label: 'Caza de Huevos' },
       concursos: { icon: '🥚', label: 'Torneo Dorado' },
       juntas: { icon: '🌷', label: 'Tardes de Chocolate' },
@@ -238,6 +248,7 @@
     dia_del_amigo: {
       inicio: { icon: '👫', label: 'Club de Amigos' },
       juegos: { icon: '🤝', label: 'Arcade Cooperativo' },
+      'crea-juego': { icon: '🧩', label: 'Crea un Reto' },
       eventos: { icon: '🍻', label: 'Noche de Amigos' },
       concursos: { icon: '🏆', label: 'Torneo de Amistad' },
       juntas: { icon: '🎲', label: 'Mesas Compartidas' },
@@ -258,6 +269,7 @@
     luditon: {
       inicio: { icon: '❤️', label: 'Cuartel del Amor' },
       juegos: { icon: '🎲', label: 'Amor por los Juegos' },
+      'crea-juego': { icon: '💛', label: 'Crea un Reto' },
       eventos: { icon: '✨', label: 'Encuentros con Amor' },
       concursos: { icon: '⭐', label: 'Retos con Pasión' },
       juntas: { icon: '🤝', label: 'Mesas de Amistad' },
@@ -295,92 +307,92 @@
   const SKIN_CAT_GROUPS = {
     halloween: {
       competencia: { icon: '🧙‍♀️', title: 'Torneos del Más Allá' },
-      agenda:      { icon: '🕯️', title: 'Agenda Oculta' },
-      social:      { icon: '🔮', title: 'Aquelarre & Sombras' }
+      agenda: { icon: '🕯️', title: 'Agenda Oculta' },
+      social: { icon: '🔮', title: 'Aquelarre & Sombras' }
     },
     navidad: {
       competencia: { icon: '🔔', title: 'Torneos Festivos' },
-      agenda:      { icon: '🎄', title: 'Agenda Navideña' },
-      social:      { icon: '🌟', title: 'Duendes & Comunidad' }
+      agenda: { icon: '🎄', title: 'Agenda Navideña' },
+      social: { icon: '🌟', title: 'Duendes & Comunidad' }
     },
     san_valentin: {
       competencia: { icon: '💖', title: 'Copas de Enamorados' },
-      agenda:      { icon: '🌹', title: 'Agenda de Citas' },
-      social:      { icon: '🥰', title: 'Comunidad & Amor' }
+      agenda: { icon: '🌹', title: 'Agenda de Citas' },
+      social: { icon: '🥰', title: 'Comunidad & Amor' }
     },
     'año_nuevo': {
       competencia: { icon: '🎆', title: 'Torneos de Oro' },
-      agenda:      { icon: '🥂', title: 'Agenda de Gala' },
-      social:      { icon: '🍾', title: 'Comunidad 365' }
+      agenda: { icon: '🥂', title: 'Agenda de Gala' },
+      social: { icon: '🍾', title: 'Comunidad 365' }
     },
     fiestas_patrias: {
       competencia: { icon: '🤠', title: 'Torneos Criollos' },
-      agenda:      { icon: '🪁', title: 'Agenda Dieciochera' },
-      social:      { icon: '🇨🇱', title: 'Comunidad Huasa' }
+      agenda: { icon: '🪁', title: 'Agenda Dieciochera' },
+      social: { icon: '🇨🇱', title: 'Comunidad Huasa' }
     },
     dia_del_juego: {
       competencia: { icon: '📺', title: 'Esports & Raids' },
-      agenda:      { icon: '🕹️', title: 'Roadmap & Sesiones' },
-      social:      { icon: '👾', title: 'Guild & Gamers' }
+      agenda: { icon: '🕹️', title: 'Roadmap & Sesiones' },
+      social: { icon: '👾', title: 'Guild & Gamers' }
     },
     verano: {
       competencia: { icon: '🌊', title: 'Torneos Splash' },
-      agenda:      { icon: '☀️', title: 'Agenda de Verano' },
-      social:      { icon: '🍹', title: 'Comunidad Playera' }
+      agenda: { icon: '☀️', title: 'Agenda de Verano' },
+      social: { icon: '🍹', title: 'Comunidad Playera' }
     },
     invierno: {
       competencia: { icon: '❄️', title: 'Copas Blizzard' },
-      agenda:      { icon: '☕', title: 'Refugio & Agenda' },
-      social:      { icon: '🧤', title: 'Comunidad del Hielo' }
+      agenda: { icon: '☕', title: 'Refugio & Agenda' },
+      social: { icon: '🧤', title: 'Comunidad del Hielo' }
     },
     aniversario: {
       competencia: { icon: '👑', title: 'Torneos de Corona' },
-      agenda:      { icon: '🎉', title: 'Agenda Cumpleaños' },
-      social:      { icon: '💎', title: 'Comunidad de Gala' }
+      agenda: { icon: '🎉', title: 'Agenda Cumpleaños' },
+      social: { icon: '💎', title: 'Comunidad de Gala' }
     },
     pascua: {
       competencia: { icon: '🥚', title: 'Torneos de Pascua' },
-      agenda:      { icon: '🌸', title: 'Agenda Primaveral' },
-      social:      { icon: '🐰', title: 'Comunidad Conejos' }
+      agenda: { icon: '🌸', title: 'Agenda Primaveral' },
+      social: { icon: '🐰', title: 'Comunidad Conejos' }
     },
     dia_del_amigo: {
       competencia: { icon: '⭐', title: 'Torneos Fraternales' },
-      agenda:      { icon: '🍻', title: 'Agenda con Panas' },
-      social:      { icon: '🤝', title: 'Círculo de Amigos' }
+      agenda: { icon: '🍻', title: 'Agenda con Panas' },
+      social: { icon: '🤝', title: 'Círculo de Amigos' }
     },
     luditon: {
       competencia: { icon: '❤️', title: 'Torneos con Amor' },
-      agenda:      { icon: '📅', title: 'Agenda del Abrazo' },
-      social:      { icon: '🤗', title: 'Comunidad & Afecto' }
+      agenda: { icon: '📅', title: 'Agenda del Abrazo' },
+      social: { icon: '🤗', title: 'Comunidad & Afecto' }
     },
     ludaton: {
       competencia: { icon: '❤️', title: 'Torneos con Amor' },
-      agenda:      { icon: '📅', title: 'Agenda del Abrazo' },
-      social:      { icon: '🤗', title: 'Comunidad & Afecto' }
+      agenda: { icon: '📅', title: 'Agenda del Abrazo' },
+      social: { icon: '🤗', title: 'Comunidad & Afecto' }
     },
     default: {
       competencia: { icon: '🏆', title: 'Torneos & Competencia' },
-      agenda:      { icon: '📅', title: 'Actividades & Agenda' },
-      social:      { icon: '👥', title: 'Comunidad & Social' }
+      agenda: { icon: '📅', title: 'Actividades & Agenda' },
+      social: { icon: '👥', title: 'Comunidad & Social' }
     }
   };
 
   // Partículas disparadas al hacer clic en pantalla
   const CLICK_PARTICLES = {
-    san_valentin:    ['💖', '💕', '❤️', '💘', '💗', '✨', '🌹'],
-    halloween:       ['🦇', '🕷️', '🎃', '💀', '🕯️', '🔥', '🍬'],
-    navidad:         ['❄️', '✨', '🎁', '⭐', '🎄', '🍪', '🔔'],
-    'año_nuevo':     ['🎆', '✨', '🥂', '⭐', '🎉', '🍾', '🎇'],
+    san_valentin: ['💖', '💕', '❤️', '💘', '💗', '✨', '🌹'],
+    halloween: ['🦇', '🕷️', '🎃', '💀', '🕯️', '🔥', '🍬'],
+    navidad: ['❄️', '✨', '🎁', '⭐', '🎄', '🍪', '🔔'],
+    'año_nuevo': ['🎆', '✨', '🥂', '⭐', '🎉', '🍾', '🎇'],
     fiestas_patrias: ['🇨🇱', '🥟', '⭐', '🪁', '🍷', '🎸', '🥩'],
-    dia_del_juego:   ['👾', '🪙', '🎮', '⚡', '🕹️', '+1UP', '👾'],
-    verano:          ['☀️', '🌊', '🌴', '🕶️', '🍹', '🏄', '🥥'],
-    invierno:        ['❄️', '⛄', '🌨️', '🧊', '☕', '🧤', '🎿'],
-    pascua:          ['🐣', '🥚', '🌸', '🐰', '🌷', '🍫', '🐥'],
-    aniversario:     ['🏆', '👑', '💎', '✨', '🎉', '🎂', '🥇'],
-    dia_del_amigo:   ['🤝', '🎲', '🍻', '⭐', '🤗', '❤️', '🍕'],
-    luditon:         ['❤️', '⭐', '🎲', '🎗️', '🏅', '✨', '❤️'],
-    ludaton:         ['❤️', '⭐', '🎲', '🎗️', '🏅', '✨', '❤️'],
-    default:         ['✦', '★', '▲', '✨', '🎲', '🪙']
+    dia_del_juego: ['👾', '🪙', '🎮', '⚡', '🕹️', '+1UP', '👾'],
+    verano: ['☀️', '🌊', '🌴', '🕶️', '🍹', '🏄', '🥥'],
+    invierno: ['❄️', '⛄', '🌨️', '🧊', '☕', '🧤', '🎿'],
+    pascua: ['🐣', '🥚', '🌸', '🐰', '🌷', '🍫', '🐥'],
+    aniversario: ['🏆', '👑', '💎', '✨', '🎉', '🎂', '🥇'],
+    dia_del_amigo: ['🤝', '🎲', '🍻', '⭐', '🤗', '❤️', '🍕'],
+    luditon: ['❤️', '⭐', '🎲', '🎗️', '🏅', '✨', '❤️'],
+    ludaton: ['❤️', '⭐', '🎲', '🎗️', '🏅', '✨', '❤️'],
+    default: ['✦', '★', '▲', '✨', '🎲', '🪙']
   };
 
   const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname) || window.location.protocol === 'file:';
@@ -413,7 +425,7 @@
         try {
           localStorage.removeItem(LS_OVERRIDE_KEY);
           localStorage.removeItem('aj_skin_override_time');
-        } catch(e) {}
+        } catch (e) { }
         currentSkin = serverDefaultSkin;
         document.documentElement.setAttribute('data-skin', currentSkin);
       } else if (!savedOverride) {
@@ -455,7 +467,7 @@
       try {
         localStorage.setItem(LS_OVERRIDE_KEY, skinId);
         localStorage.setItem('aj_skin_override_time', Date.now().toString());
-      } catch(e) {}
+      } catch (e) { }
 
       updateAllSkinBadges();
       applyThematicNav(skinId);
@@ -483,7 +495,7 @@
       };
 
       try {
-        const headers = (window.AJ_CONFIG && window.AJ_CONFIG.getHeaders) ? 
+        const headers = (window.AJ_CONFIG && window.AJ_CONFIG.getHeaders) ?
           window.AJ_CONFIG.getHeaders() : { 'Content-Type': 'application/json' };
         const saveUrl = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) ?
           window.AJ_CONFIG.apiUrl('/save-json') : '/save-json';
@@ -508,7 +520,7 @@
       try {
         localStorage.removeItem(LS_OVERRIDE_KEY);
         localStorage.removeItem('aj_skin_override_time');
-      } catch(e) {}
+      } catch (e) { }
       currentSkin = serverDefaultSkin;
       document.documentElement.setAttribute('data-skin', currentSkin);
       updateAllSkinBadges();
@@ -883,8 +895,8 @@
 
           <div class="skin-compact-grid" id="skin-modal-grid">
             ${Object.entries(SKIN_CATALOG).map(([id, s]) => {
-              const isActive = (id === currentSkin);
-              return `
+      const isActive = (id === currentSkin);
+      return `
                 <div class="skin-compact-card ${isActive ? 'is-active' : ''}" data-skin-id="${id}" onclick="window.AJSkinEngine.setSkin('${id}')">
                   <div class="skin-compact-top">
                     <span class="skin-compact-emoji">${s.emoji}</span>
@@ -896,7 +908,7 @@
                   </div>
                 </div>
               `;
-            }).join('')}
+    }).join('')}
           </div>
         </div>
 

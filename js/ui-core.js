@@ -144,6 +144,7 @@ function renderSection(id) {
   switch (id) {
     case 'inicio': renderInicio(content, d); break;
     case 'juegos': renderJuegos(content, d); break;
+    case 'crea-juego': renderCreaJuego(content, d); break;
     case 'carrera': renderCarrera(content, d); break;
     case 'pelea': renderPelea(content, d); break;
     case 'eventos': renderEventosDestacados(content, d); break;

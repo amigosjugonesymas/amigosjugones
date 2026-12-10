@@ -3914,10 +3914,10 @@ function renderJuegos(el, d) {
       <div class="radar-header-v2 flex justify-between items-center gap-16 mb-8" style="flex-wrap: wrap;">
         <div style="flex: 1 1 auto; min-width: 260px;">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
-            <h1 style="font-size: 1.55rem; font-weight: 900; margin: 0; background: linear-gradient(90deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🎮 Hub Central de Juegos</h1>
-            <span class="badge badge-purple" style="font-size:0.65rem; padding: 2px 7px;">SUITE JUGONA</span>
+            <h1 style="font-size: 1.55rem; font-weight: 900; margin: 0; background: linear-gradient(90deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🕹️ Arcade</h1>
+            <span class="badge badge-purple" style="font-size:0.65rem; padding: 2px 7px;">MÁQUINAS COMPETITIVAS</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">Minijuegos competitivos neón y generadores de desafíos oficiales del Club.</p>
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">Minijuegos competitivos neón del Club. Top 3 cobra Renta Diaria (+3/+2/+1 PTS).</p>
         </div>
         
         <div class="card glow" style="padding: 6px 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(236, 72, 153, 0.12) 100%); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: var(--radius); display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -3939,21 +3939,7 @@ function renderJuegos(el, d) {
         </div>
       </div>
 
-      <!-- PESTAÑAS ESTÁNDAR DEL SITIO -->
-      <div class="tabs-bar flex justify-between items-center" id="juegos-tabs" style="margin-bottom: 8px;">
-        <div class="flex items-center gap-8">
-          <button class="tab-btn active" data-tab="arcade">🕹️ Máquinas Arcade</button>
-          <button class="tab-btn" data-tab="generadores">🧩 Generadores de Desafíos</button>
-        </div>
-        <div style="margin-left: auto;">
-          <span class="badge" style="background:rgba(16, 185, 129, 0.15); color:var(--green); border:1px solid var(--green); font-size:0.68rem; padding:3px 10px;">100% Gratis · Comunidad</span>
-        </div>
-      </div>
-
-      <div id="juegos-panels">
-        
-        <!-- PANEL 1: MÁQUINAS ARCADE -->
-        <div class="tab-panel active" data-panel="arcade">
+      <!-- MÁQUINAS ARCADE -->
           <div class="flex items-center gap-8 mb-12">
             <span style="font-size: 1.15rem;">🕹️</span>
             <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--text);">Máquinas Arcade Competitivas</h2>
@@ -4031,62 +4017,9 @@ function renderJuegos(el, d) {
             </div>
 
           </div>
-        </div>
-
-        <!-- PANEL 2: GENERADORES DE DESAFÍOS -->
-        <div class="tab-panel" data-panel="generadores">
-          <div class="games-appstore-scroll">
-            <div class="games-appstore-grid">
-              ${GAMES_CATALOG.map(game => `
-                <a href="${_safeHref(game.url, '#')}" target="_blank" rel="noopener noreferrer"
-                   class="game-appstore-card"
-                   style="--game-color: ${game.color};"
-                   title="Abrir ${game.title}">
-
-                  <!-- Glow de fondo -->
-                  <div class="game-card-glow"></div>
-
-                  <!-- Cabecera de la tarjeta -->
-                  <div class="game-card-header">
-                    <div class="game-card-icon-wrap">
-                      <span class="game-card-icon">${game.icon}</span>
-                    </div>
-                    <div class="game-card-meta">
-                      ${game.badge ? `<span class="game-card-badge">${game.badge}</span>` : ''}
-                    </div>
-                  </div>
-
-                  <!-- Cuerpo -->
-                  <div class="game-card-body">
-                    <div class="game-card-title">${game.title}</div>
-                    <div class="game-card-tagline">${game.tagline}</div>
-                    <p class="game-card-desc">${game.desc}</p>
-                  </div>
-
-                  <!-- Pie de la tarjeta -->
-                  <div class="game-card-footer">
-                    <span class="game-card-open-btn">
-                      Crear desafío
-                      <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </span>
-                    <span class="game-card-ext-icon" title="Abre en nueva pestaña">↗</span>
-                  </div>
-
-                  <!-- Barra de color inferior -->
-                  <div class="game-card-color-bar"></div>
-                </a>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-      </div>
 
     </div>
   `;
-
-  // Activar pestañas con el helper nativo de Amigos Jugones
-  setupTabs(el, 'juegos-tabs', 'juegos-panels');
 }
 
 /* ═══════════════════════════════════════════════════════

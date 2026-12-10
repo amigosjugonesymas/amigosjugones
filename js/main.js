@@ -8,11 +8,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Reactividad inmediata al iniciar o cerrar sesión
   window.addEventListener('aj:auth-changed', () => {
-    if (['formularios', 'juegos', 'inicio', 'encuestas'].includes(App.currentSection)) {
+    if (['formularios', 'juegos', 'crea-juego', 'inicio', 'encuestas'].includes(App.currentSection)) {
       renderSection(App.currentSection);
     }
   });
 
   loadData();
 });
-
