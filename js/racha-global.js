@@ -120,20 +120,30 @@
                 const dias = Number(data.racha_actual || 0);
                 const maxDias = Number(data.racha_maxima || 0);
                 const hoy = data.hoy || {};
-                const hechos = [hoy.criptico, hoy.trivia, hoy.darkpool].filter(Boolean).length;
+                const activos = (Array.isArray(data.juegos_activos) && data.juegos_activos.length)
+                    ? data.juegos_activos
+                    : ['criptico', 'trivia', 'darkpool'];
+                const catalogoJuegos = [
+                    { id: 'criptico', ok: !!hoy.criptico, href: 'criptico.html', label: 'Críptico' },
+                    { id: 'trivia', ok: !!hoy.trivia, href: 'trivia.html', label: 'Trivia' },
+                    { id: 'darkpool', ok: !!hoy.darkpool, href: 'darkpool.html', label: 'Darkpool' }
+                ].filter(j => activos.includes(j.id));
+                const hechos = catalogoJuegos.filter(j => j.ok).length;
+                const totalReq = catalogoJuegos.length || 1;
 
                 if (containerId === 'racha-sidebar-badge') {
+                    const miniLinks = catalogoJuegos.map(j =>
+                        `<a href="${j.href}" title="${j.label}" style="text-decoration:none;">${j.ok ? '✅' : '⬜'}</a>`
+                    ).join('');
                     widget.innerHTML = `
                         <div style="padding:7px 9px;border-radius:8px;background:rgba(249,115,22,0.12);border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};display:flex;align-items:center;justify-content:space-between;gap:6px;">
                             <div style="display:flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:800;color:#fed7aa;">
                                 <span>🔥</span>
                                 <span>${dias}d</span>
-                                <span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">(${hechos}/3 hoy)</span>
+                                <span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">(${hechos}/${totalReq} hoy)</span>
                             </div>
                             <div style="display:flex;align-items:center;gap:3px;font-size:0.68rem;">
-                                <a href="criptico.html" title="Críptico" style="text-decoration:none;">${hoy.criptico ? '✅' : '⬜'}</a>
-                                <a href="trivia.html" title="Trivia" style="text-decoration:none;">${hoy.trivia ? '✅' : '⬜'}</a>
-                                <a href="darkpool.html" title="Darkpool" style="text-decoration:none;">${hoy.darkpool ? '✅' : '⬜'}</a>
+                                ${miniLinks}
                                 <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" title="Descargar imagen WhatsApp" style="background:none;border:none;cursor:pointer;padding:0 0 0 3px;font-size:0.75rem;">📸</button>
                             </div>
                         </div>`;
@@ -149,11 +159,7 @@
                     metaTexto = `Próximo logro: ${esc(prox.emoji || '🏆')} ${esc(prox.nombre)} (${dias}/${prox.meta_valor} días · +${prox.bonus_puntos} PTS)`;
                 }
 
-                const juegosHtml = [
-                    { ok: !!hoy.criptico, href: 'criptico.html', label: 'Críptico' },
-                    { ok: !!hoy.trivia, href: 'trivia.html', label: 'Trivia' },
-                    { ok: !!hoy.darkpool, href: 'darkpool.html', label: 'Darkpool' }
-                ].map(j => `
+                const juegosHtml = catalogoJuegos.map(j => `
                     <a href="${j.href}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;text-decoration:none;border:1px solid ${j.ok ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.28)'};background:${j.ok ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.55)'};color:${j.ok ? '#86efac' : '#cbd5e1'};">
                         <span>${j.ok ? '✅' : '⬜'}</span><span>${j.label}</span>
                     </a>`).join('');
@@ -171,7 +177,7 @@
                                 <div>
                                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                         <span style="font-weight:800;font-size:0.98rem;color:#fff;">${dias} ${dias === 1 ? 'día' : 'días'} de Racha Global</span>
-                                        <span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;">Hoy: ${hechos}/3</span>
+                                        <span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;">Hoy: ${hechos}/${totalReq}</span>
                                         <span style="font-size:0.72rem;color:#94a3b8;">Récord: ${maxDias}d</span>
                                     </div>
                                     <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">${metaTexto}</div>

@@ -573,6 +573,16 @@ class GetRoutesMixin:
             self._send_json({"ok": True, "ranking": ranking}, 200)
             return
 
+        # ── 🏆 RACHA GLOBAL GET /api/admin/racha_global/estado ────────────────
+        if parsed.path == '/api/admin/racha_global/estado':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.obtener_estado_racha_admin(fecha=fecha)
+            self._send_json(res, 200)
+            return
+
         # ── 🃏 DARKPOOL GET /api/admin/darkpool/estado ───────────────────────
         if parsed.path == '/api/admin/darkpool/estado':
             if not self._check_admin_token(params):

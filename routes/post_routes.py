@@ -1441,6 +1441,29 @@ class PostRoutesMixin:
             self._send_json(res, 200 if res.get('ok') else 400)
             return
 
+        # ── 🏆 RACHA GLOBAL POST /api/admin/racha_global/config ───────────────
+        if parsed.path == '/api/admin/racha_global/config':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            juegos = params.get('juegos') if isinstance(params.get('juegos'), list) else []
+            res = gestor_db.guardar_juegos_activos_racha(juegos)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
+        # ── 🏆 RACHA GLOBAL POST /api/admin/racha_global/ajustar ──────────────
+        if parsed.path == '/api/admin/racha_global/ajustar':
+            if not self._check_admin_token(params):
+                self._send_json({'ok': False, 'error': 'No autorizado'}, 401)
+                return
+            nick = _safe_str(params.get('nick'))
+            accion = _safe_str(params.get('accion'))
+            juego = _safe_str(params.get('juego')) or None
+            fecha = _safe_str(params.get('fecha')) or None
+            res = gestor_db.ajustar_racha_global_admin(nick, accion, juego=juego, fecha=fecha)
+            self._send_json(res, 200 if res.get('ok') else 400)
+            return
+
         # ── 🃏 DARKPOOL POST /api/darkpool/cerrar_seccion ────────────────────
         if parsed.path == '/api/darkpool/cerrar_seccion':
             if not self._check_admin_token(params):

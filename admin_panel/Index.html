@@ -77,6 +77,10 @@
         <span class="icon">🃏</span> DARKPOOL
         <span class="badge" style="background:#7c3aed; color:#fff; font-weight:700;">5R</span>
       </li>
+      <li class="nav-item" onclick="switchTab('tab-racha'); rachaCargarAdmin()">
+        <span class="icon">🔥</span> Racha Global
+        <span class="badge" style="background:#f97316; color:#fff; font-weight:700;">Daily</span>
+      </li>
       <li class="nav-item" onclick="switchTab('tab-ghostred')">
         <span class="icon">👻</span> Moderación GhostRed
         <span class="badge" style="background:#10b981; color:#fff; font-weight:700;">Live</span>
@@ -1771,6 +1775,74 @@
       <div class="card">
         <div class="card-title">🌐 Eventos Globales Aplicados Hoy</div>
         <div id="dp-admin-eventos" style="font-size:0.86rem; color:var(--text-muted);">Sin eventos aún.</div>
+      </div>
+    </section>
+
+    <!-- MÓDULO RACHA GLOBAL -->
+    <section id="tab-racha" class="tab-content">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">⚙️ Juegos Requeridos para la Racha Diaria</div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+          Elige qué juegos diarios debe completar un miembro para sumar +1 día de racha (mínimo 1 activo). Los widgets de la web se adaptan automáticamente.
+        </p>
+        <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="racha-cfg-criptico" checked> 🧠 Críptico del Día
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="racha-cfg-trivia" checked> 🧩 Trivia Geek
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="racha-cfg-darkpool" checked> 🃏 DARKPOOL
+          </label>
+        </div>
+        <button class="btn btn-success" onclick="rachaGuardarConfig()">💾 Guardar Configuración</button>
+        <div id="racha-cfg-msg" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.85rem;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">🔥 Rachas Activas y Difusión WhatsApp</div>
+        <div id="racha-admin-resumen" style="margin-bottom:14px; font-size:0.9rem; color:var(--text-muted);">Cargando rachas activas...</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-secondary" onclick="rachaCargarAdmin()">🔄 Refrescar</button>
+          <button class="btn btn-primary" onclick="rachaDescargarTarjetaPNG()">📸 Descargar Imagen WhatsApp (Top 10)</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Nick</th>
+                <th>Racha Actual</th>
+                <th>Récord</th>
+                <th>Hoy</th>
+              </tr>
+            </thead>
+            <tbody id="racha-admin-ranking-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🛠️ Rescate / Ajuste Manual de Racha</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px;">
+          <div class="form-group">
+            <label>Nick del jugador</label>
+            <input type="text" id="racha-adj-nick" placeholder="Ej: BLACK">
+          </div>
+          <div class="form-group">
+            <label>Acción</label>
+            <select id="racha-adj-accion">
+              <option value="completar_dia">✅ Acreditar día completo</option>
+              <option value="marcar_juego:criptico">🧠 Marcar solo Críptico</option>
+              <option value="marcar_juego:trivia">🧩 Marcar solo Trivia</option>
+              <option value="marcar_juego:darkpool">🃏 Marcar solo DARKPOOL</option>
+              <option value="resetear">🗑️ Resetear racha a 0</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="rachaAjustarManual()">⚡ Aplicar Ajuste</button>
+        <div id="racha-adj-msg" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.85rem;"></div>
       </div>
     </section>
 

@@ -687,11 +687,131 @@ def _init_racha_global_tablas(conn) -> None:
         ON racha_global(fecha)
     """)
 
+_RACHA_JUEGOS_VALIDOS = ("criptico", "trivia", "darkpool")
+
+
+def _asegurar_tablas_racha(conn) -> None:
+    """Asegura las tablas de racha global (diaria, estado y config)."""
+    _init_racha_global_tablas(conn)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS racha_global_diaria (
+            nick        TEXT NOT NULL,
+            fecha       TEXT NOT NULL,
+            criptico    INTEGER NOT NULL DEFAULT 0,
+            trivia      INTEGER NOT NULL DEFAULT 0,
+            darkpool    INTEGER NOT NULL DEFAULT 0,
+            completado  INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (nick, fecha)
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS racha_global_estado (
+            nick                TEXT PRIMARY KEY,
+            racha_actual        INTEGER NOT NULL DEFAULT 0,
+            racha_maxima        INTEGER NOT NULL DEFAULT 0,
+            ultimo_dia_completo TEXT DEFAULT '',
+            actualizado_en      TEXT DEFAULT ''
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS racha_global_config (
+            clave           TEXT PRIMARY KEY,
+            valor_json      TEXT NOT NULL,
+            actualizado_en  TEXT DEFAULT ''
+        )
+    """)
+
+
+def _leer_juegos_activos_conn(conn) -> list[str]:
+    """Lee juegos activos de racha desde una conexión ya abierta."""
+    cur = conn.cursor()
+    cur.execute("SELECT valor_json FROM racha_global_config WHERE clave = 'juegos_activos'")
+    row = cur.fetchone()
+    if row and row["valor_json"]:
+        try:
+            data = json.loads(row["valor_json"])
+            limpios = [j for j in data if j in _RACHA_JUEGOS_VALIDOS]
+            if limpios:
+                return limpios
+        except Exception:
+            pass
+    return list(_RACHA_JUEGOS_VALIDOS)
+
+
+def obtener_juegos_activos_racha() -> list[str]:
+    """Retorna la lista de juegos requeridos actualmente para la Racha Global."""
+    with get_db() as conn:
+        _asegurar_tablas_racha(conn)
+        return _leer_juegos_activos_conn(conn)
+
+
+def guardar_juegos_activos_racha(juegos: list[str]) -> dict:
+    """Guarda los juegos requeridos para la Racha Global (mínimo 1 activo)."""
+    if not isinstance(juegos, list):
+        return {"ok": False, "error": "formato_invalido"}
+    limpios = []
+    for j in juegos:
+        jg = str(j or "").strip().lower()
+        if jg in _RACHA_JUEGOS_VALIDOS and jg not in limpios:
+            limpios.append(jg)
+    if not limpios:
+        return {"ok": False, "error": "minimo_un_juego_activo"}
+    now_iso = _ahora_chile().isoformat()
+    with get_db() as conn:
+        _asegurar_tablas_racha(conn)
+        conn.execute("""
+            INSERT INTO racha_global_config (clave, valor_json, actualizado_en)
+            VALUES ('juegos_activos', ?, ?)
+            ON CONFLICT(clave) DO UPDATE SET
+                valor_json = excluded.valor_json,
+                actualizado_en = excluded.actualizado_en
+        """, (json.dumps(limpios), now_iso))
+        conn.commit()
+    return {"ok": True, "juegos_activos": limpios}
+
+
+def _acreditar_dia_racha_conn(cur, nk: str, fecha_str: str, ayer_str: str, now_iso: str) -> list[dict]:
+    """Marca día completado, actualiza racha_global_estado y devuelve medallas nuevas."""
+    medallas_nuevas = []
+    cur.execute("UPDATE racha_global_diaria SET completado = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+    cur.execute("SELECT racha_actual, racha_maxima, ultimo_dia_completo FROM racha_global_estado WHERE nick = ?", (nk,))
+    est = cur.fetchone()
+    racha_prev = int(est["racha_actual"]) if est else 0
+    max_prev = int(est["racha_maxima"]) if est else 0
+    ult = str(est["ultimo_dia_completo"] or "") if est else ""
+
+    if ult == ayer_str:
+        nueva_racha = racha_prev + 1
+    elif ult == fecha_str:
+        nueva_racha = racha_prev
+    else:
+        nueva_racha = 1
+    nueva_max = max(max_prev, nueva_racha)
+
+    cur.execute("""
+        INSERT INTO racha_global_estado (nick, racha_actual, racha_maxima, ultimo_dia_completo, actualizado_en)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(nick) DO UPDATE SET
+            racha_actual = excluded.racha_actual,
+            racha_maxima = excluded.racha_maxima,
+            ultimo_dia_completo = excluded.ultimo_dia_completo,
+            actualizado_en = excluded.actualizado_en
+    """, (nk, nueva_racha, nueva_max, fecha_str, now_iso))
+
+    cur.execute("SELECT codigo, nombre, emoji, meta_valor, bonus_puntos FROM medallas_catalogo WHERE gatillante = 'RACHA_GLOBAL' AND meta_valor <= ? ORDER BY meta_valor ASC", (nueva_racha,))
+    for m in cur.fetchall():
+        cur.execute("SELECT 1 FROM medallas_jugadores WHERE nick = ? AND codigo_medalla = ?", (nk, m["codigo"]))
+        if not cur.fetchone():
+            cur.execute("INSERT OR IGNORE INTO medallas_jugadores (nick, codigo_medalla, motivo) VALUES (?, ?, ?)", (nk, m["codigo"], f"Racha Global {m['meta_valor']} días"))
+            medallas_nuevas.append({"codigo": m["codigo"], "nombre": m["nombre"], "emoji": m["emoji"], "meta_valor": int(m["meta_valor"]), "bonus_puntos": int(m["bonus_puntos"])})
+    return medallas_nuevas
+
+
 def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str] = None) -> dict:
-    """Registra participación diaria en criptico, trivia o darkpool y otorga medallas/puntos al completar los 3."""
+    """Registra participación diaria en un juego y otorga medallas/puntos al completar los juegos activos."""
     nk = (nick or "").strip()
     jg = (juego or "").strip().lower()
-    if not nk or jg not in ("criptico", "trivia", "darkpool"):
+    if not nk or jg not in _RACHA_JUEGOS_VALIDOS:
         return {"ok": False, "error": "parametros_invalidos"}
 
     hoy_dt = _ahora_chile().date()
@@ -701,69 +821,18 @@ def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str]
     medallas_nuevas = []
 
     with get_db() as conn:
-        _init_racha_global_tablas(conn)
+        _asegurar_tablas_racha(conn)
+        juegos_activos = _leer_juegos_activos_conn(conn)
         cur = conn.cursor()
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS racha_global_diaria (
-                nick        TEXT NOT NULL,
-                fecha       TEXT NOT NULL,
-                criptico    INTEGER NOT NULL DEFAULT 0,
-                trivia      INTEGER NOT NULL DEFAULT 0,
-                darkpool    INTEGER NOT NULL DEFAULT 0,
-                completado  INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (nick, fecha)
-            )
-        """)
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS racha_global_estado (
-                nick                TEXT PRIMARY KEY,
-                racha_actual        INTEGER NOT NULL DEFAULT 0,
-                racha_maxima        INTEGER NOT NULL DEFAULT 0,
-                ultimo_dia_completo TEXT DEFAULT '',
-                actualizado_en      TEXT DEFAULT ''
-            )
-        """)
         cur.execute("INSERT OR IGNORE INTO racha_global_diaria (nick, fecha) VALUES (?, ?)", (nk, fecha_str))
         cur.execute(f"UPDATE racha_global_diaria SET {jg} = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
         cur.execute("SELECT criptico, trivia, darkpool, completado FROM racha_global_diaria WHERE nick = ? AND fecha = ?", (nk, fecha_str))
         fila = cur.fetchone()
-        c_ok = int(fila["criptico"]) if fila else 0
-        t_ok = int(fila["trivia"]) if fila else 0
-        d_ok = int(fila["darkpool"]) if fila else 0
         comp = int(fila["completado"]) if fila else 0
+        todos_ok = bool(fila) and all(int(fila[g]) == 1 for g in juegos_activos)
 
-        if c_ok == 1 and t_ok == 1 and d_ok == 1 and comp == 0:
-            cur.execute("UPDATE racha_global_diaria SET completado = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
-            cur.execute("SELECT racha_actual, racha_maxima, ultimo_dia_completo FROM racha_global_estado WHERE nick = ?", (nk,))
-            est = cur.fetchone()
-            racha_prev = int(est["racha_actual"]) if est else 0
-            max_prev = int(est["racha_maxima"]) if est else 0
-            ult = str(est["ultimo_dia_completo"] or "") if est else ""
-
-            if ult == ayer_str:
-                nueva_racha = racha_prev + 1
-            elif ult == fecha_str:
-                nueva_racha = racha_prev
-            else:
-                nueva_racha = 1
-            nueva_max = max(max_prev, nueva_racha)
-
-            cur.execute("""
-                INSERT INTO racha_global_estado (nick, racha_actual, racha_maxima, ultimo_dia_completo, actualizado_en)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(nick) DO UPDATE SET
-                    racha_actual = excluded.racha_actual,
-                    racha_maxima = excluded.racha_maxima,
-                    ultimo_dia_completo = excluded.ultimo_dia_completo,
-                    actualizado_en = excluded.actualizado_en
-            """, (nk, nueva_racha, nueva_max, fecha_str, now_iso))
-
-            cur.execute("SELECT codigo, nombre, emoji, meta_valor, bonus_puntos FROM medallas_catalogo WHERE gatillante = 'RACHA_GLOBAL' AND meta_valor <= ? ORDER BY meta_valor ASC", (nueva_racha,))
-            for m in cur.fetchall():
-                cur.execute("SELECT 1 FROM medallas_jugadores WHERE nick = ? AND codigo_medalla = ?", (nk, m["codigo"]))
-                if not cur.fetchone():
-                    cur.execute("INSERT OR IGNORE INTO medallas_jugadores (nick, codigo_medalla, motivo) VALUES (?, ?, ?)", (nk, m["codigo"], f"Racha Global {m['meta_valor']} días"))
-                    medallas_nuevas.append({"codigo": m["codigo"], "nombre": m["nombre"], "emoji": m["emoji"], "meta_valor": int(m["meta_valor"]), "bonus_puntos": int(m["bonus_puntos"])})
+        if todos_ok and comp == 0:
+            medallas_nuevas = _acreditar_dia_racha_conn(cur, nk, fecha_str, ayer_str, now_iso)
         conn.commit()
 
     for m in medallas_nuevas:
@@ -776,7 +845,7 @@ def registrar_actividad_racha_global(nick: str, juego: str, fecha: Optional[str]
 
 
 def obtener_estado_racha_global(nick: str, fecha: Optional[str] = None) -> dict:
-    """Retorna estado de racha global (criptico, trivia, darkpool) y medallas/hitos."""
+    """Retorna estado de racha global, juegos activos y medallas/hitos."""
     nk = (nick or "").strip()
     if not nk:
         return {"ok": False, "error": "nick_requerido"}
@@ -785,28 +854,9 @@ def obtener_estado_racha_global(nick: str, fecha: Optional[str] = None) -> dict:
     ayer_str = (datetime.date.fromisoformat(fecha_str) - datetime.timedelta(days=1)).isoformat()
 
     with get_db() as conn:
-        _init_racha_global_tablas(conn)
+        _asegurar_tablas_racha(conn)
+        juegos_activos = _leer_juegos_activos_conn(conn)
         cur = conn.cursor()
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS racha_global_diaria (
-                nick        TEXT NOT NULL,
-                fecha       TEXT NOT NULL,
-                criptico    INTEGER NOT NULL DEFAULT 0,
-                trivia      INTEGER NOT NULL DEFAULT 0,
-                darkpool    INTEGER NOT NULL DEFAULT 0,
-                completado  INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (nick, fecha)
-            )
-        """)
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS racha_global_estado (
-                nick                TEXT PRIMARY KEY,
-                racha_actual        INTEGER NOT NULL DEFAULT 0,
-                racha_maxima        INTEGER NOT NULL DEFAULT 0,
-                ultimo_dia_completo TEXT DEFAULT '',
-                actualizado_en      TEXT DEFAULT ''
-            )
-        """)
         cur.execute("SELECT criptico, trivia, darkpool, completado FROM racha_global_diaria WHERE nick = ? AND fecha = ?", (nk, fecha_str))
         fila = cur.fetchone()
         cur.execute("SELECT racha_actual, racha_maxima, ultimo_dia_completo FROM racha_global_estado WHERE nick = ?", (nk,))
@@ -835,6 +885,7 @@ def obtener_estado_racha_global(nick: str, fecha: Optional[str] = None) -> dict:
         "ok": True,
         "nick": nk,
         "fecha": fecha_str,
+        "juegos_activos": juegos_activos,
         "racha_actual": racha_visible,
         "racha_maxima": racha_max,
         "hoy": {
@@ -855,17 +906,8 @@ def obtener_ranking_racha_global(limit: int = 15) -> list:
     ayer_str = (hoy_dt - datetime.timedelta(days=1)).isoformat()
     lim = max(1, min(limit or 15, 50))
     with get_db() as conn:
-        _init_racha_global_tablas(conn)
+        _asegurar_tablas_racha(conn)
         cur = conn.cursor()
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS racha_global_estado (
-                nick                TEXT PRIMARY KEY,
-                racha_actual        INTEGER NOT NULL DEFAULT 0,
-                racha_maxima        INTEGER NOT NULL DEFAULT 0,
-                ultimo_dia_completo TEXT DEFAULT '',
-                actualizado_en      TEXT DEFAULT ''
-            )
-        """)
         cur.execute("""
             SELECT nick, racha_actual, racha_maxima, ultimo_dia_completo
             FROM racha_global_estado
@@ -874,4 +916,102 @@ def obtener_ranking_racha_global(limit: int = 15) -> list:
             LIMIT ?
         """, (hoy_str, ayer_str, lim))
         return [dict(r) for r in cur.fetchall()]
+
+
+def obtener_estado_racha_admin(fecha: Optional[str] = None) -> dict:
+    """Resumen completo para el Panel Admin: juegos activos, ranking activo y progreso de hoy."""
+    hoy_dt = _ahora_chile().date()
+    fecha_str = fecha or hoy_dt.isoformat()
+    ayer_str = (datetime.date.fromisoformat(fecha_str) - datetime.timedelta(days=1)).isoformat()
+    with get_db() as conn:
+        _asegurar_tablas_racha(conn)
+        juegos_activos = _leer_juegos_activos_conn(conn)
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT e.nick, e.racha_actual, e.racha_maxima, e.ultimo_dia_completo,
+                   COALESCE(d.criptico, 0) AS criptico,
+                   COALESCE(d.trivia, 0) AS trivia,
+                   COALESCE(d.darkpool, 0) AS darkpool,
+                   COALESCE(d.completado, 0) AS completado
+            FROM racha_global_estado e
+            LEFT JOIN racha_global_diaria d ON d.nick = e.nick AND d.fecha = ?
+            WHERE e.ultimo_dia_completo IN (?, ?) AND e.racha_actual > 0
+            ORDER BY e.racha_actual DESC, e.racha_maxima DESC
+            LIMIT 30
+        """, (fecha_str, fecha_str, ayer_str))
+        ranking = [dict(r) for r in cur.fetchall()]
+
+        cur.execute("""
+            SELECT d.nick, d.criptico, d.trivia, d.darkpool, d.completado,
+                   COALESCE(e.racha_actual, 0) AS racha_actual
+            FROM racha_global_diaria d
+            LEFT JOIN racha_global_estado e ON e.nick = d.nick
+            WHERE d.fecha = ?
+            ORDER BY d.completado DESC, (d.criptico + d.trivia + d.darkpool) DESC, d.nick ASC
+            LIMIT 50
+        """, (fecha_str,))
+        hoy_jugadores = [dict(r) for r in cur.fetchall()]
+    return {
+        "ok": True,
+        "fecha": fecha_str,
+        "juegos_activos": juegos_activos,
+        "ranking": ranking,
+        "hoy_jugadores": hoy_jugadores,
+    }
+
+
+def ajustar_racha_global_admin(nick: str, accion: str, juego: Optional[str] = None, fecha: Optional[str] = None) -> dict:
+    """Permite al admin acreditar día completo, marcar un juego puntual o resetear la racha."""
+    nk = (nick or "").strip()
+    acc = (accion or "").strip().lower()
+    if not nk or acc not in ("completar_dia", "marcar_juego", "resetear"):
+        return {"ok": False, "error": "parametros_invalidos"}
+
+    hoy_dt = _ahora_chile().date()
+    fecha_str = fecha or hoy_dt.isoformat()
+    ayer_str = (datetime.date.fromisoformat(fecha_str) - datetime.timedelta(days=1)).isoformat()
+    now_iso = _ahora_chile().isoformat()
+
+    if acc == "marcar_juego":
+        jg = (juego or "").strip().lower()
+        if jg not in _RACHA_JUEGOS_VALIDOS:
+            return {"ok": False, "error": "juego_invalido"}
+        return registrar_actividad_racha_global(nk, jg, fecha=fecha_str)
+
+    if acc == "resetear":
+        with get_db() as conn:
+            _asegurar_tablas_racha(conn)
+            conn.execute("""
+                INSERT INTO racha_global_estado (nick, racha_actual, racha_maxima, ultimo_dia_completo, actualizado_en)
+                VALUES (?, 0, 0, '', ?)
+                ON CONFLICT(nick) DO UPDATE SET
+                    racha_actual = 0,
+                    ultimo_dia_completo = '',
+                    actualizado_en = excluded.actualizado_en
+            """, (nk, now_iso))
+            conn.execute("UPDATE racha_global_diaria SET completado = 0 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+            conn.commit()
+        return {"ok": True, "nick": nk, "accion": "resetear"}
+
+    # completar_dia
+    medallas_nuevas = []
+    with get_db() as conn:
+        _asegurar_tablas_racha(conn)
+        juegos_activos = _leer_juegos_activos_conn(conn)
+        cur = conn.cursor()
+        cur.execute("INSERT OR IGNORE INTO racha_global_diaria (nick, fecha) VALUES (?, ?)", (nk, fecha_str))
+        for jg in juegos_activos:
+            cur.execute(f"UPDATE racha_global_diaria SET {jg} = 1 WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+        cur.execute("SELECT completado FROM racha_global_diaria WHERE nick = ? AND fecha = ?", (nk, fecha_str))
+        fila = cur.fetchone()
+        if not fila or int(fila["completado"]) == 0:
+            medallas_nuevas = _acreditar_dia_racha_conn(cur, nk, fecha_str, ayer_str, now_iso)
+        conn.commit()
+
+    for m in medallas_nuevas:
+        if m["bonus_puntos"] > 0:
+            _asignar_puntos(nk, m["bonus_puntos"], "RACHA_GLOBAL", f"Logro Racha Global ({m['meta_valor']} días): {m['nombre']}", "Sistema")
+    res = obtener_estado_racha_global(nk, fecha_str)
+    res["nuevos_logros"] = medallas_nuevas
+    return res
 
