@@ -92,16 +92,19 @@
                                 placeholder="Ej. Animales / Peliculas / Juegos de Mesa" maxlength="50">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Carga 5 Imágenes Pistas</label>
-                            <p class="bulk-drop-zone" id="bulkDropZone">
-                            <div class="bulk-drop-zone-icon">🖼️</div>
-                            <div class="bulk-drop-zone-title">Arrastra imágenes aquí o haz clic para subir</div>
-                            <div class="bulk-drop-zone-sub">JPG, PNG, WebP - Máx. 5 imágenes (una por slot)</div>
-                            <input type="file" id="bulkImagesInput" class="file-input-hidden" accept="image/*" multiple>
-                            </p>
-                            <input type="file" id="bulkImagesFileInput" class="file-input-hidden" accept="image/*"
-                                multiple style="display:none;">
-                            <div id="bulkImagesPreview" class="hidden" style="margin-top:16px;"></div>
+                            <div class="form-check form-check-inline">
+                                <div class="bulk-drop-zone" id="bulkDropZone">
+                                    <div class="bulk-drop-zone-icon">🖼️</div>
+                                    <div class="bulk-drop-zone-title">Arrastra imágenes aquí o haz clic para subir</div>
+                                    <div class="bulk-drop-zone-sub">JPG, PNG, WebP - Máx. 5 imágenes (una por slot)
+                                    </div>
+                                    <input type="file" id="bulkImagesInput" class="file-input-hidden" accept="image/*"
+                                        multiple>
+                                </div>
+                                <input type="file" id="bulkImagesFileInput" class="file-input-hidden" accept="image/*"
+                                    multiple style="display:none;">
+                                <div id="bulkImagesPreview" class="hidden" style="margin-top:16px;"></div>
+                            </div>
                         </div>
                         <div class="form-group" style="margin-top:24px;">
                             <label class="form-label">Formato de Imagen</label>
@@ -166,6 +169,5 @@
         <script src="assets/blackLogoData.js"></script>
         <script src="app.js"></script>
     </div>
-</body>
 
 </html>

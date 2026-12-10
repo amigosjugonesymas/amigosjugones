@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : '';
 
             div.innerHTML = `
-        <span>${imageData.label || `Slot ${index + 1}`}</span>
+        <img src="${imageData.img ? imageData.img.src : ''}" style="width:42px;height:42px;object-fit:cover;border-radius:6px;margin-right:8px;"><span>${imageData.label || `Pista ${index + 1}`}</span>
         ${hintHtml}
         <div>
           <button class="re-encuadrar-btn" data-index="${imageData.slotIndex}">Re-encuadrar</button>

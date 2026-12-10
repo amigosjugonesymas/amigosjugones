@@ -478,10 +478,19 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="re-encuadrar-btn" data-index="${imageData.index}">Re-encuadrar</button>
           <button class="remove-image-btn" data-index="${imageData.index}">Quitar</button>
         </div>
-      `;
+        <input type="text" class="mosaic-answer-input" data-idx="${index}" placeholder="Nombre / respuesta (ej. Matrix)" value="${(imageData.answer || '').replace(/"/g, '"')}">`;
 
             bulkImagesPreview.appendChild(div);
         });
+
+        // Agregar listener para guardar respuesta en state
+        const input = div.querySelector('.mosaic-answer-input');
+        if (input) {
+            input.addEventListener('input', (e) => {
+                const idx = parseInt(input.dataset.idx);
+                state.bulkImages[idx].answer = e.target.value;
+            });
+        }
 
         // Re-agregar event listeners
         setupBulkImageButtons();
@@ -788,8 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ── Badge y Footer ──
-        drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio);
-        drawCardFooter(ctx, canvasW, canvasH, aspectRatio);
+        retoCtx;
 
         // Guardar tarjeta de reto
         retoResults = retoCanvas.toDataURL('image/png');
@@ -831,7 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const subText = '🏆 SOLUCIÓN REVELADA';
 
             solucionCtx.font = '900 54px "Outfit", sans-serif';
-            const titleW = solucionCtx.measureText('CONCEPTO x5').width;
+            const titleW = solucionCtx.measureText('MOSAICO BG').width;
             solucionCtx.font = '700 22px "Outfit", sans-serif';
             const subW = solucionCtx.measureText(subText).width;
             const textW = Math.max(titleW, subW);
@@ -899,7 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
             solucionCtx.save();
             solucionCtx.fillStyle = '#f59e0b';
             solucionCtx.font = '700 15px "Outfit", sans-serif';
-            solucionCtx.fillText('4 Fotos 1 Palabra Invertido', titleX, titleY + 22);
+            solucionCtx.fillText('Grilla de Fragmentos Ocultos', titleX, titleY + 22);
             solucionCtx.restore();
 
             if (challengeTitle) {
@@ -953,11 +961,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 solucionCtx.stroke();
                 solucionCtx.restore();
 
-                // Número de celda en esquina superior izquierda
-                solucionCtx.fillStyle = '#f59e0b';
-                solucionCtx.font = '900 14px "Outfit", sans-serif';
+                // Banda inferior con el nombre/respuesta de la imagen
+                const respTxt = ((imageData.answer || imageData.label || '').trim() || ('Casilla ' + (coords[i] || (i + 1)))).slice(0, 22);
+                const barH = Math.max(20, Math.round(imgSize * 0.22));
+                solucionCtx.fillStyle = 'rgba(10, 16, 28, 0.88)';
+                solucionCtx.fillRect(imgX, imgY + imgSize - barH, imgSize, barH);
+                solucionCtx.fillStyle = '#fde047';
+                solucionCtx.font = `800 ${Math.max(10, Math.min(14, Math.round(barH * 0.55)))}px "Outfit", sans-serif`;
                 solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(i + 1, cellX + 12, cellY + 24);
+                solucionCtx.fillText(respTxt, imgX + imgSize / 2, imgY + imgSize - Math.round(barH * 0.28));
             } else {
                 // Celda vacía
                 solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';

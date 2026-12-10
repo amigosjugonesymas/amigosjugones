@@ -404,6 +404,9 @@ body {
 }
 
 .format-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     font-size: 0.75rem;
     color: var(--text-dim);
 }
@@ -678,4 +681,54 @@ body {
 .crop-zoom-option:hover {
     border-color: var(--border-neon);
     background: rgba(245, 158, 11, 0.15);
+}
+
+.bulk-drop-zone {
+    border: 2px dashed rgba(245, 158, 11, 0.45);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(15, 23, 42, 0.55);
+    transition: all 0.2s ease;
+}
+
+.bulk-drop-zone:hover {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+}
+
+.bulk-drop-zone-icon {
+    font-size: 2rem;
+    margin-bottom: 6px;
+}
+
+.bulk-drop-zone-title {
+    font-weight: 700;
+    color: #f8fafc;
+    font-size: 0.95rem;
+}
+
+.bulk-drop-zone-sub {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+.file-input-hidden {
+    display: none;
+}
+
+.web-qr-img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.cards-grid img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 12px auto 0;
 }
