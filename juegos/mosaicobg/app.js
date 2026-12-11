@@ -237,11 +237,12 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function drawCroppedCell(ctx, img, dx, dy, size, cropX, cropY, zoomRatio) {
         const minSide = Math.min(img.width, img.height);
-        const sSize = Math.max(24, Math.round(minSide * zoomRatio));
+        const ratio = (typeof zoomRatio === 'number' && !isNaN(zoomRatio) && zoomRatio > 0) ? zoomRatio : 0.38;
+        const sSize = Math.max(24, Math.round(minSide * ratio));
         const maxOffsetX = Math.max(0, img.width - sSize);
         const maxOffsetY = Math.max(0, img.height - sSize);
-        const sx = Math.round(maxOffsetX * cropX);
-        const sy = Math.round(maxOffsetY * cropY);
+        const sx = Math.round(maxOffsetX * (cropX ?? 0.5));
+        const sy = Math.round(maxOffsetY * (cropY ?? 0.5));
 
         ctx.save();
         drawRoundRect(ctx, dx, dy, size, size, 10);
@@ -595,8 +596,35 @@ document.addEventListener('DOMContentLoaded', () => {
         // Generar tarjetas
         const gridSize = state.gridSize;
         const sizeNum = { '3x3': 3, '4x4': 4, '5x5': 5 }[gridSize] || 5;
-        const cellSize = isVertical ? Math.round((canvasH - 200) / sizeNum) : Math.round((canvasW - 200) / sizeNum);
         const coords = generateGridCoordinates(gridSize);
+        const totalCells = sizeNum * sizeNum;
+        const gap = 10;
+
+        // Dimensiones del Canvas & Header
+        const HEADER_H = isVertical ? 170 : 100;
+
+        // Cálculo dinámico para centrado exacto de la grilla
+        const maxGridW = canvasW - 120; // 960px max en ancho
+        let maxGridH;
+        let gridStartY;
+
+        if (isVertical) {
+            maxGridH = 1050;
+            gridStartY = HEADER_H + 40;
+        } else {
+            maxGridH = canvasH - HEADER_H - 120;
+            gridStartY = HEADER_H + Math.round((canvasH - HEADER_H - 90) / 2);
+        }
+
+        const maxGridDim = Math.min(maxGridW, maxGridH);
+        const cellSize = Math.floor((maxGridDim - (sizeNum - 1) * gap) / sizeNum);
+        const totalGridW = sizeNum * cellSize + (sizeNum - 1) * gap;
+        const totalGridH = totalGridW;
+
+        const gridStartX = Math.round((canvasW - totalGridW) / 2);
+        if (!isVertical) {
+            gridStartY = HEADER_H + Math.round((canvasH - HEADER_H - 90 - totalGridH) / 2);
+        }
 
         // --- Tarjeta 1: Reto ---
         retoCanvas = document.createElement('canvas');
@@ -622,7 +650,6 @@ document.addEventListener('DOMContentLoaded', () => {
         retoCtx.restore();
 
         // ── Header Bar Superior ──
-        const HEADER_H = isVertical ? 170 : 100;
         retoCtx.fillStyle = 'rgba(12, 26, 36, 0.9)';
         retoCtx.fillRect(0, 0, canvasW, HEADER_H);
 
@@ -706,31 +733,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // ── Área de la Grilla ──
-        let frameX, frameY, frameW, frameH;
-
-        if (isVertical) {
-            frameW = 920;
-            frameH = 920; // Cuadrado 1:1 idéntico al editor
-            frameX = (canvasW - frameW) / 2;
-            frameY = 200;
-        } else {
-            frameW = 500;
-            frameH = 500; // Cuadrado 1:1 idéntico al editor
-            frameX = (canvasW - frameW) / 2;
-            frameY = 118;
-        }
-
-        // Dibujar la grilla de celdas
-        const totalCells = sizeNum * sizeNum;
-
+        // ── Dibujar la grilla de celdas (RETO) ──
         for (let i = 0; i < totalCells; i++) {
             const row = Math.floor(i / sizeNum);
             const col = i % sizeNum;
 
-            // Calcular posición de la celda
-            const cellX = frameX + col * (cellSize + 8) + 4;
-            const cellY = frameY + row * (cellSize + 8) + 4;
+            // Calcular posición exacta de la celda centrada
+            const cellX = gridStartX + col * (cellSize + gap);
+            const cellY = gridStartY + row * (cellSize + gap);
 
             // Obtener la imagen para esta celda
             const imageData = imagesToProcess[i];
@@ -905,8 +915,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = Math.floor(i / sizeNum);
             const col = i % sizeNum;
 
-            const cellX = frameX + col * (cellSize + 8) + 4;
-            const cellY = frameY + row * (cellSize + 8) + 4;
+            const cellX = gridStartX + col * (cellSize + gap);
+            const cellY = gridStartY + row * (cellSize + gap);
 
             const imageData = imagesToProcess[i];
             const coordStr = coords[i] || `?${i + 1}`;
@@ -972,9 +982,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // ── PANEL DE RESPUESTAS POR CUADRÍCULA (SOLUCIONARIO) ──
         if (isVertical) {
-            const panelY = frameY + frameH + 30;
-            const panelW = 920;
-            const panelX = (canvasW - panelW) / 2;
+            const panelY = gridStartY + totalGridH + 30;
+            const panelW = Math.min(canvasW - 80, totalGridW);
+            const panelX = Math.round((canvasW - panelW) / 2);
 
             solucionCtx.save();
             solucionCtx.fillStyle = 'rgba(15, 25, 38, 0.92)';
