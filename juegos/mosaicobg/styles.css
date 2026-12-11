@@ -561,7 +561,9 @@ body {
     }
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 .form-control {
     width: 100%;
@@ -590,13 +592,35 @@ body {
     transition: all 0.2s ease;
 }
 
-.bulk-drop-zone:hover { border-color: #14b8a6; background: rgba(20, 184, 166, 0.08); }
-.bulk-drop-zone-icon { font-size: 2rem; margin-bottom: 6px; }
-.bulk-drop-zone-title { font-weight: 700; color: #f8fafc; font-size: 0.95rem; }
-.bulk-drop-zone-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
-.file-input-hidden { display: none; }
+.bulk-drop-zone:hover {
+    border-color: #14b8a6;
+    background: rgba(20, 184, 166, 0.08);
+}
 
-.btn-primary, .btn-download-all, .btn-download-card {
+.bulk-drop-zone-icon {
+    font-size: 2rem;
+    margin-bottom: 6px;
+}
+
+.bulk-drop-zone-title {
+    font-weight: 700;
+    color: #f8fafc;
+    font-size: 0.95rem;
+}
+
+.bulk-drop-zone-sub {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+.file-input-hidden {
+    display: none;
+}
+
+.btn-primary,
+.btn-download-all,
+.btn-download-card {
     padding: 12px 22px;
     border: none;
     border-radius: 10px;
@@ -607,7 +631,10 @@ body {
     color: #041014;
 }
 
-.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
 
 .btn-secondary {
     padding: 12px 18px;
@@ -626,5 +653,132 @@ body {
     margin-top: 16px;
 }
 
-.cards-grid img { max-width: 100%; height: auto; display: block; margin: 12px auto 0; }
-.web-qr-img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; }
+.cards-grid img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 12px auto 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* FOOTER                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.app-footer.glass-footer {
+    background: rgba(10, 4, 20, 0.94);
+    border: 1px solid rgba(232, 93, 158, 0.25);
+    border-top: 2px solid rgba(255, 209, 0, 0.45);
+    border-radius: 20px;
+    padding: 16px 24px;
+    margin-top: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    width: 100%;
+}
+
+.web-footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+.web-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.web-qr-card {
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.web-qr-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(255, 209, 0, 0.35);
+}
+
+.web-qr-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.web-copy-text {
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.web-copy-text strong {
+    color: #ffd100;
+}
+
+.web-footer-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+}
+
+.web-ig-title {
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 1.05rem;
+    text-shadow: 0 0 12px rgba(255, 209, 0, 0.45);
+}
+
+.web-ig-sub {
+    color: #38bdf8;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.web-footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.web-black-label {
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.web-black-logo {
+    height: 38px;
+    width: auto;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+}
+
+@media (max-width: 640px) {
+    .web-footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 14px;
+    }
+
+    .web-footer-left {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .web-footer-right {
+        align-items: center;
+    }
+}
