@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mosaicForm = document.getElementById('mosaicForm');
     const generateBtn = document.getElementById('generateBtn');
     const regenerateBtn = document.getElementById('regenerateBtn');
+    const resetBtn = document.getElementById('resetBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
     const cardsGrid = document.getElementById('cardsGrid');
@@ -1184,9 +1185,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── 10. EVENT LISTENERS ─────────────────────────────────────────────────
     generateBtn.addEventListener('click', handleGenerate);
+
     regenerateBtn.addEventListener('click', () => {
-        location.reload();
+        // Re-encuadrar aleatoriamente todas las imágenes cargadas sin resetear la lista ni los textos
+        state.bulkImages.forEach(imgData => {
+            imgData.cropX = 0.25 + Math.random() * 0.50;
+            imgData.cropY = 0.25 + Math.random() * 0.50;
+        });
+        handleGenerate();
     });
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (state.bulkImages.length > 0 && !confirm('¿Estás seguro de que deseas limpiar todas las imágenes y respuestas?')) {
+                return;
+            }
+            state.bulkImages = [];
+            const titleInput = document.getElementById('challengeTitleInput');
+            if (titleInput) titleInput.value = '';
+            const bulk1 = document.getElementById('bulkImagesInput');
+            if (bulk1) bulk1.value = '';
+            const bulk2 = document.getElementById('bulkImagesFileInput');
+            if (bulk2) bulk2.value = '';
+            renderBulkImagesPreview();
+            updateGenerateBtnState();
+            resultsSection.classList.add('hidden');
+            generateBtn.classList.remove('hidden');
+            regenerateBtn.classList.add('hidden');
+        });
+    }
 
     downloadAllBtn.addEventListener('click', () => {
         if (!lastRetoDataUrl || !lastSolucionDataUrl) return;
