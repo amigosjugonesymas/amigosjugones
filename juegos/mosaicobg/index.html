@@ -121,29 +121,43 @@
                         </div>
                         <div id="bulkImagesPreview" class="hidden" style="margin-top:16px;"></div>
                         <div class="form-group" style="margin-top:24px;">
-                            <label class="form-label">Formato de Imagen</label>
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+                                <label class="form-label" style="margin:0;display:flex;align-items:center;gap:6px;">
+                                    <span style="color:#ffd100;font-size:0.9rem;">📐</span> Formato de Imagen
+                                </label>
+                                <span style="font-size:0.78rem;color:#94a3b8;font-weight:500;">(elige la proporción para
+                                    tus redes sociales)</span>
+                            </div>
                             <div class="format-options-grid">
                                 <label class="format-option-card active" id="cardOptionSquare">
                                     <input type="radio" name="aspectRatio" value="1:1" checked style="display:none;">
-                                    <span class="format-icon">SQ</span>
-                                    <div class="format-details"><strong>1:1 Cuadrado</strong><span>WhatsApp / Feed
-                                            (1000x1000)</span></div>
+                                    <div class="format-icon-box square-box"></div>
+                                    <div class="format-details">
+                                        <strong>1:1 Cuadrado</strong>
+                                        <span>WhatsApp / Feed (1000x1000)</span>
+                                    </div>
                                 </label>
                                 <label class="format-option-card" id="cardOptionStory">
                                     <input type="radio" name="aspectRatio" value="9:16" style="display:none;">
-                                    <span class="format-icon">VT</span>
-                                    <div class="format-details"><strong>9:16 Vertical</strong><span>Instagram Stories
-                                            (1080x1920)</span></div>
+                                    <div class="format-icon-box story-box">📱</div>
+                                    <div class="format-details">
+                                        <strong>9:16 Vertical</strong>
+                                        <span>Instagram Stories / Reels (1080x1920)</span>
+                                    </div>
                                 </label>
                             </div>
                         </div>
-                        <div class="form-actions" style="display:flex;gap:12px;flex-wrap:wrap;">
-                            <button type="button" id="generateBtn" class="btn-primary" disabled>Generar Mosaico</button>
-                            <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled>🎯
-                                Re-encuadrar y Regenerar</button>
-                            <button type="button" id="resetBtn" class="btn-secondary"
-                                style="background:rgba(239, 68, 68, 0.2);border:1px solid #ef4444;color:#fca5a5;"
-                                title="Borrar todo y reiniciar">🗑️ Limpiar Todo</button>
+                        <div class="form-actions" style="margin-top:24px;display:flex;flex-direction:column;gap:12px;">
+                            <button type="button" id="generateBtn" class="btn-primary btn-generate-main" disabled>✨
+                                Generar Mosaico (Grilla HD)</button>
+                            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                                <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled
+                                    style="flex:1;">🎯 Re-encuadrar y Regenerar</button>
+                                <button type="button" id="resetBtn" class="btn-secondary"
+                                    style="background:rgba(239, 68, 68, 0.15);border:1px solid rgba(239, 68, 68, 0.4);color:#fca5a5;"
+                                    title="Borrar todo y reiniciar">🗑️ Limpiar Todo</button>
+                            </div>
                         </div>
                     </form>
                 </div>
