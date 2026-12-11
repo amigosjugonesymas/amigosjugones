@@ -295,15 +295,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const numbers = '12345'.substring(0, size);
         const coords = [];
 
-        for (let col = 0; col < size; col++) {
-            for (let row = 0; row < size; row++) {
-                coords.push(`${letters[col]}${numbers[row]}`);
+        for (let row = 0; row < size; row++) {
+            for (let col = 0; col < size; col++) {
+                coords.push(`${letters[row]}${numbers[col]}`);
             }
         }
         return coords;
     }
 
-    // ── 7. MANEJO DE CARGA MÚLTIPLE DE IMÁGENES ───────────────────────────────
+    // ── 7. MANEJO DE CARGA MÚLTIPLE DE IMÁGENES Y GESTIÓN DE RESPUESTAS ──────────────────────
     function readFileAsDataURL(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -322,206 +322,167 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Event listeners for bulk image upload
-    bulkDropZone.addEventListener('click', () => bulkImagesFileInput.click());
-    bulkImagesFileInput.addEventListener('change', handleBulkImageSelect);
+    // Event listeners para carga múltiple
+    if (bulkDropZone) {
+        bulkDropZone.addEventListener('click', () => bulkImagesFileInput.click());
+        bulkDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.add('dragover');
+        });
+        bulkDropZone.addEventListener('dragleave', () => {
+            bulkDropZone.classList.remove('dragover');
+        });
+        bulkDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.remove('dragover');
+            handleBulkFiles(e.dataTransfer.files);
+        });
+    }
 
-    bulkDropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.add('dragover');
-    });
-
-    bulkDropZone.addEventListener('dragleave', () => {
-        bulkDropZone.classList.remove('dragover');
-    });
-
-    bulkDropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.remove('dragover');
-        const files = e.dataTransfer.files;
-        handleBulkFiles(files);
-    });
+    if (bulkImagesFileInput) {
+        bulkImagesFileInput.addEventListener('change', (e) => {
+            handleBulkFiles(e.target.files);
+        });
+    }
 
     function handleBulkFiles(files) {
         const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        if (validFiles.length === 0) return;
         handleBulkFilesArray(validFiles);
     }
 
-    function handleBulkImageSelect(e) {
-        handleBulkFilesArray(Array.from(e.target.files));
-    }
+    async function handleBulkFilesArray(files) {
+        const maxFiles = 25; // máximo 5x5
+        const availableSlots = maxFiles - state.bulkImages.length;
+        if (availableSlots <= 0) {
+            alert('Has alcanzado el límite máximo de 25 imágenes.');
+            return;
+        }
 
-    function handleBulkFilesArray(files) {
-        // Limpiar preview anterior
-        bulkImagesPreview.innerHTML = '';
-        state.bulkImages = [];
+        const filesToProcess = files.slice(0, availableSlots);
 
-        // Procesar cada archivo
-        const maxFiles = 25; // 5x5 máximo
-        const processed = files.slice(0, maxFiles);
+        for (let i = 0; i < filesToProcess.length; i++) {
+            const file = filesToProcess[i];
+            try {
+                const dataURL = await readFileAsDataURL(file);
+                const img = await loadImageFromURL(dataURL);
+                if (img) {
+                    const rawName = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
+                    const cleanAnswer = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                    const cropX = 0.22 + Math.random() * 0.36;
+                    const cropY = 0.22 + Math.random() * 0.36;
 
-        processed.forEach((file, index) => {
-            readFileAsDataURL(file).then((dataURL) => {
-                loadImageFromURL(dataURL).then((img) => {
-                    if (img) {
-                        // Generar label por defecto (nombre sin extensión)
-                        const name = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
-                        const label = name.charAt(0).toUpperCase() + name.slice(1);
-
-                        // Inicializar cropX/cropY aleatorios en zona central segura
-                        const cropX = 0.22 + Math.random() * 0.36; // 0.22 a 0.78
-                        const cropY = 0.22 + Math.random() * 0.36;
-
-                        state.bulkImages.push({
-                            file,
-                            img,
-                            label,
-                            cropX,
-                            cropY,
-                            index
-                        });
-
-                        // Agregar al preview
-                        addBulkImageToPreview({
-                            file,
-                            img,
-                            label,
-                            cropX,
-                            cropY,
-                            index
-                        });
-                    }
-                });
-            });
-        });
-
-        // Habilitar generar si tenemos suficientes imágenes
-        updateGenerateBtnState();
-    }
-
-    function addBulkImageToPreview(imageData) {
-        const div = document.createElement('div');
-        div.className = 'preview-step-card';
-        div.style.cssText = `
-      background: rgba(20, 184, 166, 0.1);
-      border: 1px solid var(--border-teal);
-      border-radius: var(--radius-md);
-      padding: 8px;
-      margin: 4px 0;
-      color: var(--text-main);
-      font-size: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    `;
-
-        div.innerHTML = `
-      <span>${imageData.label || `Imagen ${imageData.index + 1}`}</span>
-      <div>
-        <button class="re-encuadrar-btn" data-index="${imageData.index}">Re-encuadrar</button>
-        <button class="remove-image-btn" data-index="${imageData.index}">Quitar</button>
-      </div>
-    `;
-
-        bulkImagesPreview.appendChild(div);
-
-        // Agregar event listeners a los botones recién creados
-        const reEncuadrarBtn = div.querySelector('.re-encuadrar-btn');
-        if (reEncuadrarBtn) {
-            reEncuadrarBtn.addEventListener('click', () => {
-                const imageData = state.bulkImages.find(i => i.index === parseInt(reEncuadrarBtn.dataset.index));
-                if (imageData) {
-                    // Randomizar nuevo cropX/cropY en zona central segura
-                    imageData.cropX = 0.22 + Math.random() * 0.36;
-                    imageData.cropY = 0.22 + Math.random() * 0.36;
-                    // Actualizar vista (podríamos mostrar un preview pequeño)
-                    alert('Recorte re-encuadrado aleatoriamente');
+                    state.bulkImages.push({
+                        file,
+                        img,
+                        dataURL,
+                        label: cleanAnswer,
+                        answer: cleanAnswer,
+                        cropX,
+                        cropY,
+                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
+                    });
                 }
-            });
+            } catch (err) {
+                console.error('Error al cargar imagen:', file.name, err);
+            }
         }
 
-        const removeBtn = div.querySelector('.remove-image-btn');
-        if (removeBtn) {
-            removeBtn.addEventListener('click', () => {
-                // Remover de state
-                state.bulkImages = state.bulkImages.filter(i => i.index !== parseInt(removeBtn.dataset.index));
-                // Remover del DOM
-                div.remove();
-                // Actualizar preview
-                renderBulkImagesPreview();
-                updateGenerateBtnState();
-            });
-        }
+        renderBulkImagesPreview();
+        updateGenerateBtnState();
     }
 
     function renderBulkImagesPreview() {
-        bulkImagesPreview.innerHTML = '';
+        if (!bulkImagesPreview) return;
+
+        if (state.bulkImages.length === 0) {
+            bulkImagesPreview.classList.add('hidden');
+            bulkImagesPreview.innerHTML = '';
+            return;
+        }
+
+        bulkImagesPreview.classList.remove('hidden');
+
+        const coords = generateGridCoordinates(state.gridSize);
+        const reqCount = { '3x3': 9, '4x4': 16, '5x5': 25 }[state.gridSize] || 9;
+        const currentCount = state.bulkImages.length;
+        const isReady = currentCount >= reqCount;
+
+        let html = `
+            <div class="bulk-preview-panel">
+                <div class="bulk-preview-header">
+                    <span class="bulk-preview-title">🖼️ Lista de Respuestas por Casilla</span>
+                    <span class="bulk-preview-counter ${isReady ? 'ready' : ''}">
+                        ${currentCount} / ${reqCount} imágenes ${isReady ? '✓ Completo' : `(faltan ${reqCount - currentCount})`}
+                    </span>
+                </div>
+                <div class="bulk-preview-desc">
+                    Cada foto se asigna automáticamente a una casilla (${coords.slice(0, reqCount).join(', ')}).
+                    <strong>Verifica o edita el nombre/respuesta</strong> que aparecerá en la tarjeta de soluciones.
+                </div>
+                <div class="bulk-preview-list">
+        `;
+
         state.bulkImages.forEach((imageData, index) => {
-            const div = document.createElement('div');
-            div.className = 'preview-step-card';
-            div.style.cssText = `
-        background: rgba(20, 184, 166, 0.1);
-        border: 1px solid var(--border-teal);
-        border-radius: var(--radius-md);
-        padding: 8px;
-        margin: 4px 0;
-        color: var(--text-main);
-        font-size: 0.75rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      `;
+            const coordLabel = coords[index] || `Ext ${index + 1}`;
+            const answerValue = (imageData.answer !== undefined ? imageData.answer : imageData.label || '').replace(/"/g, '"');
 
-            div.innerHTML = `
-        <span>${imageData.label || `Imagen ${index + 1}`}</span>
-        <div>
-          <button class="re-encuadrar-btn" data-index="${imageData.index}">Re-encuadrar</button>
-          <button class="remove-image-btn" data-index="${imageData.index}">Quitar</button>
-        </div>
-        <input type="text" class="mosaic-answer-input" data-idx="${index}" placeholder="Nombre / respuesta (ej. Matrix)" value="${(imageData.answer || '').replace(/"/g, '"')}">`;
-
-            bulkImagesPreview.appendChild(div);
-
-            const input = div.querySelector('.mosaic-answer-input');
-            if (input) {
-                input.addEventListener('input', (e) => {
-                    state.bulkImages[index].answer = e.target.value;
-                });
-            }
+            html += `
+                <div class="mosaic-image-row" data-id="${imageData.id}">
+                    <div class="mosaic-coord-badge">${coordLabel}</div>
+                    <div class="mosaic-thumb-wrap">
+                        <img src="${imageData.dataURL || imageData.img.src}" class="mosaic-thumb-img" alt="${coordLabel}">
+                    </div>
+                    <div class="mosaic-input-wrap">
+                        <label class="mosaic-input-label">Respuesta para ${coordLabel}:</label>
+                        <input type="text" class="mosaic-answer-field" data-idx="${index}" placeholder="Ej. Thor / Película" value="${answerValue}">
+                    </div>
+                    <div class="mosaic-row-actions">
+                        <button type="button" class="btn-mosaic-reencuadrar" data-idx="${index}" title="Cambiar encuadre central">🎯 Re-encuadrar</button>
+                        <button type="button" class="btn-mosaic-remove" data-idx="${index}" title="Eliminar foto">🗑️ Quitar</button>
+                    </div>
+                </div>
+            `;
         });
 
-        // Re-agregar event listeners
-        setupBulkImageButtons();
-        updateGenerateBtnState();
-    }
+        html += `
+                </div>
+            </div>
+        `;
 
-    function setupBulkImageButtons() {
-        const reEncuadrarBtns = document.querySelectorAll('.re-encuadrar-btn');
-        reEncuadrarBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const index = parseInt(btn.dataset.index);
-                const imageData = state.bulkImages.find(i => i.index === index);
-                if (imageData) {
-                    imageData.cropX = 0.22 + Math.random() * 0.36;
-                    imageData.cropY = 0.22 + Math.random() * 0.36;
-                    alert('Recorte re-encuadrado aleatoriamente');
+        bulkImagesPreview.innerHTML = html;
+
+        // Event Listeners para inputs de respuesta
+        const answerInputs = bulkImagesPreview.querySelectorAll('.mosaic-answer-field');
+        answerInputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                const idx = parseInt(e.target.dataset.idx);
+                if (state.bulkImages[idx]) {
+                    state.bulkImages[idx].answer = e.target.value;
                 }
             });
         });
 
-        const removeBtns = document.querySelectorAll('.remove-image-btn');
+        // Event Listeners para re-encuadrar
+        const reEncuadrarBtns = bulkImagesPreview.querySelectorAll('.btn-mosaic-reencuadrar');
+        reEncuadrarBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                if (state.bulkImages[idx]) {
+                    state.bulkImages[idx].cropX = 0.20 + Math.random() * 0.40;
+                    state.bulkImages[idx].cropY = 0.20 + Math.random() * 0.40;
+                    btn.textContent = '✓ Re-encuadrado';
+                    setTimeout(() => { btn.textContent = '🎯 Re-encuadrar'; }, 1500);
+                }
+            });
+        });
+
+        // Event Listeners para quitar imagen
+        const removeBtns = bulkImagesPreview.querySelectorAll('.btn-mosaic-remove');
         removeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const index = parseInt(btn.dataset.index);
-                state.bulkImages = state.bulkImages.filter(i => i.index !== index);
-                // Remover del DOM - encontrar y remover
-                const previewDivs = bulkImagesPreview.querySelectorAll('.preview-step-card');
-                previewDivs.forEach(div => {
-                    const innerIndex = parseInt(div.querySelector('.re-encuadrar-btn').dataset.index);
-                    if (innerIndex === index) {
-                        div.remove();
-                    }
-                });
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                state.bulkImages.splice(idx, 1);
                 renderBulkImagesPreview();
                 updateGenerateBtnState();
             });
@@ -532,7 +493,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateGenerateBtnState() {
         const hasCreatorName = creatorNameInput && creatorNameInput.value.trim().length > 0;
         const hasCreatorIg = creatorIgInput && creatorIgInput.value.trim().length > 0;
-        const hasEnoughImages = state.bulkImages.length >= (state.gridSize === '5x5' ? 25 : state.gridSize === '4x4' ? 16 : 9);
+        const reqCount = { '3x3': 9, '4x4': 16, '5x5': 25 }[state.gridSize] || 9;
+        const hasEnoughImages = state.bulkImages.length >= reqCount;
 
         if (generateBtn) {
             if (hasCreatorName && hasCreatorIg && hasEnoughImages) {
@@ -545,12 +507,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Event listeners for grid size and crop zoom
+    // Event listeners para tamaño de grilla, zoom y aspect ratio
     gridSizeOptions.forEach(opt => {
         opt.addEventListener('click', () => {
             gridSizeOptions.forEach(o => o.classList.remove('active'));
             opt.classList.add('active');
             state.gridSize = opt.dataset.size;
+            renderBulkImagesPreview();
             updateGenerateBtnState();
         });
     });
@@ -787,14 +750,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
             }
 
-            // Agregar etiqueta de coordenada A1, A2, etc.
+            // Badge de coordenada en celda de reto (arriba a la izquierda)
+            const badgeW = 32;
+            const badgeH = 22;
+            retoCtx.save();
+            retoCtx.fillStyle = 'rgba(10, 20, 30, 0.82)';
+            retoCtx.fillRect(cellX + 4, cellY + 4, badgeW, badgeH);
+            retoCtx.strokeStyle = '#14b8a6';
+            retoCtx.lineWidth = 1.5;
+            retoCtx.strokeRect(cellX + 4, cellY + 4, badgeW, badgeH);
             retoCtx.fillStyle = '#14b8a6';
-            retoCtx.font = '700 10px "Outfit", sans-serif';
+            retoCtx.font = '900 12px "Outfit", sans-serif';
             retoCtx.textAlign = 'center';
-            retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + 16);
+            retoCtx.fillText(coords[i] || '?', cellX + 4 + badgeW / 2, cellY + 4 + 15);
+            retoCtx.restore();
         }
 
-        // ── Badge y Footer ──
+        // ── Badge y Footer Reto ──
         drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
         drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
 
@@ -807,7 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
         solucionCanvas.height = canvasH;
         const solucionCtx = solucionCanvas.getContext('2d');
 
-        // Fondo Cyberpunk Dark Gradient (azul marino)
+        // Fondo Cyberpunk Dark Gradient
         solucionCtx.fillStyle = '#0d1a28';
         solucionCtx.fillRect(0, 0, canvasW, canvasH);
 
@@ -824,14 +796,13 @@ document.addEventListener('DOMContentLoaded', () => {
         solucionCtx.fill();
         solucionCtx.restore();
 
-        // ── Header Bar Superior ──
+        // ── Header Bar Superior Solución ──
         solucionCtx.fillStyle = 'rgba(15, 30, 44, 0.9)';
         solucionCtx.fillRect(0, 0, canvasW, HEADER_H);
 
         solucionCtx.fillStyle = '#f59e0b';
         solucionCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
 
-        // Título y Logo del Header
         if (isVertical) {
             const logoSize = 130;
             const gapX = 20;
@@ -867,7 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
             solucionCtx.fillStyle = aTitleGrad;
             solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
             solucionCtx.shadowBlur = 14;
-            solucionCtx.fillText('CONCEPTO x5', textX, centerY - 6);
+            solucionCtx.fillText('MOSAICO BG', textX, centerY - 6);
             solucionCtx.restore();
 
             solucionCtx.save();
@@ -900,13 +871,13 @@ document.addEventListener('DOMContentLoaded', () => {
             solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
             solucionCtx.shadowBlur = 12;
             solucionCtx.font = '900 40px "Outfit", sans-serif';
-            solucionCtx.fillText('CONCEPTO x5', titleX, titleY);
+            solucionCtx.fillText('MOSAICO BG', titleX, titleY);
             solucionCtx.restore();
 
             solucionCtx.save();
             solucionCtx.fillStyle = '#f59e0b';
             solucionCtx.font = '700 15px "Outfit", sans-serif';
-            solucionCtx.fillText('Grilla de Fragmentos Ocultos', titleX, titleY + 22);
+            solucionCtx.fillText('🏆 Solución Revelada', titleX, titleY + 22);
             solucionCtx.restore();
 
             if (challengeTitle) {
@@ -918,8 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // ── Composición de las imágenes en la tarjeta de solución ──
-        // Mostrar las imágenes completas (cover) en los mismos positions
+        // ── Composición de la Grilla Revelada en Solución ──
         for (let i = 0; i < totalCells; i++) {
             const row = Math.floor(i / sizeNum);
             const col = i % sizeNum;
@@ -928,23 +898,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const cellY = frameY + row * (cellSize + 8) + 4;
 
             const imageData = imagesToProcess[i];
-            const cropX = imageData ? imageData.cropX : 0.5;
-            const cropY = imageData ? imageData.cropY : 0.5;
+            const coordStr = coords[i] || `?${i + 1}`;
+            const answerStr = imageData ? ((imageData.answer || imageData.label || '').trim() || coordStr) : coordStr;
 
-            // Dibujar la imagen completa (cover) en lugar del recorte
-            if (imageData && imageData.img.complete) {
-                // Dibujar imagen cover centrada
-                const imgSize = Math.min(cellSize * 0.8, 180);
-                const imgX = cellX + (cellSize - imgSize) / 2;
-                const imgY = cellY + (cellSize - imgSize) / 2;
+            if (imageData && imageData.img && imageData.img.complete) {
+                const imgSize = cellSize;
+                const imgX = cellX;
+                const imgY = cellY;
 
-                // Usar drawImage con las coordenadas de recorte normalizadas pero mostrando más
                 solucionCtx.save();
                 solucionCtx.beginPath();
-                solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 12);
+                solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 8);
                 solucionCtx.clip();
 
-                // Calcular offsets para cover
                 const sSize = Math.max(24, Math.round(Math.min(imageData.img.width, imageData.img.height) * 1.0));
                 const sx = Math.max(0, (imageData.img.width - sSize) / 2);
                 const sy = Math.max(0, (imageData.img.height - sSize) / 2);
@@ -952,60 +918,104 @@ document.addEventListener('DOMContentLoaded', () => {
                 solucionCtx.drawImage(imageData.img, sx, sy, sSize, sSize, imgX, imgY, imgSize, imgSize);
                 solucionCtx.restore();
 
-                // Borde neón alrededor de la imagen
+                // Borde dorado
                 solucionCtx.save();
-                solucionCtx.strokeStyle = '#f59e0b';
-                solucionCtx.lineWidth = 3;
-                solucionCtx.roundRect(imgX - 2, imgY - 2, imgSize + 4, imgSize + 4, 14);
+                solucionCtx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+                solucionCtx.lineWidth = 2;
+                solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 8);
                 solucionCtx.stroke();
                 solucionCtx.restore();
 
-                // Banda inferior con el nombre/respuesta de la imagen
-                const respTxt = ((imageData.answer || imageData.label || '').trim() || ('Casilla ' + (coords[i] || (i + 1)))).slice(0, 22);
-                const barH = Math.max(20, Math.round(imgSize * 0.22));
-                solucionCtx.fillStyle = 'rgba(10, 16, 28, 0.88)';
+                // Banda inferior con respuesta
+                const barH = Math.max(22, Math.round(imgSize * 0.24));
+                solucionCtx.fillStyle = 'rgba(10, 16, 28, 0.92)';
                 solucionCtx.fillRect(imgX, imgY + imgSize - barH, imgSize, barH);
+
                 solucionCtx.fillStyle = '#fde047';
-                solucionCtx.font = `800 ${Math.max(10, Math.min(14, Math.round(barH * 0.55)))}px "Outfit", sans-serif`;
+                solucionCtx.font = `800 ${Math.max(10, Math.min(13, Math.round(barH * 0.52)))}px "Outfit", sans-serif`;
                 solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(respTxt, imgX + imgSize / 2, imgY + imgSize - Math.round(barH * 0.28));
+                solucionCtx.fillText(`${coordStr}: ${answerStr}`.slice(0, 20), imgX + imgSize / 2, imgY + imgSize - Math.round(barH * 0.28));
             } else {
-                // Celda vacía
                 solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';
                 solucionCtx.fillRect(cellX, cellY, cellSize, cellSize);
 
-                // Agregar coordenada
-                solucionCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                solucionCtx.fillStyle = '#f59e0b';
                 solucionCtx.font = '700 12px "Outfit", sans-serif';
                 solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+                solucionCtx.fillText(coordStr, cellX + cellSize / 2, cellY + cellSize / 2 + 4);
             }
 
-            // Agregar etiqueta de coordenada
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 10px "Outfit", sans-serif';
+            // Badge superior izquierdo en la celda revelada
+            solucionCtx.save();
+            solucionCtx.fillStyle = 'rgba(10, 20, 30, 0.88)';
+            solucionCtx.fillRect(cellX + 4, cellY + 4, 32, 20);
+            solucionCtx.strokeStyle = '#f59e0b';
+            solucionCtx.lineWidth = 1.5;
+            solucionCtx.strokeRect(cellX + 4, cellY + 4, 32, 20);
+            solucionCtx.fillStyle = '#fde047';
+            solucionCtx.font = '900 11px "Outfit", sans-serif';
             solucionCtx.textAlign = 'center';
-            solucionCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + 16);
+            solucionCtx.fillText(coordStr, cellX + 4 + 16, cellY + 4 + 14);
+            solucionCtx.restore();
         }
 
-        // ── Mostrar palabra secreta o mensaje ──
-        // Para MosaicoBG no usamos word mask, solo un mensaje genérico
-        const wordMaskY = isVertical ? 1650 : 737;
-
+        // ── PANEL DE RESPUESTAS POR CUADRÍCULA (SOLUCIONARIO) ──
         if (isVertical) {
+            const panelY = frameY + frameH + 30;
+            const panelW = 920;
+            const panelX = (canvasW - panelW) / 2;
+
+            solucionCtx.save();
+            solucionCtx.fillStyle = 'rgba(15, 25, 38, 0.92)';
+            solucionCtx.fillRect(panelX, panelY, panelW, 450);
+            solucionCtx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+            solucionCtx.lineWidth = 2;
+            solucionCtx.roundRect(panelX, panelY, panelW, 450, 14);
+            solucionCtx.stroke();
+
+            // Título del panel
             solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '900 32px "Outfit", sans-serif';
+            solucionCtx.font = '900 24px "Outfit", sans-serif';
             solucionCtx.textAlign = 'center';
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 10;
-            solucionCtx.fillText('¡Solución del Mosaico!', canvasW / 2, wordMaskY + 20);
-        } else {
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '900 28px "Outfit", sans-serif';
-            solucionCtx.textAlign = 'center';
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.5)';
             solucionCtx.shadowBlur = 8;
-            solucionCtx.fillText('¡Solución del Mosaico!', canvasW / 2, wordMaskY + 20);
+            solucionCtx.fillText('📋 RESPUESTAS OFICIALES POR CASILLA', canvasW / 2, panelY + 40);
+            solucionCtx.restore();
+
+            // Columnas de respuestas (2 o 3 columnas según totalCells)
+            const numCols = totalCells > 16 ? 3 : (totalCells > 9 ? 2 : 2);
+            const itemsPerCol = Math.ceil(totalCells / numCols);
+            const colW = (panelW - 40) / numCols;
+
+            for (let i = 0; i < totalCells; i++) {
+                const colIdx = Math.floor(i / itemsPerCol);
+                const rowIdx = i % itemsPerCol;
+
+                const itemX = panelX + 20 + colIdx * colW;
+                const itemY = panelY + 70 + rowIdx * 32;
+
+                const imageData = imagesToProcess[i];
+                const cName = coords[i] || `?${i + 1}`;
+                const aName = imageData ? ((imageData.answer || imageData.label || '').trim() || 'Sin especificar') : 'Vacío';
+
+                // Badge casilla
+                solucionCtx.save();
+                solucionCtx.fillStyle = '#f59e0b';
+                solucionCtx.fillRect(itemX, itemY, 34, 22);
+                solucionCtx.fillStyle = '#0a101a';
+                solucionCtx.font = '900 12px "Outfit", sans-serif';
+                solucionCtx.textAlign = 'center';
+                solucionCtx.fillText(cName, itemX + 17, itemY + 15);
+                solucionCtx.restore();
+
+                // Texto respuesta
+                solucionCtx.save();
+                solucionCtx.fillStyle = '#ffffff';
+                solucionCtx.font = '600 15px "Outfit", sans-serif';
+                solucionCtx.textAlign = 'left';
+                solucionCtx.fillText(aName.slice(0, 22), itemX + 42, itemY + 16);
+                solucionCtx.restore();
+            }
         }
 
         // ── Badge y Footer ──
@@ -1062,6 +1072,68 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.click();
             });
         });
+    }
+
+    // ── Funciones auxiliares de pie de tarjeta de marca y creador ──
+    function drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio = '1:1') {
+        const isV = aspectRatio === '9:16';
+        const badgeH = isV ? 70 : 45;
+        const badgeY = isV ? canvasH - 40 : canvasH - badgeH - 20;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(20, 184, 166, 0.85)';
+        ctx.fillRect(20, badgeY, 210, badgeH);
+        ctx.fillStyle = '#14b8a6';
+        ctx.fillRect(24, badgeY + 4, 202, badgeH - 8);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isV ? '700 13px "Outfit", sans-serif' : '700 11px "Outfit", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Creado por:', 28, badgeY + (isV ? 22 : 18));
+
+        const creatorName = creatorNameInput ? creatorNameInput.value.trim() : 'Anónimo';
+        const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+        const dispText = creatorIg || creatorName;
+        ctx.font = isV ? '800 15px "Outfit", sans-serif' : '800 13px "Outfit", sans-serif';
+        ctx.fillText(dispText.slice(0, 20), 28, badgeY + (isV ? 48 : 36));
+        ctx.restore();
+    }
+
+    function drawCardFooter(ctx, canvasW = 1000, canvasH = 1000, aspectRatio = '1:1') {
+        const isV = aspectRatio === '9:16';
+        const FOOTER_H = isV ? 120 : 80;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(12, 26, 36, 0.95)';
+        ctx.fillRect(0, canvasH - FOOTER_H, canvasW, FOOTER_H);
+
+        ctx.fillStyle = '#14b8a6';
+        ctx.fillRect(0, canvasH - FOOTER_H, canvasW, 2);
+
+        if (brandQRImg && brandQRImg.complete && brandQRImg.naturalWidth > 0) {
+            const qrX = 20;
+            const qrY = canvasH - FOOTER_H + 15;
+            const qrSize = isV ? 45 : 35;
+            ctx.shadowColor = 'rgba(20, 184, 166, 0.45)';
+            ctx.shadowBlur = 10;
+            ctx.drawImage(brandQRImg, qrX, qrY, qrSize, qrSize);
+        }
+
+        ctx.fillStyle = '#14b8a6';
+        ctx.font = isV ? '700 15px "Outfit", sans-serif' : '700 13px "Outfit", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('AMIGOS JUGONES', 75, canvasH - FOOTER_H + (isV ? 35 : 25));
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = isV ? '500 12px "Outfit", sans-serif' : '500 10px "Outfit", sans-serif';
+        ctx.fillText('MosaicoBG — Grilla de Fragmentos Ocultos', 75, canvasH - FOOTER_H + (isV ? 58 : 45));
+
+        if (brandBlackLogoImg && brandBlackLogoImg.complete && brandBlackLogoImg.naturalWidth > 0) {
+            const bLogoW = isV ? 100 : 80;
+            const bLogoH = isV ? 30 : 24;
+            ctx.drawImage(brandBlackLogoImg, canvasW - bLogoW - 20, canvasH - FOOTER_H + 20, bLogoW, bLogoH);
+        }
+        ctx.restore();
     }
 
     // Función auxiliar para generar imágenes placeholder

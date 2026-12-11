@@ -470,7 +470,191 @@ body {
     margin-top: 4px;
 }
 
-/* ── Steps (for grid preview) ── */
+/* ── Panel de Lista de Imágenes y Respuestas Mosaico ── */
+.bulk-preview-panel {
+    background: rgba(13, 27, 36, 0.7);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.bulk-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bulk-preview-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bulk-preview-counter {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(20, 184, 166, 0.2);
+    color: #14b8a6;
+    border: 1px solid rgba(20, 184, 166, 0.4);
+}
+
+.bulk-preview-counter.ready {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.5);
+}
+
+.bulk-preview-desc {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+.bulk-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.mosaic-image-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(18, 30, 42, 0.85);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mosaic-image-row:hover {
+    border-color: #14b8a6;
+    background: rgba(24, 40, 56, 0.95);
+}
+
+.mosaic-coord-badge {
+    background: linear-gradient(135deg, #14b8a6, #06b6d4);
+    color: #041017;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    min-width: 38px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
+    letter-spacing: 0.5px;
+}
+
+.mosaic-thumb-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mosaic-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mosaic-input-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 140px;
+}
+
+.mosaic-input-label {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.mosaic-answer-field {
+    width: 100%;
+    background: rgba(10, 16, 24, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 5px;
+    padding: 6px 10px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.mosaic-answer-field:focus {
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.25);
+}
+
+.mosaic-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-mosaic-reencuadrar {
+    background: rgba(6, 182, 212, 0.15);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    color: #06b6d4;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-mosaic-reencuadrar:hover {
+    background: #06b6d4;
+    color: #041017;
+}
+
+.btn-mosaic-remove {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-mosaic-remove:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+/* ── Steps (compatibilidad) ── */
 .preview-step-card {
     background: rgba(24, 14, 46, 0.6);
     border: 1px solid var(--border-subtle);
@@ -479,11 +663,6 @@ body {
     text-align: center;
     color: var(--text-main);
     transition: var(--transition);
-}
-
-.preview-step-card:hover {
-    border-color: var(--border-neon);
-    background: rgba(24, 14, 46, 0.85);
 }
 
 /* ── Cell Grids (for solution card) ── */

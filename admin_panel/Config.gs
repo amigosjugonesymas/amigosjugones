@@ -10,7 +10,7 @@ const ADMIN_CONFIG = {
   APP_TITLE: "Amigos Jugones — Consola Maestra de Administración",
 
   // Token Secreto de Seguridad (Compartido entre Apps Script, Lunara y el Administrador)
-  ADMIN_SECRET_TOKEN: "AJ_SECRET_ADMIN_TOKEN_2026_XYZ",
+  ADMIN_SECRET_TOKEN: "68Ao2PgbYiXN4wsPrT80Qy6NICbHvvRq-og8ed3CdadEoRvs",
 
   // ID de la Carpeta Central 'PAGINA WEB' en Google Drive
   DRIVE_FOLDER_ID: "1sVdmSlz5-y8sR8J52Bp-lnUuyy3aKkOU",
@@ -31,5 +31,5 @@ const ADMIN_CONFIG = {
   BACKEND_API_URL: "https://amigosjugones.onrender.com/api",
 
   // URL del Orquestador Oficial (API Serverless de Capturas y Juegos Diarios)
-  ORQUESTADOR_URL: "https://script.google.com/macros/s/AKfycbzYRXiS0j2gBLGDVKexjz_ke7GCSLrD_H9DCVPvPn4FewukHYzHInLOM7Yknsa8f5oyLQ/exec"
+  ORQUESTADOR_URL: "https://script.google.com/macros/s/AKfycbz6vJ1dFkO_cRraTawHIP8BHLz9K1rANhomSWdxCCoU4XYUBKga9Y2jUfhkH97G4M2AVQ/exec"
 };
