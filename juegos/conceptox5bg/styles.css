@@ -779,12 +779,6 @@ body {
     display: none;
 }
 
-.web-qr-img {
-    width: 72px;
-    height: 72px;
-    object-fit: contain;
-    border-radius: 8px;
-}
 
 .cards-grid img {
     max-width: 100%;
