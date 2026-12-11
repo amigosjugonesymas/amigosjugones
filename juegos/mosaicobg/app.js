@@ -939,23 +939,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 solucionCtx.drawImage(imageData.img, sx, sy, sSize, sSize, imgX, imgY, imgSize, imgSize);
                 solucionCtx.restore();
 
-                // Borde dorado
+                // Borde dorado de celda revelada
                 solucionCtx.save();
-                solucionCtx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
-                solucionCtx.lineWidth = 2;
+                solucionCtx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+                solucionCtx.lineWidth = 3;
                 solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 8);
                 solucionCtx.stroke();
                 solucionCtx.restore();
-
-                // Banda inferior con respuesta
-                const barH = Math.max(22, Math.round(imgSize * 0.24));
-                solucionCtx.fillStyle = 'rgba(10, 16, 28, 0.92)';
-                solucionCtx.fillRect(imgX, imgY + imgSize - barH, imgSize, barH);
-
-                solucionCtx.fillStyle = '#fde047';
-                solucionCtx.font = `800 ${Math.max(10, Math.min(13, Math.round(barH * 0.52)))}px "Outfit", sans-serif`;
-                solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(`${coordStr}: ${answerStr}`.slice(0, 20), imgX + imgSize / 2, imgY + imgSize - Math.round(barH * 0.28));
             } else {
                 solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';
                 solucionCtx.fillRect(cellX, cellY, cellSize, cellSize);
