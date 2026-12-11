@@ -220,6 +220,10 @@ body {
     color: var(--text-dim);
 }
 
+.form-group {
+    margin-bottom: 20px;
+}
+
 .form-label {
     display: block;
     font-size: 0.9rem;
