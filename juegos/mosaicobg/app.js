@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bulkImages: [], // {file, img, label, cropX, cropY}
         aspectRatio: '1:1',
         gridSize: '5x5',
-        cropZoom: '0.38', // Fácil/Medio/Difícil
+        cropZoom: '0.18', // Fácil/Medio/Difícil
         generatedResults: []
     };
 
@@ -237,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function drawCroppedCell(ctx, img, dx, dy, size, cropX, cropY, zoomRatio) {
         const minSide = Math.min(img.width, img.height);
-        const ratio = (typeof zoomRatio === 'number' && !isNaN(zoomRatio) && zoomRatio > 0) ? zoomRatio : 0.38;
+        const ratio = (typeof zoomRatio === 'number' && !isNaN(zoomRatio) && zoomRatio > 0) ? zoomRatio : 0.18;
         const sSize = Math.max(24, Math.round(minSide * ratio));
         const maxOffsetX = Math.max(0, img.width - sSize);
         const maxOffsetY = Math.max(0, img.height - sSize);
