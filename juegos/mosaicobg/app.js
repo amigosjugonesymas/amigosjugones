@@ -305,6 +305,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return coords;
     }
 
+    // ── 6b. FUNCIÓN: generar Texto de Plantilla para Compartir ───────────────
+    function generateShareTemplateText(gridSize, title, creatorName, creatorIg) {
+        const titleText = (title && title.trim()) ? title.trim() : '¿Qué juego de mesa es?';
+        const coords = generateGridCoordinates(gridSize);
+
+        let creatorStr = (creatorName || '').trim();
+        if (creatorIg && creatorIg.trim()) {
+            const cleanIg = creatorIg.trim().replace(/^@+/, '');
+            creatorStr += creatorStr ? ` (@${cleanIg})` : `@${cleanIg}`;
+        }
+        if (!creatorStr) creatorStr = 'Amigos Jugones';
+
+        let text = `🧩 *¡DESAFÍO MOSAICO JUGÓN!* 🧩\n\n`;
+        text += `*${titleText.toUpperCase()}*\n\n`;
+        coords.forEach(coord => {
+            text += `${coord}:\n`;
+        });
+        text += `\nDesafío creado por ${creatorStr}\n`;
+        text += `\n💡 *¿Cómo responder?*\nEn cada casilla debes agregar el juego que crees que es y tu nick en el grupo.`;
+
+        return text;
+    }
+
     // ── 7. MANEJO DE CARGA MÚLTIPLE DE IMÁGENES Y GESTIÓN DE RESPUESTAS ──────────────────────
     function readFileAsDataURL(file) {
         return new Promise((resolve, reject) => {
@@ -892,6 +915,12 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
 
+        // Generar y colocar plantilla de texto compartible
+        const challengeTextarea = document.getElementById('challengeTextarea');
+        if (challengeTextarea) {
+            challengeTextarea.value = generateShareTemplateText(gridSize, challengeTitle, cName, cIg);
+        }
+
         // Agregar event listeners a los botones de descarga
         setupDownloadButtons();
 
@@ -1306,4 +1335,35 @@ document.addEventListener('DOMContentLoaded', () => {
         link2.href = lastSolucionDataUrl;
         link2.click();
     });
+
+    // Copiar plantilla de texto al portapapeles
+    const copyTemplateBtn = document.getElementById('copyTemplateBtn');
+    if (copyTemplateBtn) {
+        copyTemplateBtn.addEventListener('click', async () => {
+            const challengeTextarea = document.getElementById('challengeTextarea');
+            if (!challengeTextarea || !challengeTextarea.value) return;
+
+            try {
+                await navigator.clipboard.writeText(challengeTextarea.value);
+                const originalText = copyTemplateBtn.innerHTML;
+                copyTemplateBtn.innerHTML = '✓ ¡Copiado al Portapapeles!';
+                copyTemplateBtn.style.background = '#22c55e';
+                copyTemplateBtn.style.color = '#fff';
+                setTimeout(() => {
+                    copyTemplateBtn.innerHTML = originalText;
+                    copyTemplateBtn.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    copyTemplateBtn.style.color = '#000';
+                }, 2000);
+            } catch (err) {
+                // Fallback de copiado si clipboard API no está disponible
+                challengeTextarea.select();
+                document.execCommand('copy');
+                const originalText = copyTemplateBtn.innerHTML;
+                copyTemplateBtn.innerHTML = '✓ ¡Copiado!';
+                setTimeout(() => {
+                    copyTemplateBtn.innerHTML = originalText;
+                }, 2000);
+            }
+        });
+    }
 });

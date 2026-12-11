@@ -156,11 +156,32 @@
                 <div class="results-header">
                     <div>
                         <h2>Mosaico Generado</h2>
-                        <p class="section-subtitle">Descarga las imagenes listas para compartir.</p>
+                        <p class="section-subtitle">Descarga las imágenes listas para compartir.</p>
                     </div>
                     <button id="downloadAllBtn" class="btn-download-all">Descargar Ambas Tarjetas (PNG)</button>
                 </div>
                 <div id="cardsGrid" class="cards-grid"></div>
+                <div class="card-glass text-template-card" style="margin-top:24px;">
+                    <div
+                        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <h3
+                                style="margin:0;color:#ffd100;font-size:1.15rem;display:flex;align-items:center;gap:8px;">
+                                📋 Plantilla para Compartir en el Grupo
+                            </h3>
+                            <p style="margin:4px 0 0 0;color:#cbd5e1;font-size:0.85rem;">
+                                Copia este texto para subirlo junto a la imagen. Incluye las coordenadas y el formato
+                                para que el grupo responda.
+                            </p>
+                        </div>
+                        <button type="button" id="copyTemplateBtn" class="btn-primary"
+                            style="background:linear-gradient(135deg, #f59e0b, #d97706);color:#000;">
+                            📋 Copiar Plantilla
+                        </button>
+                    </div>
+                    <textarea id="challengeTextarea" class="form-control" rows="12" readonly
+                        style="font-family:monospace;font-size:0.9rem;line-height:1.45;background:rgba(10,16,26,0.85);color:#4ade80;border:1px solid rgba(245,158,11,0.4);resize:vertical;"></textarea>
+                </div>
             </section>
         </main>
         <footer class="app-footer glass-footer">

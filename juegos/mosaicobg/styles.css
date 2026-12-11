@@ -961,3 +961,25 @@ body {
         align-items: center;
     }
 }
+
+/* ── Text Template Card ── */
+.text-template-card {
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(18, 12, 36, 0.85);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.text-template-card textarea:focus {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25) !important;
+}
+
+#copyTemplateBtn {
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+}
+
+#copyTemplateBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+}
