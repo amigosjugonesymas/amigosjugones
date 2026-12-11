@@ -258,236 +258,183 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Event listeners for bulk image upload
-    bulkDropZone.addEventListener('click', () => bulkImagesFileInput.click());
-    bulkImagesFileInput.addEventListener('change', handleBulkImageSelect);
+    // Event listeners para carga múltiple de imágenes
+    if (bulkDropZone) {
+        bulkDropZone.addEventListener('click', (e) => {
+            const fileInput = bulkImagesFileInput || bulkImagesInput;
+            if (fileInput && e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
 
-    bulkDropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.add('dragover');
-    });
+        bulkDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.add('dragover');
+        });
 
-    bulkDropZone.addEventListener('dragleave', () => {
-        bulkDropZone.classList.remove('dragover');
-    });
+        bulkDropZone.addEventListener('dragleave', () => {
+            bulkDropZone.classList.remove('dragover');
+        });
 
-    bulkDropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.remove('dragover');
-        const files = e.dataTransfer.files;
-        handleBulkFiles(files);
-    });
+        bulkDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bulkDropZone.classList.remove('dragover');
+            handleBulkFiles(e.dataTransfer.files);
+        });
+    }
+
+    if (bulkImagesFileInput) {
+        bulkImagesFileInput.addEventListener('change', (e) => {
+            handleBulkFiles(e.target.files);
+        });
+    }
+
+    if (bulkImagesInput) {
+        bulkImagesInput.addEventListener('change', (e) => {
+            handleBulkFiles(e.target.files);
+        });
+    }
 
     function handleBulkFiles(files) {
+        if (!files || files.length === 0) return;
         const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
         handleBulkFilesArray(validFiles);
     }
 
-    function handleBulkImageSelect(e) {
-        handleBulkFilesArray(Array.from(e.target.files));
-    }
+    async function handleBulkFilesArray(files) {
+        if (!files || files.length === 0) return;
 
-    function handleBulkFilesArray(files) {
-        // Limpiar preview anterior
-        bulkImagesPreview.innerHTML = '';
-        state.bulkImages = [];
-
-        // Procesar cada archivo - máximo 5
         const maxFiles = 5;
-        const processed = files.slice(0, maxFiles);
+        const availableSlots = maxFiles - state.bulkImages.length;
+        if (availableSlots <= 0) {
+            alert('Has alcanzado el límite máximo de 5 imágenes.');
+            return;
+        }
 
-        processed.forEach((file, index) => {
-            readFileAsDataURL(file).then((dataURL) => {
-                loadImageFromURL(dataURL).then((img) => {
-                    if (img) {
-                        // Generar label por defecto (nombre sin extensión)
-                        const name = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
-                        const label = name.charAt(0).toUpperCase() + name.slice(1);
+        const filesToProcess = files.slice(0, availableSlots);
 
-                        // Campo opcional hintNote
-                        const hintNote = '';
+        for (let i = 0; i < filesToProcess.length; i++) {
+            const file = filesToProcess[i];
+            try {
+                const dataURL = await readFileAsDataURL(file);
+                const img = await loadImageFromURL(dataURL);
+                if (img) {
+                    const rawName = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
+                    const label = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                    const cropX = 0.22 + Math.random() * 0.36;
+                    const cropY = 0.22 + Math.random() * 0.36;
 
-                        // Inicializar cropX/cropY aleatorios en zona central segura
-                        const cropX = 0.22 + Math.random() * 0.36; // 0.22 a 0.78
-                        const cropY = 0.22 + Math.random() * 0.36;
-
-                        state.bulkImages.push({
-                            file,
-                            img,
-                            label,
-                            hintNote,
-                            cropX,
-                            cropY,
-                            slotIndex: index
-                        });
-
-                        // Agregar al preview
-                        addBulkImageToPreview({
-                            file,
-                            img,
-                            label,
-                            hintNote,
-                            cropX,
-                            cropY,
-                            slotIndex: index
-                        });
-                    }
-                });
-            });
-        });
-
-        // Habilitar generar si tenemos suficientes imágenes (5 slots)
-        updateGenerateBtnState();
-    }
-
-    function addBulkImageToPreview(imageData) {
-        const div = document.createElement('div');
-        div.className = 'preview-step-card';
-        div.style.cssText = `
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid var(--border-teal);
-      border-radius: var(--radius-md);
-      padding: 8px;
-      margin: 4px 0;
-      color: var(--text-main);
-      font-size: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    `;
-
-        // Mostrar hintNote si existe
-        const hintHtml = imageData.hintNote ? `
-          <span class="hint-badge" style="
-            background: rgba(245, 158, 11, 0.2);
-            border: 1px solid var(--accent-cyan);
-            border-radius: var(--radius-sm);
-            padding: 2px 6px;
-            font-size: 0.65rem;
-            color: var(--accent-cyan);
-            margin-left: 8px;
-           ">Pista: ${imageData.hintNote}</span>
-        ` : '';
-
-        div.innerHTML = `
-      <span>${imageData.label || `Slot ${imageData.slotIndex + 1}`}</span>
-      ${hintHtml}
-      <div>
-        <button class="re-encuadrar-btn" data-index="${imageData.slotIndex}">Re-encuadrar</button>
-        <button class="remove-image-btn" data-index="${imageData.slotIndex}">Quitar</button>
-      </div>
-    `;
-
-        bulkImagesPreview.appendChild(div);
-
-        // Agregar event listeners a los botones recién creados
-        const reEncuadrarBtn = div.querySelector('.re-encuadrar-btn');
-        if (reEncuadrarBtn) {
-            reEncuadrarBtn.addEventListener('click', () => {
-                const imageData = state.bulkImages.find(i => i.slotIndex === parseInt(reEncuadrarBtn.dataset.index));
-                if (imageData) {
-                    // Randomizar nuevo cropX/cropY en zona central segura
-                    imageData.cropX = 0.22 + Math.random() * 0.36;
-                    imageData.cropY = 0.22 + Math.random() * 0.36;
-                    // Actualizar vista (podríamos mostrar un preview pequeño)
-                    alert('Recorte re-encuadrado aleatoriamente');
+                    state.bulkImages.push({
+                        file,
+                        img,
+                        dataURL,
+                        label,
+                        hintNote: '',
+                        cropX,
+                        cropY,
+                        slotIndex: state.bulkImages.length
+                    });
                 }
-            });
+            } catch (err) {
+                console.error('Error al cargar imagen en Concepto x5:', file.name, err);
+            }
         }
 
-        const removeBtn = div.querySelector('.remove-image-btn');
-        if (removeBtn) {
-            removeBtn.addEventListener('click', () => {
-                // Remover de state
-                state.bulkImages = state.bulkImages.filter(i => i.slotIndex !== parseInt(removeBtn.dataset.index));
-                // Remover del DOM
-                div.remove();
-                // Actualizar preview
-                renderBulkImagesPreview();
-                updateGenerateBtnState();
-            });
-        }
+        renderBulkImagesPreview();
+        updateGenerateBtnState();
+
+        if (bulkImagesFileInput) bulkImagesFileInput.value = '';
+        if (bulkImagesInput) bulkImagesInput.value = '';
     }
 
     function renderBulkImagesPreview() {
+        if (!bulkImagesPreview) return;
+
+        if (state.bulkImages.length === 0) {
+            bulkImagesPreview.classList.add('hidden');
+            bulkImagesPreview.innerHTML = '';
+            return;
+        }
+
+        bulkImagesPreview.classList.remove('hidden');
         bulkImagesPreview.innerHTML = '';
+
+        // Asegurar índices correctos en los slots
+        state.bulkImages.forEach((imgData, idx) => {
+            imgData.slotIndex = idx;
+        });
+
         state.bulkImages.forEach((imageData, index) => {
             const div = document.createElement('div');
             div.className = 'preview-step-card';
             div.style.cssText = `
-        background: rgba(245, 158, 11, 0.1);
-        border: 1px solid var(--border-teal);
-        border-radius: var(--radius-md);
-        padding: 8px;
-        margin: 4px 0;
-        color: var(--text-main);
-        font-size: 0.75rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      `;
-
-            // Mostrar hintNote si existe
-            const hintHtml = imageData.hintNote ? `
-          <span class="hint-badge" style="
-            background: rgba(245, 158, 11, 0.2);
-            border: 1px solid var(--accent-cyan);
-            border-radius: var(--radius-sm);
-            padding: 2px 6px;
-            font-size: 0.65rem;
-            color: var(--accent-cyan);
-            margin-left: 8px;
-           ">Pista: ${imageData.hintNote}</span>
-        ` : '';
+                background: rgba(15, 23, 42, 0.7);
+                border: 1px solid rgba(255, 209, 0, 0.35);
+                border-radius: 10px;
+                padding: 10px 14px;
+                margin: 8px 0;
+                color: #ffffff;
+                font-size: 0.85rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            `;
 
             div.innerHTML = `
-        <img src="${imageData.img ? imageData.img.src : ''}" style="width:42px;height:42px;object-fit:cover;border-radius:6px;margin-right:8px;"><span>${imageData.label || `Pista ${index + 1}`}</span>
-        ${hintHtml}
-        <div>
-          <button class="re-encuadrar-btn" data-index="${imageData.slotIndex}">Re-encuadrar</button>
-          <button class="remove-image-btn" data-index="${imageData.slotIndex}">Quitar</button>
-        </div>
-      `;
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+                    <span style="background:rgba(255,209,0,0.15);color:#ffd100;font-weight:800;padding:3px 8px;border-radius:6px;font-size:0.75rem;border:1px solid rgba(255,209,0,0.4);white-space:nowrap;">Pista ${index + 1}</span>
+                    <img src="${imageData.img ? imageData.img.src : (imageData.dataURL || '')}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;">
+                    <div style="min-width:0;flex:1;">
+                        <input type="text" class="form-control concept-pista-label" data-index="${index}" value="${imageData.label || `Pista ${index + 1}`}" placeholder="Nombre o pista" style="padding:6px 10px;font-size:0.85rem;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#fff;width:100%;">
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <button type="button" class="btn-secondary re-encuadrar-btn" data-index="${index}" style="padding:6px 12px;font-size:0.78rem;cursor:pointer;border-radius:6px;">🎯 Re-encuadrar</button>
+                    <button type="button" class="btn-secondary remove-image-btn" data-index="${index}" style="padding:6px 10px;font-size:0.78rem;cursor:pointer;border-radius:6px;background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.4);color:#fca5a5;">✕</button>
+                </div>
+            `;
 
             bulkImagesPreview.appendChild(div);
         });
 
-        // Re-agregar event listeners
-        setupBulkImageButtons();
-        updateGenerateBtnState();
-    }
-
-    function setupBulkImageButtons() {
-        const reEncuadrarBtns = document.querySelectorAll('.re-encuadrar-btn');
-        reEncuadrarBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const index = parseInt(btn.dataset.index);
-                const imageData = state.bulkImages.find(i => i.slotIndex === index);
-                if (imageData) {
-                    imageData.cropX = 0.22 + Math.random() * 0.36;
-                    imageData.cropY = 0.22 + Math.random() * 0.36;
-                    alert('Recorte re-encuadrado aleatoriamente');
+        // Event listeners para editar etiquetas
+        const labelInputs = bulkImagesPreview.querySelectorAll('.concept-pista-label');
+        labelInputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                const idx = parseInt(e.target.dataset.index);
+                if (state.bulkImages[idx]) {
+                    state.bulkImages[idx].label = e.target.value.trim();
                 }
             });
         });
 
-        const removeBtns = document.querySelectorAll('.remove-image-btn');
+        // Event listeners para re-encuadrar
+        const reEncuadrarBtns = bulkImagesPreview.querySelectorAll('.re-encuadrar-btn');
+        reEncuadrarBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.index);
+                if (state.bulkImages[idx]) {
+                    state.bulkImages[idx].cropX = 0.22 + Math.random() * 0.36;
+                    state.bulkImages[idx].cropY = 0.22 + Math.random() * 0.36;
+                    btn.textContent = '✓ Re-encuadrado';
+                    setTimeout(() => { btn.textContent = '🎯 Re-encuadrar'; }, 1200);
+                }
+            });
+        });
+
+        // Event listeners para quitar
+        const removeBtns = bulkImagesPreview.querySelectorAll('.remove-image-btn');
         removeBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                const index = parseInt(btn.dataset.index);
-                state.bulkImages = state.bulkImages.filter(i => i.slotIndex !== index);
-                // Remover del DOM - encontrar y remover
-                const previewDivs = bulkImagesPreview.querySelectorAll('.preview-step-card');
-                previewDivs.forEach(div => {
-                    const innerIndex = parseInt(div.querySelector('.re-encuadrar-btn').dataset.index);
-                    if (innerIndex === index) {
-                        div.remove();
-                    }
-                });
+                const idx = parseInt(btn.dataset.index);
+                state.bulkImages.splice(idx, 1);
                 renderBulkImagesPreview();
                 updateGenerateBtnState();
             });
         });
+
+        updateGenerateBtnState();
     }
 
     // ── 5. ACTUALIZAR ESTADO DE BOTÓN GENERAR ────────────────────────────────
