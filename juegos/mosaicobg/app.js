@@ -324,7 +324,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Event listeners para carga múltiple
     if (bulkDropZone) {
-        bulkDropZone.addEventListener('click', () => bulkImagesFileInput.click());
+        bulkDropZone.addEventListener('click', (e) => {
+            const fileInput = bulkImagesFileInput || bulkImagesInput;
+            if (fileInput && e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
         bulkDropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
             bulkDropZone.classList.add('dragover');
@@ -341,6 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (bulkImagesFileInput) {
         bulkImagesFileInput.addEventListener('change', (e) => {
+            handleBulkFiles(e.target.files);
+        });
+    }
+
+    if (bulkImagesInput) {
+        bulkImagesInput.addEventListener('change', (e) => {
             handleBulkFiles(e.target.files);
         });
     }
