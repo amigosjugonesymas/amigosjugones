@@ -602,20 +602,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const gap = 10;
 
         // Dimensiones del Canvas & Header
-        const HEADER_H = isVertical ? 170 : 100;
+        const HEADER_H = isVertical ? 210 : 110;
 
-        // Cálculo dinámico para centrado exacto de la grilla
-        const maxGridW = canvasW - 120; // 960px max en ancho
-        let maxGridH;
-        let gridStartY;
+        // Cálculo dinámico para centrado exacto de la grilla entre cabecera y creador
+        const categoryBadgeH = isVertical ? 50 : 38;
+        const categoryBadgeY = HEADER_H + (isVertical ? 20 : 12);
+        const topBoundary = categoryBadgeY + categoryBadgeH + 15;
 
-        if (isVertical) {
-            maxGridH = 1050;
-            gridStartY = HEADER_H + 40;
-        } else {
-            maxGridH = canvasH - HEADER_H - 120;
-            gridStartY = HEADER_H + Math.round((canvasH - HEADER_H - 90) / 2);
-        }
+        const footerH = isVertical ? 260 : 95;
+        const footerY = canvasH - footerH;
+        const qrTopY = isVertical ? (footerY - 105) : (canvasH - (isVertical ? 230 : 190) - 8);
+        const creatorBadgeH = isVertical ? 62 : 46;
+        const creatorBadgeY = qrTopY - creatorBadgeH - (isVertical ? 18 : 14);
+        const bottomBoundary = creatorBadgeY - 15;
+
+        const maxGridW = canvasW - (isVertical ? 100 : 80);
+        const maxGridH = Math.max(300, bottomBoundary - topBoundary);
 
         const maxGridDim = Math.min(maxGridW, maxGridH);
         const cellSize = Math.floor((maxGridDim - (sizeNum - 1) * gap) / sizeNum);
@@ -623,9 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalGridH = totalGridW;
 
         const gridStartX = Math.round((canvasW - totalGridW) / 2);
-        if (!isVertical) {
-            gridStartY = HEADER_H + Math.round((canvasH - HEADER_H - 90 - totalGridH) / 2);
-        }
+        const gridStartY = topBoundary + Math.round((maxGridH - totalGridH) / 2);
 
         // --- Tarjeta 1: Reto ---
         retoCanvas = document.createElement('canvas');
@@ -633,106 +633,26 @@ document.addEventListener('DOMContentLoaded', () => {
         retoCanvas.height = canvasH;
         retoCtx = retoCanvas.getContext('2d');
 
-        // Fondo Cyberpunk Dark Gradient
-        retoCtx.fillStyle = '#0c1a24';
+        // Fondo Estilo PuzzleBG
+        retoCtx.fillStyle = '#0a0414';
         retoCtx.fillRect(0, 0, canvasW, canvasH);
 
-        // Destellos Neón Turquesa
+        // Ambient Light Glow
         retoCtx.save();
-        retoCtx.fillStyle = 'rgba(6, 182, 212, 0.18)';
+        retoCtx.fillStyle = 'rgba(0, 194, 168, 0.12)';
         retoCtx.beginPath();
         retoCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
         retoCtx.fill();
 
-        retoCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
+        retoCtx.fillStyle = 'rgba(255, 209, 0, 0.08)';
         retoCtx.beginPath();
         retoCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
         retoCtx.fill();
         retoCtx.restore();
 
-        // ── Header Bar Superior ──
-        retoCtx.fillStyle = 'rgba(12, 26, 36, 0.9)';
-        retoCtx.fillRect(0, 0, canvasW, HEADER_H);
-
-        retoCtx.fillStyle = '#14b8a6';
-        retoCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
-
-        // Título y Logo del Header
-        if (isVertical) {
-            const logoSize = 130;
-            const gapX = 20;
-            const subText = '🟩 Mosaico JUGÓN';
-
-            retoCtx.font = '900 54px "Outfit", sans-serif';
-            const titleW = retoCtx.measureText('MOSAICO').width;
-            retoCtx.font = '700 22px "Outfit", sans-serif';
-            const subW = retoCtx.measureText(subText).width;
-            const textW = Math.max(titleW, subW);
-            const totalUnitW = logoSize + gapX + textW;
-
-            const startX = Math.round((canvasW - totalUnitW) / 2);
-            const logoX = startX;
-            const logoY = Math.round((HEADER_H - logoSize) / 2);
-            const centerY = Math.round(HEADER_H / 2);
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                retoCtx.save();
-                retoCtx.shadowColor = 'rgba(20, 184, 166, 0.45)';
-                retoCtx.shadowBlur = 18;
-                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                retoCtx.restore();
-            }
-
-            const textX = logoX + logoSize + gapX;
-            retoCtx.save();
-            retoCtx.fillStyle = '#ffffff';
-            retoCtx.shadowColor = 'rgba(20, 184, 166, 0.6)';
-            retoCtx.shadowBlur = 14;
-            retoCtx.fillText('MOSAICO', textX, centerY - 6);
-            retoCtx.restore();
-
-            retoCtx.save();
-            retoCtx.fillStyle = '#06b6d4';
-            retoCtx.font = '700 22px "Outfit", sans-serif';
-            retoCtx.fillText(subText, textX, centerY + 30);
-            retoCtx.restore();
-        } else {
-            const logoSize = 78;
-            const logoX = 24;
-            const logoY = (HEADER_H - logoSize) / 2;
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                retoCtx.save();
-                retoCtx.shadowColor = 'rgba(20, 184, 166, 0.45)';
-                retoCtx.shadowBlur = 14;
-                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                retoCtx.restore();
-            }
-
-            const titleX = 118;
-            const titleY = HEADER_H / 2 + 8;
-            retoCtx.save();
-            retoCtx.fillStyle = '#ffffff';
-            retoCtx.shadowColor = 'rgba(20, 184, 166, 0.6)';
-            retoCtx.shadowBlur = 12;
-            retoCtx.font = '900 40px "Outfit", sans-serif';
-            retoCtx.fillText('MOSAICO', titleX, titleY);
-            retoCtx.restore();
-
-            retoCtx.save();
-            retoCtx.fillStyle = '#06b6d4';
-            retoCtx.font = '700 15px "Outfit", sans-serif';
-            retoCtx.fillText('Grilla de Fragmentos Ocultos', titleX, titleY + 22);
-            retoCtx.restore();
-
-            if (challengeTitle) {
-                retoCtx.save();
-                retoCtx.font = '700 15px "Outfit", sans-serif';
-                retoCtx.fillStyle = '#14b8a6';
-                retoCtx.fillText(challengeTitle, 24, 54);
-                retoCtx.restore();
-            }
-        }
+        // Cabecera e Insignia de Categoría en Reto
+        drawMosaicoHeader(retoCtx, canvasW, HEADER_H, false);
+        drawCategoryBadge(retoCtx, canvasW, categoryBadgeY, challengeTitle, isVertical);
 
         // ── Dibujar la grilla de celdas (RETO) ──
         for (let i = 0; i < totalCells; i++) {
@@ -801,115 +721,26 @@ document.addEventListener('DOMContentLoaded', () => {
         solucionCanvas.height = canvasH;
         const solucionCtx = solucionCanvas.getContext('2d');
 
-        // Fondo Cyberpunk Dark Gradient
-        solucionCtx.fillStyle = '#0d1a28';
+        // Fondo Estilo PuzzleBG
+        solucionCtx.fillStyle = '#0a0414';
         solucionCtx.fillRect(0, 0, canvasW, canvasH);
 
-        // Destellos Dorados
+        // Ambient Light Glow Dorada
         solucionCtx.save();
-        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.12)';
         solucionCtx.beginPath();
         solucionCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
         solucionCtx.fill();
 
-        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        solucionCtx.fillStyle = 'rgba(255, 209, 0, 0.08)';
         solucionCtx.beginPath();
         solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
         solucionCtx.fill();
         solucionCtx.restore();
 
-        // ── Header Bar Superior Solución ──
-        solucionCtx.fillStyle = 'rgba(15, 30, 44, 0.9)';
-        solucionCtx.fillRect(0, 0, canvasW, HEADER_H);
-
-        solucionCtx.fillStyle = '#f59e0b';
-        solucionCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
-
-        if (isVertical) {
-            const logoSize = 130;
-            const gapX = 20;
-            const subText = '🏆 SOLUCIÓN REVELADA';
-
-            solucionCtx.font = '900 54px "Outfit", sans-serif';
-            const titleW = solucionCtx.measureText('MOSAICO BG').width;
-            solucionCtx.font = '700 22px "Outfit", sans-serif';
-            const subW = solucionCtx.measureText(subText).width;
-            const textW = Math.max(titleW, subW);
-            const totalUnitW = logoSize + gapX + textW;
-
-            const startX = Math.round((canvasW - totalUnitW) / 2);
-            const logoX = startX;
-            const logoY = Math.round((HEADER_H - logoSize) / 2);
-            const centerY = Math.round(HEADER_H / 2);
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                solucionCtx.save();
-                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                solucionCtx.shadowBlur = 18;
-                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                solucionCtx.restore();
-            }
-
-            const textX = logoX + logoSize + gapX;
-            solucionCtx.save();
-            const aTitleGrad = solucionCtx.createLinearGradient(textX, 0, textX + titleW, 0);
-            aTitleGrad.addColorStop(0, '#ffffff');
-            aTitleGrad.addColorStop(0.5, '#f59e0b');
-            aTitleGrad.addColorStop(1, '#ec4899');
-
-            solucionCtx.fillStyle = aTitleGrad;
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 14;
-            solucionCtx.fillText('MOSAICO BG', textX, centerY - 6);
-            solucionCtx.restore();
-
-            solucionCtx.save();
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 22px "Outfit", sans-serif';
-            solucionCtx.fillText(subText, textX, centerY + 30);
-            solucionCtx.restore();
-        } else {
-            const logoSize = 78;
-            const logoX = 24;
-            const logoY = (HEADER_H - logoSize) / 2;
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                solucionCtx.save();
-                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                solucionCtx.shadowBlur = 14;
-                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                solucionCtx.restore();
-            }
-
-            const titleX = 118;
-            const titleY = HEADER_H / 2 + 8;
-            solucionCtx.save();
-            const aTitleGrad = solucionCtx.createLinearGradient(titleX, 0, titleX + 320, 0);
-            aTitleGrad.addColorStop(0, '#ffffff');
-            aTitleGrad.addColorStop(0.5, '#f59e0b');
-            aTitleGrad.addColorStop(1, '#ec4899');
-
-            solucionCtx.fillStyle = aTitleGrad;
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 12;
-            solucionCtx.font = '900 40px "Outfit", sans-serif';
-            solucionCtx.fillText('MOSAICO BG', titleX, titleY);
-            solucionCtx.restore();
-
-            solucionCtx.save();
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 15px "Outfit", sans-serif';
-            solucionCtx.fillText('🏆 Solución Revelada', titleX, titleY + 22);
-            solucionCtx.restore();
-
-            if (challengeTitle) {
-                solucionCtx.save();
-                solucionCtx.font = '700 15px "Outfit", sans-serif';
-                solucionCtx.fillStyle = '#f59e0b';
-                solucionCtx.fillText(challengeTitle, 24, 54);
-                solucionCtx.restore();
-            }
-        }
+        // Cabecera e Insignia de Categoría en Solución
+        drawMosaicoHeader(solucionCtx, canvasW, HEADER_H, true);
+        drawCategoryBadge(solucionCtx, canvasW, categoryBadgeY, challengeTitle, isVertical);
 
         // ── Composición de la Grilla Revelada en Solución ──
         for (let i = 0; i < totalCells; i++) {
@@ -1086,65 +917,313 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Funciones auxiliares de pie de tarjeta de marca y creador ──
+    // ── Funciones auxiliares de cabecera, categoría, creador y pie de tarjeta ──
+    function drawMosaicoHeader(ctx, canvasW, headerH, isSolucion = false) {
+        const isStory = headerH > 140;
+        ctx.save();
+
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
+        ctx.fillRect(0, 0, canvasW, headerH);
+
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
+        ctx.fillRect(0, headerH - 2, canvasW, 2);
+
+        const mainTitle = 'MOSAICO JUGÓN';
+        const subText = isSolucion
+            ? '🏆 Solución Revelada — Amigos Jugones'
+            : '🧩 Grilla de Fragmentos Ocultos — Amigos Jugones';
+
+        if (isStory) {
+            const logoSize = 145;
+            const gapX = 22;
+
+            ctx.font = '900 58px "Outfit", sans-serif';
+            const titleW = ctx.measureText(mainTitle).width;
+            ctx.font = '700 25px "Outfit", sans-serif';
+            const subW = ctx.measureText(subText).width;
+            const textW = Math.max(titleW, subW);
+            const totalUnitW = logoSize + gapX + textW;
+
+            const startX = Math.round((canvasW - totalUnitW) / 2);
+            const logoX = startX;
+            const logoY = Math.round((headerH - logoSize) / 2);
+            const centerY = Math.round(headerH / 2);
+
+            const leftLineEnd = startX - 20;
+            if (leftLineEnd > 35) {
+                ctx.save();
+                const leftGrad = ctx.createLinearGradient(35, 0, leftLineEnd, 0);
+                leftGrad.addColorStop(0, 'rgba(255, 209, 0, 0.15)');
+                leftGrad.addColorStop(1, 'rgba(255, 209, 0, 0.75)');
+                ctx.strokeStyle = leftGrad;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(35, centerY);
+                ctx.lineTo(leftLineEnd, centerY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            const rightLineStart = startX + totalUnitW + 20;
+            if (canvasW - 35 > rightLineStart + 10) {
+                ctx.save();
+                const rightGrad = ctx.createLinearGradient(rightLineStart, 0, canvasW - 35, 0);
+                rightGrad.addColorStop(0, 'rgba(0, 194, 168, 0.75)');
+                rightGrad.addColorStop(1, 'rgba(0, 194, 168, 0.15)');
+                ctx.strokeStyle = rightGrad;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = 'rgba(0, 194, 168, 0.5)';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(rightLineStart, centerY);
+                ctx.lineTo(canvasW - 35, centerY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+                ctx.shadowBlur = 20;
+                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+            }
+
+            const textX = logoX + logoSize + gapX;
+            ctx.save();
+            ctx.fillStyle = '#ffd100';
+            ctx.font = '900 58px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.55)';
+            ctx.shadowBlur = 18;
+            ctx.fillText(mainTitle, textX, centerY - 6);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
+            ctx.font = '700 25px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(subText, textX, centerY + 36);
+            ctx.restore();
+        } else {
+            const logoSize = 105;
+            const logoX = 35;
+            const logoY = Math.round((headerH - logoSize) / 2);
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+                ctx.shadowBlur = 12;
+                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+            }
+
+            const textX = logoX + logoSize + 18;
+            const centerY = Math.round(headerH / 2);
+
+            ctx.save();
+            ctx.fillStyle = '#ffd100';
+            ctx.font = '900 42px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(mainTitle, textX, centerY - 5);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
+            ctx.font = '700 19px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(subText, textX, centerY + 26);
+            ctx.restore();
+        }
+
+        ctx.restore();
+    }
+
+    function drawCategoryBadge(ctx, canvasW, badgeY, categoryLabel, isVertical = false) {
+        const labelToUse = (categoryLabel && categoryLabel.trim()) ? categoryLabel.trim() : 'JUEGO DE MESA';
+        const catText = `🏷️ CATEGORÍA: ${labelToUse.toUpperCase()}`;
+        ctx.save();
+        ctx.font = isVertical ? 'bold 24px "Outfit", sans-serif' : 'bold 18px "Outfit", sans-serif';
+        const textWidth = ctx.measureText(catText).width;
+        const badgeW = textWidth + (isVertical ? 48 : 34);
+        const badgeH = isVertical ? 50 : 38;
+        const badgeX = (canvasW - badgeW) / 2;
+
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 16 : 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd100';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(catText, canvasW / 2, badgeY + badgeH / 2 + 1);
+        ctx.restore();
+    }
+
     function drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio = '1:1') {
-        const isV = aspectRatio === '9:16';
-        const badgeH = isV ? 70 : 45;
-        const badgeY = isV ? canvasH - 40 : canvasH - badgeH - 20;
+        const isVertical = (aspectRatio === '9:16');
+        const footerH = isVertical ? 260 : 95;
+        const footerY = canvasH - footerH;
+
+        const creatorName = creatorNameInput ? creatorNameInput.value.trim() : '';
+        const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+        const cleanIg = creatorIg.replace(/^@+/, '');
+
+        let creatorText = '';
+        if (cleanIg && creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName} (@${cleanIg})`;
+        } else if (cleanIg) {
+            creatorText = `👤 Desafío creado por @${cleanIg}`;
+        } else if (creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName}`;
+        }
+
+        if (!creatorText) return;
+
+        const fontSize = isVertical ? 30 : 22;
+        const badgeH = isVertical ? 62 : 46;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(20, 184, 166, 0.85)';
-        ctx.fillRect(20, badgeY, 210, badgeH);
-        ctx.fillStyle = '#14b8a6';
-        ctx.fillRect(24, badgeY + 4, 202, badgeH - 8);
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        const textMetrics = ctx.measureText(creatorText);
+        const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
+        const badgeX = (canvasW - badgeW) / 2;
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = isV ? '700 13px "Outfit", sans-serif' : '700 11px "Outfit", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('Creado por:', 28, badgeY + (isV ? 22 : 18));
+        const qrTopY = isVertical ? (footerY - 105) : (canvasH - (isVertical ? 230 : 190) - 8);
+        const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
 
-        const creatorName = creatorNameInput ? creatorNameInput.value.trim() : 'Anónimo';
-        const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
-        const dispText = creatorIg || creatorName;
-        ctx.font = isV ? '800 15px "Outfit", sans-serif' : '800 13px "Outfit", sans-serif';
-        ctx.fillText(dispText.slice(0, 20), 28, badgeY + (isV ? 48 : 36));
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 18 : 14);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
+        ctx.lineWidth = isVertical ? 2.5 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd100';
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
         ctx.restore();
     }
 
     function drawCardFooter(ctx, canvasW = 1000, canvasH = 1000, aspectRatio = '1:1') {
-        const isV = aspectRatio === '9:16';
-        const FOOTER_H = isV ? 120 : 80;
+        const isVertical = (aspectRatio === '9:16');
+        const footerH = isVertical ? 260 : 95;
+        const footerY = canvasH - footerH;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(12, 26, 36, 0.95)';
-        ctx.fillRect(0, canvasH - FOOTER_H, canvasW, FOOTER_H);
 
-        ctx.fillStyle = '#14b8a6';
-        ctx.fillRect(0, canvasH - FOOTER_H, canvasW, 2);
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
+        ctx.fillRect(0, footerY, canvasW, footerH);
+
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
+        ctx.fillRect(0, footerY, canvasW, 2);
+
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardH = isVertical ? 230 : 190;
+        const qrCardX = isVertical ? 22 : 14;
+        const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#ffffff';
+        drawRoundRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, isVertical ? 20 : 16);
+        ctx.fill();
+        ctx.restore();
 
         if (brandQRImg && brandQRImg.complete && brandQRImg.naturalWidth > 0) {
-            const qrX = 20;
-            const qrY = canvasH - FOOTER_H + 15;
-            const qrSize = isV ? 45 : 35;
-            ctx.shadowColor = 'rgba(20, 184, 166, 0.45)';
-            ctx.shadowBlur = 10;
-            ctx.drawImage(brandQRImg, qrX, qrY, qrSize, qrSize);
+            const qrMargin = isVertical ? 8 : 6;
+            const maxW = qrCardW - (qrMargin * 2);
+            const maxH = qrCardH - (qrMargin * 2);
+            const qrAspect = brandQRImg.naturalWidth / brandQRImg.naturalHeight;
+            let dW = maxW, dH = maxW / qrAspect;
+            if (dH > maxH) { dH = maxH; dW = maxH * qrAspect; }
+            const dX = qrCardX + qrMargin + (maxW - dW) / 2;
+            const dY = qrCardY + qrMargin + (maxH - dH) / 2;
+            ctx.drawImage(brandQRImg, dX, dY, dW, dH);
         }
 
-        ctx.fillStyle = '#14b8a6';
-        ctx.font = isV ? '700 15px "Outfit", sans-serif' : '700 13px "Outfit", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('AMIGOS JUGONES', 75, canvasH - FOOTER_H + (isV ? 35 : 25));
+        const centerCenterX = isVertical ? Math.round(canvasW / 2) : Math.round(canvasW / 2 + (qrCardW / 4) + 10);
 
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = isV ? '500 12px "Outfit", sans-serif' : '500 10px "Outfit", sans-serif';
-        ctx.fillText('MosaicoBG — Grilla de Fragmentos Ocultos', 75, canvasH - FOOTER_H + (isV ? 58 : 45));
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 22px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText('📸 ¡SIGUENOS en INSTAGRAM!', centerCenterX, footerY + (isVertical ? 48 : 38));
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = '#00c2a8';
+        ctx.font = isVertical ? '700 16px "Outfit", sans-serif' : '700 14px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧩 Juego creado en Mosaico Jugón — ¡Crea los tuyos!', centerCenterX, footerY + (isVertical ? 92 : 66));
+        ctx.restore();
+
+        const blackLogoSize = isVertical ? 95 : 80;
+        const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
+        const qrCardBaseY = qrCardY + qrCardH;
 
         if (brandBlackLogoImg && brandBlackLogoImg.complete && brandBlackLogoImg.naturalWidth > 0) {
-            const bLogoW = isV ? 100 : 80;
-            const bLogoH = isV ? 30 : 24;
-            ctx.drawImage(brandBlackLogoImg, canvasW - bLogoW - 20, canvasH - FOOTER_H + 20, bLogoW, bLogoH);
+            const logoAspect = brandBlackLogoImg.naturalWidth / brandBlackLogoImg.naturalHeight;
+            const logoW = Math.round(blackLogoSize * logoAspect);
+            const logoH = blackLogoSize;
+            const logoX = rightCenterX - Math.round(logoW / 2);
+            const logoDrawY = qrCardBaseY - logoH;
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(brandBlackLogoImg, logoX, logoDrawY, logoW, logoH);
+            ctx.restore();
+        } else {
+            const logoDrawY = qrCardBaseY - (isVertical ? 50 : 35);
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+
+            ctx.font = isVertical ? 'bold 26px "Outfit", sans-serif' : 'bold 20px "Outfit", sans-serif';
+            ctx.fillText('BLACK 🥷', rightCenterX, logoDrawY + (isVertical ? 25 : 18));
+            ctx.restore();
         }
+
         ctx.restore();
     }
 
