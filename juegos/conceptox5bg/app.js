@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Elementos del DOM: Palabra Secreta ──
     const secretWordInput = document.getElementById('secretWordInput');
     const showWordMaskCheck = document.getElementById('showWordMaskCheck');
+    const categoryInput = document.getElementById('categoryInput');
 
     // ── Elementos del DOM: Carga Múltiple ──
     const bulkDropZone = document.getElementById('bulkDropZone');
@@ -237,6 +238,37 @@ document.addEventListener('DOMContentLoaded', () => {
             { x: row2StartX + 0 * (cardSize + gap), y: row2Y, size: cardSize, num: 4 },
             { x: row2StartX + 1 * (cardSize + gap), y: row2Y, size: cardSize, num: 5 }
         ];
+    }
+
+    // ── 3.1. UTILIDADES DE DIBUJO CANVAS ─────────────────────────────────────
+    function drawRoundRect(ctx, x, y, w, h, radii = 0) {
+        if (radii <= 0) {
+            ctx.rect(x, y, w, h);
+        } else {
+            const r = Math.min(radii, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+    }
+
+    function drawCoverCell(ctx, img, dx, dy, size, cropX = 0.5, cropY = 0.5, borderRadius = 16) {
+        const minSide = Math.min(img.width, img.height);
+        const sSize = minSide;
+        const maxOffsetX = Math.max(0, img.width - sSize);
+        const maxOffsetY = Math.max(0, img.height - sSize);
+        const sx = Math.round(maxOffsetX * (cropX ?? 0.5));
+        const sy = Math.round(maxOffsetY * (cropY ?? 0.5));
+
+        ctx.save();
+        drawRoundRect(ctx, dx, dy, size, size, borderRadius);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, sSize, sSize, dx, dy, size, size);
+        ctx.restore();
     }
 
     // ── 4. MANEJO DE CARGA MÚLTIPLE DE IMÁGENES ───────────────────────────────
@@ -481,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cName = creatorNameInput ? creatorNameInput.value.trim() : '';
         const cIg = creatorIgInput ? creatorIgInput.value.trim() : '';
         const secretWord = secretWordInput ? secretWordInput.value.trim() : '';
+        const categoryVal = categoryInput ? categoryInput.value.trim() : '';
 
         // Verificación de nombres protegidos
         const isAuthorized = await checkProtectedNameAccess(cName, cIg);
@@ -504,432 +537,253 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsSection.classList.add('hidden');
         cardsGrid.innerHTML = '';
 
-        // Procesar imágenes bulk
-        let imagesToProcess = state.bulkImages;
+        // Definir dimensiones de la grilla de 5 slots (3 arriba + 2 abajo)
+        const HEADER_H = isVertical ? 160 : 95;
+        const cardSize = isVertical ? 310 : 210;
+        const gap = isVertical ? 20 : 14;
+        const areaY = isVertical ? (categoryVal ? 260 : 210) : (categoryVal ? 150 : 118);
 
-        // Determinar tamaño de grilla (siempre 5 slots)
-        const sizeNum = 5; // 5x5 para conceptox5bg (aunque es layout 3+2)
-        const cellSize = isVertical ? Math.round((canvasH - 200) / sizeNum) : Math.round((canvasW - 200) / sizeNum);
+        // Layout de 5 slots calculados y centrados
+        const slotsLayout = computeFiveSlotsLayout(0, areaY, canvasW, gap, cardSize);
 
-        // Generar layout de 5 slots (3 arriba + 2 abajo)
-        const slotsLayout = computeFiveSlotsLayout(0, 0, isVertical ? canvasW : canvasW, 8, cellSize);
-
-        // --- Tarjeta 1: Reto ---
+        // ── TARJETA 1: RETO ──────────────────────────────────────────────────
         const retoCanvas = document.createElement('canvas');
         retoCanvas.width = canvasW;
         retoCanvas.height = canvasH;
         const retoCtx = retoCanvas.getContext('2d');
 
         // Fondo Cyberpunk Dark Gradient
-        retoCtx.fillStyle = '#0c1a24';
+        retoCtx.fillStyle = '#0c071a';
         retoCtx.fillRect(0, 0, canvasW, canvasH);
 
-        // Destellos Neón Dorados
+        // Destellos Neón Dorados / Turquesa
         retoCtx.save();
-        retoCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+        retoCtx.fillStyle = 'rgba(255, 209, 0, 0.12)';
         retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+        retoCtx.arc(isVertical ? 920 : 860, isVertical ? 260 : 140, isVertical ? 360 : 280, 0, Math.PI * 2);
         retoCtx.fill();
 
-        retoCtx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        retoCtx.fillStyle = 'rgba(0, 194, 168, 0.1)';
         retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+        retoCtx.arc(isVertical ? 160 : 120, isVertical ? 1600 : 820, isVertical ? 380 : 260, 0, Math.PI * 2);
         retoCtx.fill();
         retoCtx.restore();
 
-        // ── Header Bar Superior ──
-        const HEADER_H = isVertical ? 170 : 100;
-        retoCtx.fillStyle = 'rgba(12, 26, 36, 0.9)';
-        retoCtx.fillRect(0, 0, canvasW, HEADER_H);
+        // Cabecera Oficial
+        drawConceptoHeader(retoCtx, canvasW, HEADER_H, false);
 
-        retoCtx.fillStyle = '#f59e0b';
-        retoCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
-
-        // Título y Logo del Header
-        if (isVertical) {
-            const logoSize = 130;
-            const gapX = 20;
-            const subText = '🧠 CONCEPTO x5';
-
-            retoCtx.font = '900 54px "Outfit", sans-serif';
-            const titleW = retoCtx.measureText('CONCEPTO').width;
-            retoCtx.font = '700 22px "Outfit", sans-serif';
-            const subW = retoCtx.measureText(subText).width;
-            const textW = Math.max(titleW, subW);
-            const totalUnitW = logoSize + gapX + textW;
-
-            const startX = Math.round((canvasW - totalUnitW) / 2);
-            const logoX = startX;
-            const logoY = Math.round((HEADER_H - logoSize) / 2);
-            const centerY = Math.round(HEADER_H / 2);
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                retoCtx.save();
-                retoCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                retoCtx.shadowBlur = 18;
-                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                retoCtx.restore();
-            }
-
-            const textX = logoX + logoSize + gapX;
-            retoCtx.save();
-            retoCtx.fillStyle = '#ffffff';
-            retoCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            retoCtx.shadowBlur = 14;
-            retoCtx.fillText('CONCEPTO', textX, centerY - 6);
-            retoCtx.restore();
-
-            retoCtx.save();
-            retoCtx.fillStyle = '#f59e0b';
-            retoCtx.font = '700 22px "Outfit", sans-serif';
-            retoCtx.fillText(subText, textX, centerY + 30);
-            retoCtx.restore();
-        } else {
-            const logoSize = 78;
-            const logoX = 24;
-            const logoY = (HEADER_H - logoSize) / 2;
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                retoCtx.save();
-                retoCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                retoCtx.shadowBlur = 14;
-                retoCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                retoCtx.restore();
-            }
-
-            const titleX = 118;
-            const titleY = HEADER_H / 2 + 8;
-            retoCtx.save();
-            retoCtx.fillStyle = '#ffffff';
-            retoCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            retoCtx.shadowBlur = 12;
-            retoCtx.font = '900 40px "Outfit", sans-serif';
-            retoCtx.fillText('CONCEPTO', titleX, titleY);
-            retoCtx.restore();
-
-            retoCtx.save();
-            retoCtx.fillStyle = '#f59e0b';
-            retoCtx.font = '700 15px "Outfit", sans-serif';
-            retoCtx.fillText('4 Fotos 1 Palabra Invertido', titleX, titleY + 22);
-            retoCtx.restore();
-
-            if (secretWord) {
-                retoCtx.save();
-                retoCtx.font = '700 15px "Outfit", sans-serif';
-                retoCtx.fillStyle = '#f59e0b';
-                retoCtx.fillText(secretWord, 24, 54);
-                retoCtx.restore();
-            }
+        // Badge de Categoría
+        if (categoryVal) {
+            drawCategoryBadge(retoCtx, canvasW, isVertical ? 180 : 104, categoryVal, isVertical);
         }
 
-        // ── Área de los 5 Slots ──
-        let frameX, frameY, frameW, frameH;
-
-        if (isVertical) {
-            frameW = 920;
-            frameH = 920; // Cuadrado 1:1 idéntico al editor
-            frameX = (canvasW - frameW) / 2;
-            frameY = 200;
-        } else {
-            frameW = 500;
-            frameH = 500; // Cuadrado 1:1 idéntico al editor
-            frameX = (canvasW - frameW) / 2;
-            frameY = 118;
-        }
-
-        // Dibujar los 5 slots de imágenes
+        // Renderizar los 5 slots de imágenes en Reto
         for (let i = 0; i < 5; i++) {
             const slotData = state.bulkImages[i];
             const slotInfo = slotsLayout[i];
             const cropX = slotData ? slotData.cropX : 0.5;
             const cropY = slotData ? slotData.cropY : 0.5;
 
-            const cellX = slotInfo.x + 4;
-            const cellY = slotInfo.y + 4;
+            // Sombra de la tarjeta
+            retoCtx.save();
+            retoCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            retoCtx.shadowBlur = 14;
+            retoCtx.shadowOffsetY = 4;
 
-            // Dibujar imagen recortada en la tarjeta de reto
             if (slotData && slotData.img && slotData.img.complete) {
-                // Para la tarjeta de reto, usamos el recorte normal
-                const minSide = Math.min(slotData.img.width, slotData.img.height);
-                const sSize = Math.max(24, Math.round(minSide * 0.38)); // Medio por defecto
-                const maxOffsetX = Math.max(0, slotData.img.width - sSize);
-                const maxOffsetY = Math.max(0, slotData.img.height - sSize);
-                const sx = Math.round(maxOffsetX * cropX);
-                const sy = Math.round(maxOffsetY * cropY);
+                // Dibujar la foto con cover completo recortado
+                drawCoverCell(retoCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
+                retoCtx.restore();
 
+                // Borde neón dorado
                 retoCtx.save();
-                retoCtx.beginPath();
-                retoCtx.roundRect(cellX, cellY, slotInfo.size - 8, slotInfo.size - 8, 16);
-                retoCtx.clip();
-                retoCtx.drawImage(slotData.img, sx, sy, sSize, sSize, cellX, cellY, slotInfo.size - 8, slotInfo.size - 8);
+                retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
+                retoCtx.lineWidth = isVertical ? 3 : 2.5;
+                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                retoCtx.stroke();
                 retoCtx.restore();
             } else {
-                // Celda vacía con pregunta
-                retoCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';
-                retoCtx.fillRect(cellX, cellY, slotInfo.size - 8, slotInfo.size - 8);
+                // Slot vacío
+                retoCtx.fillStyle = 'rgba(255, 209, 0, 0.06)';
+                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                retoCtx.fill();
+                retoCtx.restore();
 
-                // Agregar número de slot
-                retoCtx.fillStyle = '#f59e0b';
-                retoCtx.font = '900 14px "Outfit", sans-serif';
-                retoCtx.textAlign = 'center';
-                retoCtx.fillText(i + 1, cellX + (slotInfo.size - 8) / 2, cellY + (slotInfo.size - 8) / 2 + 4);
+                retoCtx.save();
+                retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.35)';
+                retoCtx.lineWidth = 2;
+                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                retoCtx.stroke();
+                retoCtx.restore();
             }
 
-            // Agregar etiqueta de coordenada/número
-            retoCtx.fillStyle = '#f59e0b';
-            retoCtx.font = '700 10px "Outfit", sans-serif';
+            // Insignia circular con el número de slot (1 a 5)
+            const badgeRadius = isVertical ? 18 : 14;
+            const badgeCenterX = slotInfo.x + badgeRadius + 8;
+            const badgeCenterY = slotInfo.y + badgeRadius + 8;
+
+            retoCtx.save();
+            retoCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+            retoCtx.beginPath();
+            retoCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+            retoCtx.fill();
+
+            retoCtx.strokeStyle = '#ffd100';
+            retoCtx.lineWidth = 2;
+            retoCtx.stroke();
+
+            retoCtx.fillStyle = '#ffd100';
+            retoCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
             retoCtx.textAlign = 'center';
-            retoCtx.fillText(i + 1, slotInfo.x + slotInfo.size / 2, slotInfo.y + 16);
+            retoCtx.textBaseline = 'middle';
+            retoCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
+            retoCtx.restore();
         }
 
-        // ── Mostrar palabra secreta o máscara ──
-        const wordMaskY = isVertical ? 1650 : 737;
-
-        if (isVertical) {
-            retoCtx.fillStyle = '#f59e0b';
-            retoCtx.font = '900 32px "Outfit", sans-serif';
-            retoCtx.textAlign = 'center';
-            retoCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            retoCtx.shadowBlur = 10;
-            if (showWordMaskCheck && showWordMaskCheck.checked) {
-                // Máscara de guiones por letra
-                const cleanWord = secretWord.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
-                const maskedWord = cleanWord.split('').map((_, i) => i % 2 === 0 ? '_' : '_').join(' ');
-                retoCtx.fillText(`${maskedWord} (${cleanWord.length} letras)`, canvasW / 2, wordMaskY + 20);
-            } else {
-                retoCtx.fillText('¡Adivina el concepto!', canvasW / 2, wordMaskY + 20);
-            }
+        // Casillas de Letras del Reto (estilo "4 Fotos 1 Palabra")
+        const tilesAreaY = isVertical ? (categoryVal ? 960 : 910) : (categoryVal ? 600 : 570);
+        if (showWordMaskCheck && showWordMaskCheck.checked && secretWord) {
+            drawLetterTiles(retoCtx, secretWord, false, tilesAreaY, canvasW, isVertical);
         } else {
-            retoCtx.fillStyle = '#f59e0b';
-            retoCtx.font = '900 28px "Outfit", sans-serif';
-            retoCtx.textAlign = 'center';
-            retoCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            retoCtx.shadowBlur = 8;
-            if (showWordMaskCheck && showWordMaskCheck.checked) {
-                const cleanWord = secretWord.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
-                retoCtx.fillText(`_ _ _ _ _ _ _ (${cleanWord.length} letras)`, canvasW / 2, wordMaskY + 20);
-            } else {
-                retoCtx.fillText('¡Adivina el concepto!', canvasW / 2, wordMaskY + 20);
-            }
+            retoCtx.save();
+            ctx = retoCtx;
+            ctx.fillStyle = '#ffd100';
+            ctx.font = `900 ${isVertical ? 32 : 24}px "Outfit", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.6)';
+            ctx.shadowBlur = 12;
+            ctx.fillText('❓ ADIVINA EL CONCEPTO OCULTO', canvasW / 2, tilesAreaY + 20);
+            ctx.restore();
         }
 
-        // ── Badge y Footer ──
+        // Badge y Pie de Tarjeta
         drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
         drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
 
-        // Guardar tarjeta de reto
         const retoResults = retoCanvas.toDataURL('image/png');
 
-        // --- Tarjeta 2: Solución ---
+        // ── TARJETA 2: SOLUCIÓN ───────────────────────────────────────────────
         const solucionCanvas = document.createElement('canvas');
         solucionCanvas.width = canvasW;
         solucionCanvas.height = canvasH;
         const solucionCtx = solucionCanvas.getContext('2d');
 
-        // Fondo Cyberpunk Dark Gradient (azul marino)
-        solucionCtx.fillStyle = '#0d1a28';
+        // Fondo Cyberpunk Dark Gradient Solución
+        solucionCtx.fillStyle = '#0a0d1e';
         solucionCtx.fillRect(0, 0, canvasW, canvasH);
 
-        // Destellos Dorados
+        // Destellos Neón Resplandecientes
         solucionCtx.save();
-        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+        solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.15)';
         solucionCtx.beginPath();
-        solucionCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+        solucionCtx.arc(isVertical ? 900 : 840, isVertical ? 240 : 140, isVertical ? 380 : 280, 0, Math.PI * 2);
         solucionCtx.fill();
 
-        solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        solucionCtx.fillStyle = 'rgba(255, 209, 0, 0.15)';
         solucionCtx.beginPath();
-        solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+        solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1650 : 840, isVertical ? 380 : 260, 0, Math.PI * 2);
         solucionCtx.fill();
         solucionCtx.restore();
 
-        // ── Header Bar Superior ──
-        solucionCtx.fillStyle = 'rgba(15, 30, 44, 0.9)';
-        solucionCtx.fillRect(0, 0, canvasW, HEADER_H);
+        // Cabecera Oficial Solución
+        drawConceptoHeader(solucionCtx, canvasW, HEADER_H, true);
 
-        solucionCtx.fillStyle = '#f59e0b';
-        solucionCtx.fillRect(0, 0, canvasW, isVertical ? 8 : 6);
-
-        // Título y Logo del Header
-        if (isVertical) {
-            const logoSize = 130;
-            const gapX = 20;
-            const subText = 'SOLUCIÓN REVELADA';
-
-            solucionCtx.font = '900 54px "Outfit", sans-serif';
-            const titleW = solucionCtx.measureText('CONCEPTO x5').width;
-            solucionCtx.font = '700 22px "Outfit", sans-serif';
-            const subW = solucionCtx.measureText(subText).width;
-            const textW = Math.max(titleW, subW);
-            const totalUnitW = logoSize + gapX + textW;
-
-            const startX = Math.round((canvasW - totalUnitW) / 2);
-            const logoX = startX;
-            const logoY = Math.round((HEADER_H - logoSize) / 2);
-            const centerY = Math.round(HEADER_H / 2);
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                solucionCtx.save();
-                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                solucionCtx.shadowBlur = 18;
-                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                solucionCtx.restore();
-            }
-
-            const textX = logoX + logoSize + gapX;
-            solucionCtx.save();
-            const aTitleGrad = solucionCtx.createLinearGradient(textX, 0, textX + titleW, 0);
-            aTitleGrad.addColorStop(0, '#ffffff');
-            aTitleGrad.addColorStop(0.5, '#f59e0b');
-            aTitleGrad.addColorStop(1, '#ec4899');
-            solucionCtx.fillStyle = aTitleGrad;
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 14;
-            solucionCtx.fillText('CONCEPTO x5', textX, centerY - 6);
-            solucionCtx.restore();
-
-            solucionCtx.save();
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 22px "Outfit", sans-serif';
-            solucionCtx.fillText(subText, textX, centerY + 30);
-            solucionCtx.restore();
-        } else {
-            const logoSize = 78;
-            const logoX = 24;
-            const logoY = (HEADER_H - logoSize) / 2;
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                solucionCtx.save();
-                solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-                solucionCtx.shadowBlur = 14;
-                solucionCtx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
-                solucionCtx.restore();
-            }
-
-            const titleX = 118;
-            const titleY = HEADER_H / 2 + 8;
-            const aTitleGrad = solucionCtx.createLinearGradient(titleX, 0, titleX + 320, 0);
-            aTitleGrad.addColorStop(0, '#ffffff');
-            aTitleGrad.addColorStop(0.5, '#f59e0b');
-            aTitleGrad.addColorStop(1, '#ec4899');
-
-            solucionCtx.fillStyle = aTitleGrad;
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 12;
-            solucionCtx.font = '900 40px "Outfit", sans-serif';
-            solucionCtx.fillText('CONCEPTO x5', titleX, titleY);
-            solucionCtx.restore();
-
-            solucionCtx.save();
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 15px "Outfit", sans-serif';
-            solucionCtx.fillText('4 Fotos 1 Palabra Invertido', titleX, titleY + 22);
-            solucionCtx.restore();
-
-            if (secretWord) {
-                solucionCtx.save();
-                solucionCtx.font = '700 15px "Outfit", sans-serif';
-                solucionCtx.fillStyle = '#f59e0b';
-                solucionCtx.fillText(secretWord, 24, 54);
-                solucionCtx.restore();
-            }
+        // Badge de Categoría
+        if (categoryVal) {
+            drawCategoryBadge(solucionCtx, canvasW, isVertical ? 180 : 104, categoryVal, isVertical);
         }
 
-        // ── Composición de las imágenes en la tarjeta de solución ──
-        // Mostrar las imágenes completas (cover) en los mismos positions
+        // Renderizar los 5 slots de imágenes en Solución
         for (let i = 0; i < 5; i++) {
             const slotData = state.bulkImages[i];
             const slotInfo = slotsLayout[i];
-
-            const cellX = slotInfo.x + 4;
-            const cellY = slotInfo.y + 4;
-
             const cropX = slotData ? slotData.cropX : 0.5;
             const cropY = slotData ? slotData.cropY : 0.5;
 
-            // Dibujar la imagen completa (cover) en lugar del recorte
-            if (slotData && slotData.img.complete) {
-                // Dibujar imagen cover centrada dentro de un recuadro
-                const imgSize = Math.min(slotInfo.size * 0.8, 180);
-                const imgX = cellX + (slotInfo.size - imgSize) / 2;
-                const imgY = cellY + (slotInfo.size - imgSize) / 2;
+            solucionCtx.save();
+            solucionCtx.shadowColor = 'rgba(0, 194, 168, 0.4)';
+            solucionCtx.shadowBlur = 16;
+            solucionCtx.shadowOffsetY = 4;
 
-                // Usar drawImage con las coordenadas de recorte normalizadas pero mostrando más
-                solucionCtx.save();
-                solucionCtx.beginPath();
-                solucionCtx.roundRect(imgX, imgY, imgSize, imgSize, 12);
-                solucionCtx.clip();
-
-                // Calcular offsets para cover - centrar la imagen
-                const sSize = Math.max(24, Math.round(Math.min(slotData.img.width, slotData.img.height) * 1.0));
-                const sx = Math.max(0, (slotData.img.width - sSize) / 2);
-                const sy = Math.max(0, (slotData.img.height - sSize) / 2);
-
-                solucionCtx.drawImage(slotData.img, sx, sy, sSize, sSize, imgX, imgY, imgSize, imgSize);
+            if (slotData && slotData.img && slotData.img.complete) {
+                drawCoverCell(solucionCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
                 solucionCtx.restore();
 
-                // Borde neón alrededor de la imagen
+                // Borde turquesa/dorado brillante
                 solucionCtx.save();
-                solucionCtx.strokeStyle = '#f59e0b';
-                solucionCtx.lineWidth = 3;
-                solucionCtx.roundRect(imgX - 2, imgY - 2, imgSize + 4, imgSize + 4, 14);
+                solucionCtx.strokeStyle = '#00c2a8';
+                solucionCtx.lineWidth = isVertical ? 3.5 : 3;
+                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
                 solucionCtx.stroke();
                 solucionCtx.restore();
 
-                // Número de celda en esquina superior izquierda
-                solucionCtx.fillStyle = '#f59e0b';
-                solucionCtx.font = '900 14px "Outfit", sans-serif';
-                solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(i + 1, cellX + 12, cellY + 24);
-            } else {
-                // Celda vacía
-                solucionCtx.fillStyle = 'rgba(245, 158, 11, 0.1)';
-                solucionCtx.fillRect(cellX, cellY, slotInfo.size - 8, slotInfo.size - 8);
+                // Etiqueta de la imagen si fue definida por el usuario
+                if (slotData.label && slotData.label.trim()) {
+                    const labelText = slotData.label.trim().toUpperCase();
+                    solucionCtx.save();
+                    solucionCtx.font = `bold ${isVertical ? 16 : 12}px "Outfit", sans-serif`;
+                    const labelW = Math.min(slotInfo.size - 12, solucionCtx.measureText(labelText).width + 16);
+                    const labelH = isVertical ? 26 : 20;
+                    const labelX = slotInfo.x + (slotInfo.size - labelW) / 2;
+                    const labelY = slotInfo.y + slotInfo.size - labelH - 6;
 
-                // Agregar número de slot
-                solucionCtx.fillStyle = '#f59e0b';
-                solucionCtx.font = '900 14px "Outfit", sans-serif';
-                solucionCtx.textAlign = 'center';
-                solucionCtx.fillText(i + 1, cellX + 12, cellY + (slotInfo.size - 8) / 2 + 4);
+                    solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.9)';
+                    drawRoundRect(solucionCtx, labelX, labelY, labelW, labelH, 6);
+                    solucionCtx.fill();
+
+                    solucionCtx.strokeStyle = '#ffd100';
+                    solucionCtx.lineWidth = 1;
+                    solucionCtx.stroke();
+
+                    solucionCtx.fillStyle = '#ffd100';
+                    solucionCtx.textAlign = 'center';
+                    solucionCtx.textBaseline = 'middle';
+                    solucionCtx.fillText(labelText, slotInfo.x + slotInfo.size / 2, labelY + labelH / 2);
+                    solucionCtx.restore();
+                }
+            } else {
+                solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.08)';
+                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                solucionCtx.fill();
+                solucionCtx.restore();
+
+                solucionCtx.save();
+                solucionCtx.strokeStyle = 'rgba(0, 194, 168, 0.4)';
+                solucionCtx.lineWidth = 2;
+                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                solucionCtx.stroke();
+                solucionCtx.restore();
             }
 
-            // Agregar etiqueta de coordenada
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '700 10px "Outfit", sans-serif';
+            // Insignia circular con el número de slot (1 a 5)
+            const badgeRadius = isVertical ? 18 : 14;
+            const badgeCenterX = slotInfo.x + badgeRadius + 8;
+            const badgeCenterY = slotInfo.y + badgeRadius + 8;
+
+            solucionCtx.save();
+            solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+            solucionCtx.beginPath();
+            solucionCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+            solucionCtx.fill();
+
+            solucionCtx.strokeStyle = '#00c2a8';
+            solucionCtx.lineWidth = 2;
+            solucionCtx.stroke();
+
+            solucionCtx.fillStyle = '#00c2a8';
+            solucionCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
             solucionCtx.textAlign = 'center';
-            solucionCtx.fillText(i + 1, slotInfo.x + slotInfo.size / 2, slotInfo.y + 16);
+            solucionCtx.textBaseline = 'middle';
+            solucionCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
+            solucionCtx.restore();
         }
 
-        // ── Mostrar palabra secreta o mensaje ──
-
-
-        if (isVertical) {
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '900 32px "Outfit", sans-serif';
-            solucionCtx.textAlign = 'center';
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 10;
-            if (showWordMaskCheck && showWordMaskCheck.checked) {
-                const cleanWord = secretWord.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
-                solucionCtx.fillText(`¡El concepto es: ${secretWord}!`, canvasW / 2, wordMaskY + 20);
-            } else {
-                solucionCtx.fillText('¡Adivina el concepto!', canvasW / 2, wordMaskY + 20);
-            }
-        } else {
-            solucionCtx.fillStyle = '#f59e0b';
-            solucionCtx.font = '900 28px "Outfit", sans-serif';
-            solucionCtx.textAlign = 'center';
-            solucionCtx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-            solucionCtx.shadowBlur = 8;
-            if (showWordMaskCheck && showWordMaskCheck.checked) {
-                const cleanWord = secretWord.replace(/\s+/g, '').replace(/[^a-zA-Z]/g, '');
-                solucionCtx.fillText(`¡El concepto es: ${secretWord}!`, canvasW / 2, wordMaskY + 20);
-            } else {
-                solucionCtx.fillText('¡Adivina el concepto!', canvasW / 2, wordMaskY + 20);
-            }
+        // Casillas de Letras de la Solución (estilo "4 Fotos 1 Palabra" RESUELTO)
+        if (secretWord) {
+            drawLetterTiles(solucionCtx, secretWord, true, tilesAreaY, canvasW, isVertical);
         }
 
-        // ── Badge y Footer ──
+        // Badge y Pie de Tarjeta
         drawCreatorBadge(solucionCtx, canvasW, canvasH, aspectRatio);
         drawCardFooter(solucionCtx, canvasW, canvasH, aspectRatio);
 
@@ -1009,78 +863,413 @@ document.addEventListener('DOMContentLoaded', () => {
         link2.click();
     });
 
-    // ── 8. FUNCIÓN: drawCreatorBadge (adaptado de collagebg) ─────────────────
-    function drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio = '1:1') {
-        const isV = aspectRatio === '9:16';
-        const badgeH = isV ? 80 : 50;
-        const badgeY = isV ? canvasH - 40 : canvasH - badgeH - 20;
+    // ── 8. CABECERA CONCEPTO X5 ──────────────────────────────────────────────
+    function drawConceptoHeader(ctx, canvasW, headerH, isSolucion = false) {
+        const isStory = headerH > 140;
+        ctx.save();
 
-        // Fondo del badge
-        ctx.fillStyle = 'rgba(20, 184, 166, 0.8)';
-        ctx.fillRect(20, badgeY, 200, badgeH);
-        ctx.fillStyle = '#14b8a6';
-        ctx.fillRect(24, badgeY + 4, 192, badgeH - 8);
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
+        ctx.fillRect(0, 0, canvasW, headerH);
 
-        // Texto del creador
-        ctx.fillStyle = '#ffffff';
-        ctx.font = isV ? '700 14px "Outfit", sans-serif' : '700 12px "Outfit", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('Creado por:', 28, badgeY + 25);
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
+        ctx.fillRect(0, headerH - 2, canvasW, 2);
 
-        // Nombre e IG del creador (usando valores del form)
-        const creatorName = creatorNameInput ? creatorNameInput.value.trim() : 'Anónimo';
-        const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
-        if (creatorIg) {
-            ctx.fillText(creatorIg, 28, badgeY + 45);
+        const mainTitle = 'CONCEPTO x5';
+        const subText = isSolucion
+            ? '🏆 ¡Solución Revelada! — Amigos Jugones'
+            : '🧠 5 Imágenes • 1 Concepto — Amigos Jugones';
+
+        if (isStory) {
+            const logoSize = 135;
+            const gapX = 20;
+
+            ctx.font = '900 54px "Outfit", sans-serif';
+            const titleW = ctx.measureText(mainTitle).width;
+            ctx.font = '700 24px "Outfit", sans-serif';
+            const subW = ctx.measureText(subText).width;
+            const textW = Math.max(titleW, subW);
+            const totalUnitW = logoSize + gapX + textW;
+
+            const startX = Math.round((canvasW - totalUnitW) / 2);
+            const logoX = startX;
+            const logoY = Math.round((headerH - logoSize) / 2);
+            const centerY = Math.round(headerH / 2);
+
+            const leftLineEnd = startX - 20;
+            if (leftLineEnd > 35) {
+                ctx.save();
+                const leftGrad = ctx.createLinearGradient(35, 0, leftLineEnd, 0);
+                leftGrad.addColorStop(0, 'rgba(255, 209, 0, 0.15)');
+                leftGrad.addColorStop(1, 'rgba(255, 209, 0, 0.75)');
+                ctx.strokeStyle = leftGrad;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(35, centerY);
+                ctx.lineTo(leftLineEnd, centerY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            const rightLineStart = startX + totalUnitW + 20;
+            if (canvasW - 35 > rightLineStart + 10) {
+                ctx.save();
+                const rightGrad = ctx.createLinearGradient(rightLineStart, 0, canvasW - 35, 0);
+                rightGrad.addColorStop(0, 'rgba(0, 194, 168, 0.75)');
+                rightGrad.addColorStop(1, 'rgba(0, 194, 168, 0.15)');
+                ctx.strokeStyle = rightGrad;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(rightLineStart, centerY);
+                ctx.lineTo(canvasW - 35, centerY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+                ctx.shadowBlur = 18;
+                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+            }
+
+            const textX = logoX + logoSize + gapX;
+            ctx.save();
+            ctx.fillStyle = '#ffd100';
+            ctx.font = '900 54px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.55)';
+            ctx.shadowBlur = 18;
+            ctx.fillText(mainTitle, textX, centerY - 6);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
+            ctx.font = '700 24px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(subText, textX, centerY + 34);
+            ctx.restore();
         } else {
-            ctx.fillText(creatorName, 28, badgeY + 45);
+            const logoSize = 78;
+            const logoX = 35;
+            const logoY = Math.round((headerH - logoSize) / 2);
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+                ctx.shadowBlur = 12;
+                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+            }
+
+            const textX = logoX + logoSize + 18;
+            const centerY = Math.round(headerH / 2);
+
+            ctx.save();
+            ctx.fillStyle = '#ffd100';
+            ctx.font = '900 38px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(mainTitle, textX, centerY - 5);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
+            ctx.font = '700 18px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(subText, textX, centerY + 24);
+            ctx.restore();
         }
+
+        ctx.restore();
     }
 
-    // ── 9. FUNCIÓN: drawCardFooter (adaptado de collagebg) ───────────────────
-    function drawCardFooter(ctx, canvasW = 1000, canvasH = 1000, aspectRatio = '1:1') {
-        const isV = aspectRatio === '9:16';
-        const FOOTER_H = isV ? 140 : 95;
+    // ── 9. BADGE DE CATEGORÍA ──────────────────────────────────────────────
+    function drawCategoryBadge(ctx, canvasW, badgeY, categoryLabel, isVertical = false) {
+        if (!categoryLabel || !categoryLabel.trim()) return;
+        const catText = `🏷️ CATEGORÍA: ${categoryLabel.trim().toUpperCase()}`;
+        ctx.save();
+        ctx.font = isVertical ? 'bold 24px "Outfit", sans-serif' : 'bold 18px "Outfit", sans-serif';
+        const textWidth = ctx.measureText(catText).width;
+        const badgeW = textWidth + (isVertical ? 48 : 34);
+        const badgeH = isVertical ? 50 : 36;
+        const badgeX = (canvasW - badgeW) / 2;
 
-        // Pie de tarjeta inferior
-        ctx.fillStyle = 'rgba(18, 8, 34, 0.9)';
-        ctx.fillRect(0, canvasH - FOOTER_H, canvasW, FOOTER_H);
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 16 : 10);
+        ctx.fill();
+        ctx.stroke();
 
-        // QR y logos
-        if (brandQRImg && brandQRImg.complete && brandQRImg.naturalWidth > 0) {
-            const qrX = 20;
-            const qrY = canvasH - FOOTER_H + 20;
-            const qrSize = isV ? 40 : 32;
-            ctx.save();
-            ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+        ctx.fillStyle = '#ffd100';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(catText, canvasW / 2, badgeY + badgeH / 2 + 1);
+        ctx.restore();
+    }
+
+    // ── 10. CASILLAS DE LETRAS (ESTILO "4 FOTOS 1 PALABRA") ──────────────────
+    function drawLetterTiles(ctx, word, isSolucion, areaY, canvasW, isVertical) {
+        if (!word || !word.trim()) return;
+        const cleanRaw = word.trim().toUpperCase();
+        const words = cleanRaw.split(/\s+/).filter(Boolean);
+        const totalLetters = words.reduce((acc, w) => acc + w.length, 0);
+
+        // Subtítulo indicador
+        ctx.save();
+        ctx.textAlign = 'center';
+        if (!isSolucion) {
+            ctx.fillStyle = '#ffd100';
+            ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 20px "Outfit", sans-serif';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
             ctx.shadowBlur = 10;
-            ctx.drawImage(brandQRImg, qrX, qrY, qrSize, qrSize);
-            ctx.restore();
+            ctx.fillText(`¿CUÁL ES EL CONCEPTO? • ${totalLetters} LETRAS`, canvasW / 2, areaY);
+        } else {
+            ctx.fillStyle = '#00c2a8';
+            ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 20px "Outfit", sans-serif';
+            ctx.shadowColor = 'rgba(0, 194, 168, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('💡 CONCEPTO RESUELTO:', canvasW / 2, areaY);
+        }
+        ctx.restore();
+
+        const gap = isVertical ? 8 : 6;
+        const wordGap = isVertical ? 24 : 18;
+        const tilesY = areaY + (isVertical ? 26 : 18);
+        const baseTileSize = isVertical ? 58 : 42;
+        const maxLineWidth = canvasW - (isVertical ? 80 : 60);
+
+        // Comprobar si cabe en 1 fila
+        const singleLineWidth = totalLetters * baseTileSize + (totalLetters - words.length) * gap + (words.length - 1) * wordGap;
+        let rows = [];
+        if (singleLineWidth <= maxLineWidth) {
+            rows.push(words);
+        } else {
+            let mid = Math.ceil(words.length / 2);
+            rows.push(words.slice(0, mid));
+            rows.push(words.slice(mid));
         }
 
-        // Texto "Creado por"
-        ctx.fillStyle = '#f59e0b';
-        ctx.font = isV ? '700 14px "Outfit", sans-serif' : '700 12px "Outfit", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('Creado por:', 70, canvasH - FOOTER_H + 40);
+        let currY = tilesY;
+        rows.forEach((rowWords) => {
+            const rowLetters = rowWords.reduce((acc, w) => acc + w.length, 0);
+            let tileSize = baseTileSize;
+            let rowW = rowLetters * tileSize + (rowLetters - rowWords.length) * gap + (rowWords.length - 1) * wordGap;
+            if (rowW > maxLineWidth) {
+                tileSize = Math.floor((maxLineWidth - (rowWords.length - 1) * wordGap - (rowLetters - rowWords.length) * gap) / rowLetters);
+                rowW = rowLetters * tileSize + (rowLetters - rowWords.length) * gap + (rowWords.length - 1) * wordGap;
+            }
 
-        // Logo negro
+            let startX = (canvasW - rowW) / 2;
+            let currX = startX;
+
+            rowWords.forEach((wrd, wIdx) => {
+                for (let i = 0; i < wrd.length; i++) {
+                    const char = wrd[i];
+                    ctx.save();
+                    ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.45)' : 'rgba(0, 0, 0, 0.6)';
+                    ctx.shadowBlur = isSolucion ? 12 : 8;
+                    ctx.shadowOffsetY = 3;
+
+                    // Fondo de la ficha
+                    ctx.fillStyle = isSolucion ? 'rgba(32, 18, 55, 0.95)' : 'rgba(18, 12, 34, 0.92)';
+                    drawRoundRect(ctx, currX, currY, tileSize, tileSize, isVertical ? 10 : 8);
+                    ctx.fill();
+
+                    // Borde de la ficha
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = isSolucion ? '#ffd100' : 'rgba(255, 209, 0, 0.65)';
+                    ctx.lineWidth = isSolucion ? 2.5 : 2;
+                    ctx.stroke();
+
+                    if (isSolucion) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = `900 ${Math.round(tileSize * 0.62)}px "Outfit", sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.shadowColor = 'rgba(255, 209, 0, 0.8)';
+                        ctx.shadowBlur = 8;
+                        ctx.fillText(char, currX + tileSize / 2, currY + tileSize / 2);
+                    } else {
+                        // Slot con guión indicador de letra
+                        ctx.fillStyle = '#ffd100';
+                        ctx.fillRect(currX + Math.round(tileSize * 0.2), currY + Math.round(tileSize * 0.78), Math.round(tileSize * 0.6), 3);
+                    }
+                    ctx.restore();
+
+                    currX += tileSize + gap;
+                }
+                if (wIdx < rowWords.length - 1) {
+                    currX += wordGap - gap;
+                }
+            });
+
+            currY += tileSize + (isVertical ? 14 : 10);
+        });
+    }
+
+    // ── 11. BADGE DE CREADOR (ESTÁNDAR AMIGOS JUGONES) ───────────────────────
+    function drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio = '1:1') {
+        const isVertical = (aspectRatio === '9:16');
+        const footerH = isVertical ? 260 : 95;
+        const footerY = canvasH - footerH;
+
+        const creatorName = creatorNameInput ? creatorNameInput.value.trim() : '';
+        const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+        const cleanIg = creatorIg.replace(/^@+/, '');
+
+        let creatorText = '';
+        if (cleanIg && creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName} (@${cleanIg})`;
+        } else if (cleanIg) {
+            creatorText = `👤 Desafío creado por @${cleanIg}`;
+        } else if (creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName}`;
+        }
+
+        if (!creatorText) return;
+
+        const fontSize = isVertical ? 30 : 22;
+        const badgeH = isVertical ? 62 : 46;
+
+        ctx.save();
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        const textMetrics = ctx.measureText(creatorText);
+        const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
+        const badgeX = (canvasW - badgeW) / 2;
+
+        const qrTopY = isVertical ? (footerY - 105) : (canvasH - (isVertical ? 230 : 190) - 8);
+        const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
+
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 18 : 14);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
+        ctx.lineWidth = isVertical ? 2.5 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd100';
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
+        ctx.restore();
+    }
+
+    // ── 12. PIE DE TARJETA (ESTÁNDAR AMIGOS JUGONES) ─────────────────────────
+    function drawCardFooter(ctx, canvasW = 1000, canvasH = 1000, aspectRatio = '1:1') {
+        const isVertical = (aspectRatio === '9:16');
+        const footerH = isVertical ? 260 : 95;
+        const footerY = canvasH - footerH;
+
+        ctx.save();
+
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
+        ctx.fillRect(0, footerY, canvasW, footerH);
+
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
+        ctx.fillRect(0, footerY, canvasW, 2);
+
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardH = isVertical ? 230 : 190;
+        const qrCardX = isVertical ? 22 : 14;
+        const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#ffffff';
+        drawRoundRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, isVertical ? 20 : 16);
+        ctx.fill();
+        ctx.restore();
+
+        if (brandQRImg && brandQRImg.complete && brandQRImg.naturalWidth > 0) {
+            const qrMargin = isVertical ? 8 : 6;
+            const maxW = qrCardW - (qrMargin * 2);
+            const maxH = qrCardH - (qrMargin * 2);
+            const qrAspect = brandQRImg.naturalWidth / brandQRImg.naturalHeight;
+            let dW = maxW, dH = maxW / qrAspect;
+            if (dH > maxH) { dH = maxH; dW = maxH * qrAspect; }
+            const dX = qrCardX + qrMargin + (maxW - dW) / 2;
+            const dY = qrCardY + qrMargin + (maxH - dH) / 2;
+            ctx.drawImage(brandQRImg, dX, dY, dW, dH);
+        }
+
+        const centerCenterX = isVertical ? Math.round(canvasW / 2) : Math.round(canvasW / 2 + (qrCardW / 4) + 10);
+
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 22px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText('📸 ¡SIGUENOS en INSTAGRAM!', centerCenterX, footerY + (isVertical ? 48 : 38));
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = '#00c2a8';
+        ctx.font = isVertical ? '700 16px "Outfit", sans-serif' : '700 14px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧠 Juego creado en Concepto x5 — ¡Crea los tuyos!', centerCenterX, footerY + (isVertical ? 92 : 66));
+        ctx.restore();
+
+        const blackLogoSize = isVertical ? 95 : 80;
+        const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
+        const qrCardBaseY = qrCardY + qrCardH;
+
         if (brandBlackLogoImg && brandBlackLogoImg.complete && brandBlackLogoImg.naturalWidth > 0) {
-            const blackLogoX = 200;
-            const blackLogoY = canvasH - FOOTER_H + 20;
-            const blackLogoSize = isV ? 32 : 24;
+            const logoAspect = brandBlackLogoImg.naturalWidth / brandBlackLogoImg.naturalHeight;
+            const logoW = Math.round(blackLogoSize * logoAspect);
+            const logoH = blackLogoSize;
+            const logoX = rightCenterX - Math.round(logoW / 2);
+            const logoDrawY = qrCardBaseY - logoH;
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
             ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-            ctx.shadowBlur = 5;
-            ctx.drawImage(brandBlackLogoImg, blackLogoX, blackLogoY, blackLogoSize, blackLogoSize);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(brandBlackLogoImg, logoX, logoDrawY, logoW, logoH);
+            ctx.restore();
+        } else {
+            const logoDrawY = qrCardBaseY - (isVertical ? 50 : 35);
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+
+            ctx.font = isVertical ? 'bold 26px "Outfit", sans-serif' : 'bold 20px "Outfit", sans-serif';
+            ctx.fillText('BLACK 🥷', rightCenterX, logoDrawY + (isVertical ? 25 : 18));
             ctx.restore();
         }
 
-        // Texto "Sistema creado por"
-        ctx.fillStyle = '#64748b';
-        ctx.font = isV ? '700 10px "Outfit", sans-serif' : '700 8px "Outfit", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('Sistema creado por', 240, canvasH - FOOTER_H + 40);
+        ctx.restore();
     }
 
     // ── 10. VERIFICAR ARCHIVOS REQUERIDOS ───────────────────────────────────
