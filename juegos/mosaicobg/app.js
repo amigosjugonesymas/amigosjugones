@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {number} cropY - Coordenada Y normalizada (0..1) del origen
      * @param {number} zoomRatio - Factor de zoom (0.22 Fácil, 0.38 Medio, 0.22 Difícil)
      */
-    function drawCroppedCell(ctx, img, dx, dy, size, cropX, cropY, zoomRatio) {
+    function drawCroppedCell(ctx, img, dx, dy, size, cropX, cropY, zoomRatio, blurAmount = 0) {
         const minSide = Math.min(img.width, img.height);
         const ratio = (typeof zoomRatio === 'number' && !isNaN(zoomRatio) && zoomRatio > 0) ? zoomRatio : 0.08;
         const sSize = Math.max(16, Math.round(minSide * ratio));
@@ -248,6 +248,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         drawRoundRect(ctx, dx, dy, size, size, 10);
         ctx.clip();
+        if (blurAmount > 0) {
+            ctx.filter = `blur(${blurAmount}px)`;
+        }
         ctx.drawImage(img, sx, sy, sSize, sSize, dx, dy, size, size);
         ctx.restore();
     }
@@ -650,93 +653,199 @@ document.addEventListener('DOMContentLoaded', () => {
         const gridStartX = Math.round((canvasW - totalGridW) / 2);
         const gridStartY = topBoundary + Math.round((maxGridH - totalGridH) / 2);
 
-        // --- Tarjeta 1: Reto ---
-        retoCanvas = document.createElement('canvas');
-        retoCanvas.width = canvasW;
-        retoCanvas.height = canvasH;
-        retoCtx = retoCanvas.getContext('2d');
+        function renderMosaicoRetoCard({ zoomRatio, blurAmount, customSubtitle }) {
+            const rCanvas = document.createElement('canvas');
+            rCanvas.width = canvasW;
+            rCanvas.height = canvasH;
+            const rCtx = rCanvas.getContext('2d');
 
-        // Fondo Estilo PuzzleBG
-        retoCtx.fillStyle = '#0a0414';
-        retoCtx.fillRect(0, 0, canvasW, canvasH);
+            rCtx.fillStyle = '#0a0414';
+            rCtx.fillRect(0, 0, canvasW, canvasH);
 
-        // Ambient Light Glow
-        retoCtx.save();
-        retoCtx.fillStyle = 'rgba(0, 194, 168, 0.12)';
-        retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
-        retoCtx.fill();
+            rCtx.save();
+            rCtx.fillStyle = 'rgba(0, 194, 168, 0.12)';
+            rCtx.beginPath();
+            rCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+            rCtx.fill();
 
-        retoCtx.fillStyle = 'rgba(255, 209, 0, 0.08)';
-        retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
-        retoCtx.fill();
-        retoCtx.restore();
+            rCtx.fillStyle = 'rgba(255, 209, 0, 0.08)';
+            rCtx.beginPath();
+            rCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+            rCtx.fill();
+            rCtx.restore();
 
-        // Cabecera e Insignia de Categoría en Reto
-        drawMosaicoHeader(retoCtx, canvasW, HEADER_H, false);
-        drawCategoryBadge(retoCtx, canvasW, categoryBadgeY, challengeTitle, isVertical);
+            drawMosaicoHeader(rCtx, canvasW, HEADER_H, false, customSubtitle);
+            drawCategoryBadge(rCtx, canvasW, categoryBadgeY, challengeTitle, isVertical);
 
-        // ── Dibujar la grilla de celdas (RETO) ──
-        for (let i = 0; i < totalCells; i++) {
-            const row = Math.floor(i / sizeNum);
-            const col = i % sizeNum;
+            for (let i = 0; i < totalCells; i++) {
+                const row = Math.floor(i / sizeNum);
+                const col = i % sizeNum;
+                const cellX = gridStartX + col * (cellSize + gap);
+                const cellY = gridStartY + row * (cellSize + gap);
 
-            // Calcular posición exacta de la celda centrada
-            const cellX = gridStartX + col * (cellSize + gap);
-            const cellY = gridStartY + row * (cellSize + gap);
+                const imageData = imagesToProcess[i];
+                const cropX = imageData ? imageData.cropX : 0.5;
+                const cropY = imageData ? imageData.cropY : 0.5;
 
-            // Obtener la imagen para esta celda
-            const imageData = imagesToProcess[i];
-            const cropX = imageData ? imageData.cropX : 0.5;
-            const cropY = imageData ? imageData.cropY : 0.5;
+                if (imageData && imageData.img && imageData.img.complete) {
+                    drawCroppedCell(
+                        rCtx,
+                        imageData.img,
+                        cellX,
+                        cellY,
+                        cellSize,
+                        cropX,
+                        cropY,
+                        zoomRatio,
+                        blurAmount
+                    );
+                } else {
+                    rCtx.fillStyle = 'rgba(20, 184, 166, 0.1)';
+                    rCtx.fillRect(cellX, cellY, cellSize, cellSize);
 
-            // Dibujar el recorte de la imagen en la celda
-            if (imageData && imageData.img && imageData.img.complete) {
-                drawCroppedCell(
-                    retoCtx,
-                    imageData.img,
-                    cellX,
-                    cellY,
-                    cellSize,
-                    cropX,
-                    cropY,
-                    parseFloat(state.cropZoom)
-                );
-            } else {
-                // Celda vacía o placeholder
-                retoCtx.fillStyle = 'rgba(20, 184, 166, 0.1)';
-                retoCtx.fillRect(cellX, cellY, cellSize, cellSize);
+                    rCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                    rCtx.font = '700 12px "Outfit", sans-serif';
+                    rCtx.textAlign = 'center';
+                    rCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+                }
 
-                // Agregar coordenada
-                retoCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
-                retoCtx.font = '700 12px "Outfit", sans-serif';
-                retoCtx.textAlign = 'center';
-                retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+                const badgeW = 32;
+                const badgeH = 22;
+                rCtx.save();
+                rCtx.fillStyle = 'rgba(10, 20, 30, 0.82)';
+                rCtx.fillRect(cellX + 4, cellY + 4, badgeW, badgeH);
+                rCtx.strokeStyle = '#14b8a6';
+                rCtx.lineWidth = 1.5;
+                rCtx.strokeRect(cellX + 4, cellY + 4, badgeW, badgeH);
+                rCtx.fillStyle = '#14b8a6';
+                rCtx.font = '900 12px "Outfit", sans-serif';
+                rCtx.textAlign = 'center';
+                rCtx.fillText(coords[i] || '?', cellX + 4 + badgeW / 2, cellY + 4 + 15);
+                rCtx.restore();
             }
 
-            // Badge de coordenada en celda de reto (arriba a la izquierda)
-            const badgeW = 32;
-            const badgeH = 22;
-            retoCtx.save();
-            retoCtx.fillStyle = 'rgba(10, 20, 30, 0.82)';
-            retoCtx.fillRect(cellX + 4, cellY + 4, badgeW, badgeH);
-            retoCtx.strokeStyle = '#14b8a6';
-            retoCtx.lineWidth = 1.5;
-            retoCtx.strokeRect(cellX + 4, cellY + 4, badgeW, badgeH);
-            retoCtx.fillStyle = '#14b8a6';
-            retoCtx.font = '900 12px "Outfit", sans-serif';
-            retoCtx.textAlign = 'center';
-            retoCtx.fillText(coords[i] || '?', cellX + 4 + badgeW / 2, cellY + 4 + 15);
-            retoCtx.restore();
+            drawCreatorBadge(rCtx, canvasW, canvasH, aspectRatio);
+            drawCardFooter(rCtx, canvasW, canvasH, aspectRatio);
+
+            return rCanvas.toDataURL('image/png');
         }
 
-        // ── Badge y Footer Reto ──
-        drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
-        drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
+        // 1. Tarjeta 1: 5% algo borrosa (desenfoque alto)
+        const reto1Url = renderMosaicoRetoCard({
+            zoomRatio: 0.05,
+            blurAmount: 3.5,
+            customSubtitle: '🧩 Pista 1: Micro-fragmento (5%) • Desenfoque Alto'
+        });
 
-        // Guardar tarjeta de reto
-        retoResults = retoCanvas.toDataURL('image/png');
+        // 2. Tarjeta 2: 8% algo borrosa, pero menos borrosa que la anterior
+        const reto2Url = renderMosaicoRetoCard({
+            zoomRatio: 0.08,
+            blurAmount: 2.0,
+            customSubtitle: '🧩 Pista 2: Fragmento (8%) • Desenfoque Medio'
+        });
+
+        // 3. Tarjeta 3: 12% menos borrosa
+        const reto3Url = renderMosaicoRetoCard({
+            zoomRatio: 0.12,
+            blurAmount: 1.0,
+            customSubtitle: '🧩 Pista 3: Fragmento (12%) • Desenfoque Suave'
+        });
+
+        // 4. Tarjeta 4: 15% sin estar borrosa (nítida)
+        const reto4Url = renderMosaicoRetoCard({
+            zoomRatio: 0.15,
+            blurAmount: 0,
+            customSubtitle: '🧩 Pista 4: Fragmento Ampliado (15%) • Nítido'
+        });
+
+        if (false) { // Bloque legado reto único
+            retoCanvas = document.createElement('canvas');
+            retoCanvas.width = canvasW;
+            retoCanvas.height = canvasH;
+            retoCtx = retoCanvas.getContext('2d');
+
+            // Fondo Estilo PuzzleBG
+            retoCtx.fillStyle = '#0a0414';
+            retoCtx.fillRect(0, 0, canvasW, canvasH);
+
+            // Ambient Light Glow
+            retoCtx.save();
+            retoCtx.fillStyle = 'rgba(0, 194, 168, 0.12)';
+            retoCtx.beginPath();
+            retoCtx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+            retoCtx.fill();
+
+            retoCtx.fillStyle = 'rgba(255, 209, 0, 0.08)';
+            retoCtx.beginPath();
+            retoCtx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+            retoCtx.fill();
+            retoCtx.restore();
+
+            // Cabecera e Insignia de Categoría en Reto
+            drawMosaicoHeader(retoCtx, canvasW, HEADER_H, false);
+            drawCategoryBadge(retoCtx, canvasW, categoryBadgeY, challengeTitle, isVertical);
+
+            // ── Dibujar la grilla de celdas (RETO) ──
+            for (let i = 0; i < totalCells; i++) {
+                const row = Math.floor(i / sizeNum);
+                const col = i % sizeNum;
+
+                // Calcular posición exacta de la celda centrada
+                const cellX = gridStartX + col * (cellSize + gap);
+                const cellY = gridStartY + row * (cellSize + gap);
+
+                // Obtener la imagen para esta celda
+                const imageData = imagesToProcess[i];
+                const cropX = imageData ? imageData.cropX : 0.5;
+                const cropY = imageData ? imageData.cropY : 0.5;
+
+                // Dibujar el recorte de la imagen en la celda
+                if (imageData && imageData.img && imageData.img.complete) {
+                    drawCroppedCell(
+                        retoCtx,
+                        imageData.img,
+                        cellX,
+                        cellY,
+                        cellSize,
+                        cropX,
+                        cropY,
+                        parseFloat(state.cropZoom)
+                    );
+                } else {
+                    // Celda vacía o placeholder
+                    retoCtx.fillStyle = 'rgba(20, 184, 166, 0.1)';
+                    retoCtx.fillRect(cellX, cellY, cellSize, cellSize);
+
+                    // Agregar coordenada
+                    retoCtx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                    retoCtx.font = '700 12px "Outfit", sans-serif';
+                    retoCtx.textAlign = 'center';
+                    retoCtx.fillText(coords[i] || '?', cellX + cellSize / 2, cellY + cellSize / 2 + 4);
+                }
+
+                // Badge de coordenada en celda de reto (arriba a la izquierda)
+                const badgeW = 32;
+                const badgeH = 22;
+                retoCtx.save();
+                retoCtx.fillStyle = 'rgba(10, 20, 30, 0.82)';
+                retoCtx.fillRect(cellX + 4, cellY + 4, badgeW, badgeH);
+                retoCtx.strokeStyle = '#14b8a6';
+                retoCtx.lineWidth = 1.5;
+                retoCtx.strokeRect(cellX + 4, cellY + 4, badgeW, badgeH);
+                retoCtx.fillStyle = '#14b8a6';
+                retoCtx.font = '900 12px "Outfit", sans-serif';
+                retoCtx.textAlign = 'center';
+                retoCtx.fillText(coords[i] || '?', cellX + 4 + badgeW / 2, cellY + 4 + 15);
+                retoCtx.restore();
+            }
+
+            // ── Badge y Footer Reto ──
+            drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
+            drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
+
+            // Guardar tarjeta de reto
+            retoResults = retoCanvas.toDataURL('image/png');
+        } // Fin bloque legado reto único
 
         // --- Tarjeta 2: Solución ---
         const solucionCanvas = document.createElement('canvas');
@@ -895,25 +1004,24 @@ document.addEventListener('DOMContentLoaded', () => {
         loader.classList.add('hidden');
         resultsSection.classList.remove('hidden');
 
-        // Mostrar miniaturas de ambas tarjetas en #cardsGrid
-        lastRetoDataUrl = retoResults;
-        lastSolucionDataUrl = solucionResults;
-        cardsGrid.innerHTML = `
+        generatedCards = [
+            { id: 'reto_1', title: 'Tarjeta Reto 1', sub: 'Pista 1: 5% Blur Alto', url: reto1Url },
+            { id: 'reto_2', title: 'Tarjeta Reto 2', sub: 'Pista 2: 8% Blur Medio', url: reto2Url },
+            { id: 'reto_3', title: 'Tarjeta Reto 3', sub: 'Pista 3: 12% Blur Suave', url: reto3Url },
+            { id: 'reto_4', title: 'Tarjeta Reto 4', sub: 'Pista 4: 15% Nítido', url: reto4Url },
+            { id: 'solucion', title: 'Tarjeta Solución', sub: 'Solución Revelada', url: solucionResults }
+        ];
+
+        cardsGrid.innerHTML = generatedCards.map((c, idx) => `
       <div class="card-glass" style="padding: 20px; text-align: center;">
-        <h3>Tarjeta Reto</h3>
-        <img src="${retoResults}" alt="Tarjeta Mosaico Reto" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
+        <h3 style="margin: 0 0 4px 0;">${c.title}</h3>
+        <span style="font-size: 0.8rem; color: #14b8a6; font-weight: 600;">${c.sub}</span>
+        <img src="${c.url}" alt="${c.title}" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
         <div style="margin-top: 12px;">
-          <button class="btn-download-card" data-type="reto">Descargar Reto</button>
+          <button class="btn-download-card" data-index="${idx}">Descargar ${c.title.replace('Tarjeta ', '')}</button>
         </div>
       </div>
-      <div class="card-glass" style="padding: 20px; text-align: center;">
-        <h3>Tarjeta Solución</h3>
-        <img src="${solucionResults}" alt="Tarjeta Mosaico Solución" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
-        <div style="margin-top: 12px;">
-          <button class="btn-download-card" data-type="solucion">Descargar Solución</button>
-        </div>
-      </div>
-    `;
+    `).join('');
 
         // Generar y colocar plantilla de texto compartible
         const challengeTextarea = document.getElementById('challengeTextarea');
@@ -930,24 +1038,25 @@ document.addEventListener('DOMContentLoaded', () => {
         regenerateBtn.disabled = false;
     }
 
-    let lastRetoDataUrl = '';
-    let lastSolucionDataUrl = '';
+    let generatedCards = [];
 
     function setupDownloadButtons() {
         const downloadButtons = document.querySelectorAll('.btn-download-card');
         downloadButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                const type = btn.dataset.type;
+                const idx = parseInt(btn.dataset.index, 10);
+                const card = generatedCards[idx];
+                if (!card) return;
                 const link = document.createElement('a');
-                link.download = `mosaicobg_${type}.png`;
-                link.href = type === 'reto' ? lastRetoDataUrl : lastSolucionDataUrl;
+                link.download = `mosaicobg_${card.id}.png`;
+                link.href = card.url;
                 link.click();
             });
         });
     }
 
     // ── Funciones auxiliares de cabecera, categoría, creador y pie de tarjeta ──
-    function drawMosaicoHeader(ctx, canvasW, headerH, isSolucion = false) {
+    function drawMosaicoHeader(ctx, canvasW, headerH, isSolucion = false, customSubtitle = '') {
         const isStory = headerH > 140;
         ctx.save();
 
@@ -958,9 +1067,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillRect(0, headerH - 2, canvasW, 2);
 
         const mainTitle = 'MOSAICO JUGÓN';
-        const subText = isSolucion
+        const subText = customSubtitle || (isSolucion
             ? '🏆 Solución Revelada — Amigos Jugones'
-            : '🧩 Grilla de Fragmentos Ocultos — Amigos Jugones';
+            : '🧩 Grilla de Fragmentos Ocultos — Amigos Jugones');
 
         if (isStory) {
             const logoSize = 145;
@@ -1324,16 +1433,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     downloadAllBtn.addEventListener('click', () => {
-        if (!lastRetoDataUrl || !lastSolucionDataUrl) return;
-        const link1 = document.createElement('a');
-        link1.download = 'mosaicobg_reto.png';
-        link1.href = lastRetoDataUrl;
-        link1.click();
-
-        const link2 = document.createElement('a');
-        link2.download = 'mosaicobg_solucion.png';
-        link2.href = lastSolucionDataUrl;
-        link2.click();
+        if (!generatedCards || generatedCards.length === 0) return;
+        generatedCards.forEach((card, idx) => {
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = `mosaicobg_${card.id}.png`;
+                link.href = card.url;
+                link.click();
+            }, idx * 220);
+        });
     });
 
     // Copiar plantilla de texto al portapapeles
