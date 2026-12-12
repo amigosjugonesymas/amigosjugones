@@ -1175,12 +1175,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const qrCardW = isVertical ? 230 : 190;
         const qrCardX = isVertical ? 22 : 14;
         const qrRightX = qrCardX + qrCardW + (isVertical ? 24 : 18);
-        const availableW = canvasW - qrRightX - (isVertical ? 35 : 25);
-
-        const badgeW = Math.min(availableW, textMetrics.width + 44);
-        const badgeX = isVertical ? (qrRightX + Math.round((availableW - badgeW) / 2)) : (qrRightX + Math.round((availableW - badgeW) / 2));
+        const badgeW = Math.min(canvasW - (isVertical ? 100 : 60), textMetrics.width + 44);
+        const centeredX = Math.round((canvasW - badgeW) / 2);
+        const badgeX = Math.max(qrRightX, centeredX);
         const qrTopY = isVertical ? (footerY - 105) : (canvasH - 190 - 8);
-        const badgeY = isVertical ? (qrTopY + 20) : (qrTopY + 18);
+        const badgeY = isVertical ? (qrTopY + 42) : (qrTopY + 34);
 
         ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
         ctx.shadowBlur = 12;
