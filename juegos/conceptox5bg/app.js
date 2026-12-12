@@ -539,10 +539,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cardsGrid.innerHTML = '';
 
         // Definir dimensiones de la grilla de 5 slots (3 arriba + 2 abajo)
-        const HEADER_H = isVertical ? 160 : 95;
+        const HEADER_H = isVertical ? 210 : 110;
         const cardSize = isVertical ? 310 : 210;
         const gap = isVertical ? 20 : 14;
-        const areaY = isVertical ? (categoryVal ? 260 : 210) : (categoryVal ? 150 : 118);
+        const areaY = isVertical ? (categoryVal ? 290 : 235) : (categoryVal ? 175 : 130);
 
         // Layout de 5 slots calculados y centrados
         const slotsLayout = computeFiveSlotsLayout(0, areaY, canvasW, gap, cardSize);
@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Badge de Categoría
         if (categoryVal) {
-            drawCategoryBadge(retoCtx, canvasW, isVertical ? 180 : 104, categoryVal, isVertical);
+            drawCategoryBadge(retoCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
         }
 
         // Renderizar los 5 slots de imágenes en Reto
@@ -642,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Casillas de Letras del Reto (estilo "4 Fotos 1 Palabra")
-        const tilesAreaY = isVertical ? (categoryVal ? 960 : 910) : (categoryVal ? 600 : 570);
+        const tilesAreaY = isVertical ? (categoryVal ? 1040 : 970) : (categoryVal ? 655 : 615);
         if (showWordMaskCheck && showWordMaskCheck.checked && secretWord) {
             drawLetterTiles(retoCtx, secretWord, false, tilesAreaY, canvasW, isVertical);
         } else {
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Badge de Categoría
         if (categoryVal) {
-            drawCategoryBadge(solucionCtx, canvasW, isVertical ? 180 : 104, categoryVal, isVertical);
+            drawCategoryBadge(solucionCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
         }
 
         // Renderizar los 5 slots de imágenes en Solución
@@ -873,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillRect(0, 0, canvasW, headerH);
 
         ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
-        ctx.fillRect(0, headerH - 2, canvasW, 2);
+        ctx.fillRect(0, headerH - 3, canvasW, 3);
 
         const mainTitle = 'CONCEPTO x5';
         const subText = isSolucion
@@ -881,12 +881,12 @@ document.addEventListener('DOMContentLoaded', () => {
             : '🧠 5 Imágenes • 1 Concepto — Amigos Jugones';
 
         if (isStory) {
-            const logoSize = 135;
-            const gapX = 20;
+            const logoSize = 145;
+            const gapX = 22;
 
-            ctx.font = '900 54px "Outfit", sans-serif';
+            ctx.font = '900 58px "Outfit", sans-serif';
             const titleW = ctx.measureText(mainTitle).width;
-            ctx.font = '700 24px "Outfit", sans-serif';
+            ctx.font = '700 25px "Outfit", sans-serif';
             const subW = ctx.measureText(subText).width;
             const textW = Math.max(titleW, subW);
             const totalUnitW = logoSize + gapX + textW;
@@ -929,17 +929,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                const aspect = brandLogoImg.naturalWidth / brandLogoImg.naturalHeight;
+                let dW = logoSize, dH = logoSize;
+                if (aspect > 1) { dH = Math.round(logoSize / aspect); }
+                else if (aspect < 1) { dW = Math.round(logoSize * aspect); }
+                const dX = logoX + Math.round((logoSize - dW) / 2);
+                const dY = logoY + Math.round((logoSize - dH) / 2);
+
                 ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
                 ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
-                ctx.shadowBlur = 18;
-                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.shadowBlur = 20;
+                ctx.drawImage(brandLogoImg, dX, dY, dW, dH);
                 ctx.restore();
             }
 
             const textX = logoX + logoSize + gapX;
             ctx.save();
             ctx.fillStyle = '#ffd100';
-            ctx.font = '900 54px "Outfit", sans-serif';
+            ctx.font = '900 58px "Outfit", sans-serif';
             ctx.textAlign = 'left';
             ctx.shadowColor = 'rgba(255, 209, 0, 0.55)';
             ctx.shadowBlur = 18;
@@ -948,20 +957,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.save();
             ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
-            ctx.font = '700 24px "Outfit", sans-serif';
+            ctx.font = '700 25px "Outfit", sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(subText, textX, centerY + 34);
+            ctx.fillText(subText, textX, centerY + 36);
             ctx.restore();
         } else {
-            const logoSize = 78;
+            const logoSize = 100;
             const logoX = 35;
             const logoY = Math.round((headerH - logoSize) / 2);
 
             if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                const aspect = brandLogoImg.naturalWidth / brandLogoImg.naturalHeight;
+                let dW = logoSize, dH = logoSize;
+                if (aspect > 1) { dH = Math.round(logoSize / aspect); }
+                else if (aspect < 1) { dW = Math.round(logoSize * aspect); }
+                const dX = logoX + Math.round((logoSize - dW) / 2);
+                const dY = logoY + Math.round((logoSize - dH) / 2);
+
                 ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
                 ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
-                ctx.shadowBlur = 12;
-                ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+                ctx.shadowBlur = 14;
+                ctx.drawImage(brandLogoImg, dX, dY, dW, dH);
                 ctx.restore();
             }
 
@@ -970,16 +988,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.save();
             ctx.fillStyle = '#ffd100';
-            ctx.font = '900 38px "Outfit", sans-serif';
+            ctx.font = '900 42px "Outfit", sans-serif';
             ctx.textAlign = 'left';
             ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
-            ctx.shadowBlur = 10;
+            ctx.shadowBlur = 12;
             ctx.fillText(mainTitle, textX, centerY - 5);
             ctx.restore();
 
             ctx.save();
             ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
-            ctx.font = '700 18px "Outfit", sans-serif';
+            ctx.font = '700 19px "Outfit", sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText(subText, textX, centerY + 24);
             ctx.restore();
@@ -1040,21 +1058,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         ctx.restore();
 
-        const gap = isVertical ? 8 : 6;
-        const wordGap = isVertical ? 24 : 18;
-        const tilesY = areaY + (isVertical ? 26 : 18);
-        const baseTileSize = isVertical ? 58 : 42;
+        const gap = isVertical ? 10 : 8;
+        const wordGap = isVertical ? 28 : 20;
+        const tilesY = areaY + (isVertical ? 36 : 28);
+        const baseTileSize = isVertical ? 72 : 56;
         const maxLineWidth = canvasW - (isVertical ? 80 : 60);
 
-        // Comprobar si cabe en 1 fila
-        const singleLineWidth = totalLetters * baseTileSize + (totalLetters - words.length) * gap + (words.length - 1) * wordGap;
+        // Agrupación inteligente en 1 o 2 filas para casillas amplias y legibles
         let rows = [];
-        if (singleLineWidth <= maxLineWidth) {
-            rows.push(words);
+        if (words.length > 1) {
+            const singleLineWidth = totalLetters * baseTileSize + (totalLetters - words.length) * gap + (words.length - 1) * wordGap;
+            if (totalLetters <= 7 && singleLineWidth <= maxLineWidth) {
+                rows.push(words);
+            } else {
+                let mid = Math.ceil(words.length / 2);
+                rows.push(words.slice(0, mid));
+                rows.push(words.slice(mid));
+            }
         } else {
-            let mid = Math.ceil(words.length / 2);
-            rows.push(words.slice(0, mid));
-            rows.push(words.slice(mid));
+            const singleWrd = words[0] || '';
+            if (singleWrd.length <= 8) {
+                rows.push([singleWrd]);
+            } else {
+                const half = Math.ceil(singleWrd.length / 2);
+                rows.push([singleWrd.slice(0, half)]);
+                rows.push([singleWrd.slice(half)]);
+            }
         }
 
         let currY = tilesY;
@@ -1074,19 +1103,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = 0; i < wrd.length; i++) {
                     const char = wrd[i];
                     ctx.save();
-                    ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.45)' : 'rgba(0, 0, 0, 0.6)';
-                    ctx.shadowBlur = isSolucion ? 12 : 8;
+                    ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.45)' : 'rgba(0, 0, 0, 0.65)';
+                    ctx.shadowBlur = isSolucion ? 14 : 10;
                     ctx.shadowOffsetY = 3;
 
                     // Fondo de la ficha
-                    ctx.fillStyle = isSolucion ? 'rgba(32, 18, 55, 0.95)' : 'rgba(18, 12, 34, 0.92)';
-                    drawRoundRect(ctx, currX, currY, tileSize, tileSize, isVertical ? 10 : 8);
+                    ctx.fillStyle = isSolucion ? 'rgba(32, 18, 55, 0.96)' : 'rgba(18, 12, 34, 0.94)';
+                    drawRoundRect(ctx, currX, currY, tileSize, tileSize, isVertical ? 12 : 10);
                     ctx.fill();
 
                     // Borde de la ficha
                     ctx.shadowBlur = 0;
-                    ctx.strokeStyle = isSolucion ? '#ffd100' : 'rgba(255, 209, 0, 0.65)';
-                    ctx.lineWidth = isSolucion ? 2.5 : 2;
+                    ctx.strokeStyle = isSolucion ? '#ffd100' : 'rgba(255, 209, 0, 0.75)';
+                    ctx.lineWidth = isSolucion ? 3 : 2.5;
                     ctx.stroke();
 
                     if (isSolucion) {
@@ -1098,9 +1127,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         ctx.shadowBlur = 8;
                         ctx.fillText(char, currX + tileSize / 2, currY + tileSize / 2);
                     } else {
-                        // Slot con guión indicador de letra
+                        // Slot con guión indicador de letra prominente
                         ctx.fillStyle = '#ffd100';
-                        ctx.fillRect(currX + Math.round(tileSize * 0.2), currY + Math.round(tileSize * 0.78), Math.round(tileSize * 0.6), 3);
+                        ctx.fillRect(currX + Math.round(tileSize * 0.18), currY + Math.round(tileSize * 0.76), Math.round(tileSize * 0.64), 4);
                     }
                     ctx.restore();
 
@@ -1111,7 +1140,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            currY += tileSize + (isVertical ? 14 : 10);
+            currY += tileSize + (isVertical ? 16 : 12);
         });
     }
 
