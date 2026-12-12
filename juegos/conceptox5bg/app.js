@@ -1165,26 +1165,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!creatorText) return;
 
-        const fontSize = isVertical ? 30 : 22;
-        const badgeH = isVertical ? 62 : 46;
+        const fontSize = isVertical ? 26 : 19;
+        const badgeH = isVertical ? 54 : 40;
 
         ctx.save();
         ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
         const textMetrics = ctx.measureText(creatorText);
-        const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
-        const badgeX = (canvasW - badgeW) / 2;
 
-        const qrTopY = isVertical ? (footerY - 105) : (canvasH - (isVertical ? 230 : 190) - 8);
-        const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardX = isVertical ? 22 : 14;
+        const qrRightX = qrCardX + qrCardW + (isVertical ? 24 : 18);
+        const availableW = canvasW - qrRightX - (isVertical ? 35 : 25);
+
+        const badgeW = Math.min(availableW, textMetrics.width + 44);
+        const badgeX = isVertical ? (qrRightX + Math.round((availableW - badgeW) / 2)) : (qrRightX + Math.round((availableW - badgeW) / 2));
+        const qrTopY = isVertical ? (footerY - 105) : (canvasH - 190 - 8);
+        const badgeY = isVertical ? (qrTopY + 20) : (qrTopY + 18);
 
         ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
-        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 18 : 14);
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = 'rgba(30, 18, 50, 0.94)';
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 16 : 12);
         ctx.fill();
 
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.75)';
         ctx.lineWidth = isVertical ? 2.5 : 2;
         ctx.stroke();
 
@@ -1193,7 +1198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.textAlign = 'center';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
         ctx.shadowBlur = 8;
-        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
+        ctx.fillText(creatorText, badgeX + badgeW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
         ctx.restore();
     }
 
