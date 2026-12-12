@@ -619,7 +619,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.stroke();
                     ctx.restore();
 
-                    if (isSolucion && slotData.label && slotData.label.trim()) {
+                    if (false && isSolucion && slotData.label && slotData.label.trim()) {
                         const labelText = slotData.label.trim().toUpperCase();
                         ctx.save();
                         ctx.font = `bold ${isVertical ? 16 : 12}px "Outfit", sans-serif`;
