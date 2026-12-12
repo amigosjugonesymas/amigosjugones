@@ -547,273 +547,455 @@ document.addEventListener('DOMContentLoaded', () => {
         // Layout de 5 slots calculados y centrados
         const slotsLayout = computeFiveSlotsLayout(0, areaY, canvasW, gap, cardSize);
 
-        // ── TARJETA 1: RETO ──────────────────────────────────────────────────
-        const retoCanvas = document.createElement('canvas');
-        retoCanvas.width = canvasW;
-        retoCanvas.height = canvasH;
-        const retoCtx = retoCanvas.getContext('2d');
+        // Calcular pistas de letras aleatorias
+        const cleanRawWord = secretWord.trim().toUpperCase();
+        const rawWordsList = cleanRawWord.split(/\s+/).filter(Boolean);
+        const totalLettersCount = rawWordsList.reduce((acc, w) => acc + w.length, 0);
 
-        // Fondo Cyberpunk Dark Gradient
-        retoCtx.fillStyle = '#0c071a';
-        retoCtx.fillRect(0, 0, canvasW, canvasH);
-
-        // Destellos Neón Dorados / Turquesa
-        retoCtx.save();
-        retoCtx.fillStyle = 'rgba(255, 209, 0, 0.12)';
-        retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 920 : 860, isVertical ? 260 : 140, isVertical ? 360 : 280, 0, Math.PI * 2);
-        retoCtx.fill();
-
-        retoCtx.fillStyle = 'rgba(0, 194, 168, 0.1)';
-        retoCtx.beginPath();
-        retoCtx.arc(isVertical ? 160 : 120, isVertical ? 1600 : 820, isVertical ? 380 : 260, 0, Math.PI * 2);
-        retoCtx.fill();
-        retoCtx.restore();
-
-        // Cabecera Oficial
-        drawConceptoHeader(retoCtx, canvasW, HEADER_H, false);
-
-        // Badge de Categoría
-        if (categoryVal) {
-            drawCategoryBadge(retoCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
+        const letterIndicesList = [];
+        for (let i = 0; i < totalLettersCount; i++) {
+            letterIndicesList.push(i);
+        }
+        for (let i = letterIndicesList.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [letterIndicesList[i], letterIndicesList[j]] = [letterIndicesList[j], letterIndicesList[i]];
         }
 
-        // Renderizar los 5 slots de imágenes en Reto
-        for (let i = 0; i < 5; i++) {
-            const slotData = state.bulkImages[i];
-            const slotInfo = slotsLayout[i];
-            const cropX = slotData ? slotData.cropX : 0.5;
-            const cropY = slotData ? slotData.cropY : 0.5;
+        // Pista Tarjeta 3: 2 letras aleatorias
+        const clue3Count = Math.min(2, Math.max(1, totalLettersCount - 1));
+        const revealedSet1 = new Set(letterIndicesList.slice(0, clue3Count));
 
-            // Sombra de la tarjeta
-            retoCtx.save();
-            retoCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-            retoCtx.shadowBlur = 14;
-            retoCtx.shadowOffsetY = 4;
+        // Pista Tarjeta 4: 2 letras aleatorias más (4 en total)
+        const clue4Count = Math.min(4, Math.max(clue3Count, totalLettersCount - 1));
+        const revealedSet2 = new Set(letterIndicesList.slice(0, clue4Count));
 
-            if (slotData && slotData.img && slotData.img.complete) {
-                // Dibujar la foto con cover completo recortado
-                drawCoverCell(retoCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
-                retoCtx.restore();
+        function renderConceptoCard({ isSolucion = false, tilesOptions = {} } = {}) {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+            const ctx = canvas.getContext('2d');
 
-                // Borde neón dorado
-                retoCtx.save();
-                retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
-                retoCtx.lineWidth = isVertical ? 3 : 2.5;
-                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
-                retoCtx.stroke();
-                retoCtx.restore();
-            } else {
-                // Slot vacío
-                retoCtx.fillStyle = 'rgba(255, 209, 0, 0.06)';
-                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
-                retoCtx.fill();
-                retoCtx.restore();
+            ctx.fillStyle = isSolucion ? '#0a0d1e' : '#0c071a';
+            ctx.fillRect(0, 0, canvasW, canvasH);
 
-                retoCtx.save();
-                retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.35)';
-                retoCtx.lineWidth = 2;
-                drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
-                retoCtx.stroke();
-                retoCtx.restore();
+            ctx.save();
+            ctx.fillStyle = isSolucion ? 'rgba(0, 194, 168, 0.15)' : 'rgba(255, 209, 0, 0.12)';
+            ctx.beginPath();
+            ctx.arc(isVertical ? 920 : 860, isVertical ? 260 : 140, isVertical ? 360 : 280, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = isSolucion ? 'rgba(255, 209, 0, 0.15)' : 'rgba(0, 194, 168, 0.1)';
+            ctx.beginPath();
+            ctx.arc(isVertical ? 160 : 120, isVertical ? 1600 : 820, isVertical ? 380 : 260, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            drawConceptoHeader(ctx, canvasW, HEADER_H, isSolucion);
+
+            if (categoryVal) {
+                drawCategoryBadge(ctx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
             }
 
-            // Insignia circular con el número de slot (1 a 5)
-            const badgeRadius = isVertical ? 18 : 14;
-            const badgeCenterX = slotInfo.x + badgeRadius + 8;
-            const badgeCenterY = slotInfo.y + badgeRadius + 8;
+            for (let i = 0; i < 5; i++) {
+                const slotData = state.bulkImages[i];
+                const slotInfo = slotsLayout[i];
+                const cropX = slotData ? slotData.cropX : 0.5;
+                const cropY = slotData ? slotData.cropY : 0.5;
 
+                ctx.save();
+                ctx.shadowColor = isSolucion ? 'rgba(0, 194, 168, 0.4)' : 'rgba(0, 0, 0, 0.65)';
+                ctx.shadowBlur = isSolucion ? 16 : 14;
+                ctx.shadowOffsetY = 4;
+
+                if (slotData && slotData.img && slotData.img.complete) {
+                    drawCoverCell(ctx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = isSolucion ? '#00c2a8' : 'rgba(255, 209, 0, 0.85)';
+                    ctx.lineWidth = isVertical ? 3 : 2.5;
+                    drawRoundRect(ctx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    if (isSolucion && slotData.label && slotData.label.trim()) {
+                        const labelText = slotData.label.trim().toUpperCase();
+                        ctx.save();
+                        ctx.font = `bold ${isVertical ? 16 : 12}px "Outfit", sans-serif`;
+                        const labelW = Math.min(slotInfo.size - 12, ctx.measureText(labelText).width + 16);
+                        const labelH = isVertical ? 26 : 20;
+                        const labelX = slotInfo.x + (slotInfo.size - labelW) / 2;
+                        const labelY = slotInfo.y + slotInfo.size - labelH - 6;
+
+                        ctx.fillStyle = 'rgba(10, 4, 20, 0.9)';
+                        drawRoundRect(ctx, labelX, labelY, labelW, labelH, 6);
+                        ctx.fill();
+
+                        ctx.strokeStyle = '#ffd100';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#ffd100';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(labelText, slotInfo.x + slotInfo.size / 2, labelY + labelH / 2);
+                        ctx.restore();
+                    }
+                } else {
+                    ctx.fillStyle = isSolucion ? 'rgba(0, 194, 168, 0.08)' : 'rgba(255, 209, 0, 0.06)';
+                    drawRoundRect(ctx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = isSolucion ? 'rgba(0, 194, 168, 0.4)' : 'rgba(255, 209, 0, 0.35)';
+                    ctx.lineWidth = 2;
+                    drawRoundRect(ctx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                const badgeRadius = isVertical ? 18 : 14;
+                const badgeCenterX = slotInfo.x + badgeRadius + 8;
+                const badgeCenterY = slotInfo.y + badgeRadius + 8;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+                ctx.beginPath();
+                ctx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = isSolucion ? '#00c2a8' : '#ffd100';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = isSolucion ? '#00c2a8' : '#ffd100';
+                ctx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
+                ctx.restore();
+            }
+
+            if (showWordMaskCheck && showWordMaskCheck.checked && secretWord) {
+                drawLetterTiles(ctx, secretWord, isSolucion, tilesAreaY, canvasW, isVertical, tilesOptions);
+            } else if (!isSolucion) {
+                ctx.save();
+                ctx.fillStyle = '#ffd100';
+                ctx.font = `900 ${isVertical ? 32 : 24}px "Outfit", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.6)';
+                ctx.shadowBlur = 12;
+                ctx.fillText('❓ ADIVINA EL CONCEPTO OCULTO', canvasW / 2, tilesAreaY + 20);
+                ctx.restore();
+            } else if (secretWord) {
+                drawLetterTiles(ctx, secretWord, true, tilesAreaY, canvasW, isVertical, tilesOptions);
+            }
+
+            drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio);
+            drawCardFooter(ctx, canvasW, canvasH, aspectRatio);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        // 1. Tarjeta 1: Todas las casillas juntas sin espacios
+        const reto1Url = renderConceptoCard({
+            isSolucion: false,
+            tilesOptions: { joinWords: true, customSubtitle: `¿CUÁL ES EL CONCEPTO? • ${totalLettersCount} LETRAS` }
+        });
+
+        // 2. Tarjeta 2: Mismas casillas pero con espacios que separan las palabras
+        const reto2Url = renderConceptoCard({
+            isSolucion: false,
+            tilesOptions: { joinWords: false, customSubtitle: `¿CUÁL ES EL CONCEPTO? • ${totalLettersCount} LETRAS` }
+        });
+
+        // 3. Tarjeta 3: Dos letras aleatorias reveladas
+        const reto3Url = renderConceptoCard({
+            isSolucion: false,
+            tilesOptions: { joinWords: false, revealedIndices: revealedSet1, customSubtitle: `PISTA: 2 LETRAS REVELADAS • ${totalLettersCount} LETRAS` }
+        });
+
+        // 4. Tarjeta 4: Dos letras aleatorias más (4 en total)
+        const reto4Url = renderConceptoCard({
+            isSolucion: false,
+            tilesOptions: { joinWords: false, revealedIndices: revealedSet2, customSubtitle: `PISTA: 4 LETRAS REVELADAS • ${totalLettersCount} LETRAS` }
+        });
+
+        // 5. Tarjeta 5: Tarjeta con la solución revelada
+        const solucionUrl = renderConceptoCard({
+            isSolucion: true,
+            tilesOptions: { joinWords: false }
+        });
+
+        generatedCards = [
+            { id: 'reto_1', title: 'Tarjeta Reto 1', sub: 'Pista 1: Sin Espacios', url: reto1Url },
+            { id: 'reto_2', title: 'Tarjeta Reto 2', sub: 'Pista 2: Palabras Separadas', url: reto2Url },
+            { id: 'reto_3', title: 'Tarjeta Reto 3', sub: 'Pista 3: 2 Letras Reveladas', url: reto3Url },
+            { id: 'reto_4', title: 'Tarjeta Reto 4', sub: 'Pista 4: 4 Letras Reveladas', url: reto4Url },
+            { id: 'solucion', title: 'Tarjeta Solución', sub: 'Solución Revelada', url: solucionUrl }
+        ];
+
+        if (false) { // Bloque legado
+            const retoCanvas = document.createElement('canvas');
+            retoCanvas.width = canvasW;
+            retoCanvas.height = canvasH;
+            const retoCtx = retoCanvas.getContext('2d');
+
+            // Fondo Cyberpunk Dark Gradient
+            retoCtx.fillStyle = '#0c071a';
+            retoCtx.fillRect(0, 0, canvasW, canvasH);
+
+            // Destellos Neón Dorados / Turquesa
             retoCtx.save();
-            retoCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+            retoCtx.fillStyle = 'rgba(255, 209, 0, 0.12)';
             retoCtx.beginPath();
-            retoCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+            retoCtx.arc(isVertical ? 920 : 860, isVertical ? 260 : 140, isVertical ? 360 : 280, 0, Math.PI * 2);
             retoCtx.fill();
 
-            retoCtx.strokeStyle = '#ffd100';
-            retoCtx.lineWidth = 2;
-            retoCtx.stroke();
-
-            retoCtx.fillStyle = '#ffd100';
-            retoCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
-            retoCtx.textAlign = 'center';
-            retoCtx.textBaseline = 'middle';
-            retoCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
+            retoCtx.fillStyle = 'rgba(0, 194, 168, 0.1)';
+            retoCtx.beginPath();
+            retoCtx.arc(isVertical ? 160 : 120, isVertical ? 1600 : 820, isVertical ? 380 : 260, 0, Math.PI * 2);
+            retoCtx.fill();
             retoCtx.restore();
-        }
 
-        // Casillas de Letras del Reto (estilo "4 Fotos 1 Palabra")
-        const tilesAreaY = isVertical ? (categoryVal ? 1040 : 970) : (categoryVal ? 655 : 615);
-        if (showWordMaskCheck && showWordMaskCheck.checked && secretWord) {
-            drawLetterTiles(retoCtx, secretWord, false, tilesAreaY, canvasW, isVertical);
-        } else {
-            retoCtx.save();
-            ctx = retoCtx;
-            ctx.fillStyle = '#ffd100';
-            ctx.font = `900 ${isVertical ? 32 : 24}px "Outfit", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.shadowColor = 'rgba(255, 209, 0, 0.6)';
-            ctx.shadowBlur = 12;
-            ctx.fillText('❓ ADIVINA EL CONCEPTO OCULTO', canvasW / 2, tilesAreaY + 20);
-            ctx.restore();
-        }
+            // Cabecera Oficial
+            drawConceptoHeader(retoCtx, canvasW, HEADER_H, false);
 
-        // Badge y Pie de Tarjeta
-        drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
-        drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
+            // Badge de Categoría
+            if (categoryVal) {
+                drawCategoryBadge(retoCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
+            }
 
-        const retoResults = retoCanvas.toDataURL('image/png');
+            // Renderizar los 5 slots de imágenes en Reto
+            for (let i = 0; i < 5; i++) {
+                const slotData = state.bulkImages[i];
+                const slotInfo = slotsLayout[i];
+                const cropX = slotData ? slotData.cropX : 0.5;
+                const cropY = slotData ? slotData.cropY : 0.5;
 
-        // ── TARJETA 2: SOLUCIÓN ───────────────────────────────────────────────
-        const solucionCanvas = document.createElement('canvas');
-        solucionCanvas.width = canvasW;
-        solucionCanvas.height = canvasH;
-        const solucionCtx = solucionCanvas.getContext('2d');
+                // Sombra de la tarjeta
+                retoCtx.save();
+                retoCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                retoCtx.shadowBlur = 14;
+                retoCtx.shadowOffsetY = 4;
 
-        // Fondo Cyberpunk Dark Gradient Solución
-        solucionCtx.fillStyle = '#0a0d1e';
-        solucionCtx.fillRect(0, 0, canvasW, canvasH);
+                if (slotData && slotData.img && slotData.img.complete) {
+                    // Dibujar la foto con cover completo recortado
+                    drawCoverCell(retoCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
+                    retoCtx.restore();
 
-        // Destellos Neón Resplandecientes
-        solucionCtx.save();
-        solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.15)';
-        solucionCtx.beginPath();
-        solucionCtx.arc(isVertical ? 900 : 840, isVertical ? 240 : 140, isVertical ? 380 : 280, 0, Math.PI * 2);
-        solucionCtx.fill();
+                    // Borde neón dorado
+                    retoCtx.save();
+                    retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
+                    retoCtx.lineWidth = isVertical ? 3 : 2.5;
+                    drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    retoCtx.stroke();
+                    retoCtx.restore();
+                } else {
+                    // Slot vacío
+                    retoCtx.fillStyle = 'rgba(255, 209, 0, 0.06)';
+                    drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    retoCtx.fill();
+                    retoCtx.restore();
 
-        solucionCtx.fillStyle = 'rgba(255, 209, 0, 0.15)';
-        solucionCtx.beginPath();
-        solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1650 : 840, isVertical ? 380 : 260, 0, Math.PI * 2);
-        solucionCtx.fill();
-        solucionCtx.restore();
+                    retoCtx.save();
+                    retoCtx.strokeStyle = 'rgba(255, 209, 0, 0.35)';
+                    retoCtx.lineWidth = 2;
+                    drawRoundRect(retoCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    retoCtx.stroke();
+                    retoCtx.restore();
+                }
 
-        // Cabecera Oficial Solución
-        drawConceptoHeader(solucionCtx, canvasW, HEADER_H, true);
+                // Insignia circular con el número de slot (1 a 5)
+                const badgeRadius = isVertical ? 18 : 14;
+                const badgeCenterX = slotInfo.x + badgeRadius + 8;
+                const badgeCenterY = slotInfo.y + badgeRadius + 8;
 
-        // Badge de Categoría
-        if (categoryVal) {
-            drawCategoryBadge(solucionCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
-        }
+                retoCtx.save();
+                retoCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+                retoCtx.beginPath();
+                retoCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+                retoCtx.fill();
 
-        // Renderizar los 5 slots de imágenes en Solución
-        for (let i = 0; i < 5; i++) {
-            const slotData = state.bulkImages[i];
-            const slotInfo = slotsLayout[i];
-            const cropX = slotData ? slotData.cropX : 0.5;
-            const cropY = slotData ? slotData.cropY : 0.5;
+                retoCtx.strokeStyle = '#ffd100';
+                retoCtx.lineWidth = 2;
+                retoCtx.stroke();
 
+                retoCtx.fillStyle = '#ffd100';
+                retoCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
+                retoCtx.textAlign = 'center';
+                retoCtx.textBaseline = 'middle';
+                retoCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
+                retoCtx.restore();
+            }
+
+            // Casillas de Letras del Reto (estilo "4 Fotos 1 Palabra")
+            const tilesAreaY = isVertical ? (categoryVal ? 1040 : 970) : (categoryVal ? 655 : 615);
+            if (showWordMaskCheck && showWordMaskCheck.checked && secretWord) {
+                drawLetterTiles(retoCtx, secretWord, false, tilesAreaY, canvasW, isVertical);
+            } else {
+                retoCtx.save();
+                ctx = retoCtx;
+                ctx.fillStyle = '#ffd100';
+                ctx.font = `900 ${isVertical ? 32 : 24}px "Outfit", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.shadowColor = 'rgba(255, 209, 0, 0.6)';
+                ctx.shadowBlur = 12;
+                ctx.fillText('❓ ADIVINA EL CONCEPTO OCULTO', canvasW / 2, tilesAreaY + 20);
+                ctx.restore();
+            }
+
+            // Badge y Pie de Tarjeta
+            drawCreatorBadge(retoCtx, canvasW, canvasH, aspectRatio);
+            drawCardFooter(retoCtx, canvasW, canvasH, aspectRatio);
+
+            const retoResults = retoCanvas.toDataURL('image/png');
+
+            // ── TARJETA 2: SOLUCIÓN ───────────────────────────────────────────────
+            const solucionCanvas = document.createElement('canvas');
+            solucionCanvas.width = canvasW;
+            solucionCanvas.height = canvasH;
+            const solucionCtx = solucionCanvas.getContext('2d');
+
+            // Fondo Cyberpunk Dark Gradient Solución
+            solucionCtx.fillStyle = '#0a0d1e';
+            solucionCtx.fillRect(0, 0, canvasW, canvasH);
+
+            // Destellos Neón Resplandecientes
             solucionCtx.save();
-            solucionCtx.shadowColor = 'rgba(0, 194, 168, 0.4)';
-            solucionCtx.shadowBlur = 16;
-            solucionCtx.shadowOffsetY = 4;
+            solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.15)';
+            solucionCtx.beginPath();
+            solucionCtx.arc(isVertical ? 900 : 840, isVertical ? 240 : 140, isVertical ? 380 : 280, 0, Math.PI * 2);
+            solucionCtx.fill();
 
-            if (slotData && slotData.img && slotData.img.complete) {
-                drawCoverCell(solucionCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
-                solucionCtx.restore();
+            solucionCtx.fillStyle = 'rgba(255, 209, 0, 0.15)';
+            solucionCtx.beginPath();
+            solucionCtx.arc(isVertical ? 180 : 140, isVertical ? 1650 : 840, isVertical ? 380 : 260, 0, Math.PI * 2);
+            solucionCtx.fill();
+            solucionCtx.restore();
 
-                // Borde turquesa/dorado brillante
+            // Cabecera Oficial Solución
+            drawConceptoHeader(solucionCtx, canvasW, HEADER_H, true);
+
+            // Badge de Categoría
+            if (categoryVal) {
+                drawCategoryBadge(solucionCtx, canvasW, isVertical ? 225 : 122, categoryVal, isVertical);
+            }
+
+            // Renderizar los 5 slots de imágenes en Solución
+            for (let i = 0; i < 5; i++) {
+                const slotData = state.bulkImages[i];
+                const slotInfo = slotsLayout[i];
+                const cropX = slotData ? slotData.cropX : 0.5;
+                const cropY = slotData ? slotData.cropY : 0.5;
+
                 solucionCtx.save();
-                solucionCtx.strokeStyle = '#00c2a8';
-                solucionCtx.lineWidth = isVertical ? 3.5 : 3;
-                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
-                solucionCtx.stroke();
-                solucionCtx.restore();
+                solucionCtx.shadowColor = 'rgba(0, 194, 168, 0.4)';
+                solucionCtx.shadowBlur = 16;
+                solucionCtx.shadowOffsetY = 4;
 
-                // Etiqueta de la imagen si fue definida por el usuario
-                if (slotData.label && slotData.label.trim()) {
-                    const labelText = slotData.label.trim().toUpperCase();
+                if (slotData && slotData.img && slotData.img.complete) {
+                    drawCoverCell(solucionCtx, slotData.img, slotInfo.x, slotInfo.y, slotInfo.size, cropX, cropY, isVertical ? 18 : 14);
+                    solucionCtx.restore();
+
+                    // Borde turquesa/dorado brillante
                     solucionCtx.save();
-                    solucionCtx.font = `bold ${isVertical ? 16 : 12}px "Outfit", sans-serif`;
-                    const labelW = Math.min(slotInfo.size - 12, solucionCtx.measureText(labelText).width + 16);
-                    const labelH = isVertical ? 26 : 20;
-                    const labelX = slotInfo.x + (slotInfo.size - labelW) / 2;
-                    const labelY = slotInfo.y + slotInfo.size - labelH - 6;
-
-                    solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.9)';
-                    drawRoundRect(solucionCtx, labelX, labelY, labelW, labelH, 6);
-                    solucionCtx.fill();
-
-                    solucionCtx.strokeStyle = '#ffd100';
-                    solucionCtx.lineWidth = 1;
+                    solucionCtx.strokeStyle = '#00c2a8';
+                    solucionCtx.lineWidth = isVertical ? 3.5 : 3;
+                    drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
                     solucionCtx.stroke();
+                    solucionCtx.restore();
 
-                    solucionCtx.fillStyle = '#ffd100';
-                    solucionCtx.textAlign = 'center';
-                    solucionCtx.textBaseline = 'middle';
-                    solucionCtx.fillText(labelText, slotInfo.x + slotInfo.size / 2, labelY + labelH / 2);
+                    // Etiqueta de la imagen si fue definida por el usuario
+                    if (slotData.label && slotData.label.trim()) {
+                        const labelText = slotData.label.trim().toUpperCase();
+                        solucionCtx.save();
+                        solucionCtx.font = `bold ${isVertical ? 16 : 12}px "Outfit", sans-serif`;
+                        const labelW = Math.min(slotInfo.size - 12, solucionCtx.measureText(labelText).width + 16);
+                        const labelH = isVertical ? 26 : 20;
+                        const labelX = slotInfo.x + (slotInfo.size - labelW) / 2;
+                        const labelY = slotInfo.y + slotInfo.size - labelH - 6;
+
+                        solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.9)';
+                        drawRoundRect(solucionCtx, labelX, labelY, labelW, labelH, 6);
+                        solucionCtx.fill();
+
+                        solucionCtx.strokeStyle = '#ffd100';
+                        solucionCtx.lineWidth = 1;
+                        solucionCtx.stroke();
+
+                        solucionCtx.fillStyle = '#ffd100';
+                        solucionCtx.textAlign = 'center';
+                        solucionCtx.textBaseline = 'middle';
+                        solucionCtx.fillText(labelText, slotInfo.x + slotInfo.size / 2, labelY + labelH / 2);
+                        solucionCtx.restore();
+                    }
+                } else {
+                    solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.08)';
+                    drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    solucionCtx.fill();
+                    solucionCtx.restore();
+
+                    solucionCtx.save();
+                    solucionCtx.strokeStyle = 'rgba(0, 194, 168, 0.4)';
+                    solucionCtx.lineWidth = 2;
+                    drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
+                    solucionCtx.stroke();
                     solucionCtx.restore();
                 }
-            } else {
-                solucionCtx.fillStyle = 'rgba(0, 194, 168, 0.08)';
-                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
-                solucionCtx.fill();
-                solucionCtx.restore();
+
+                // Insignia circular con el número de slot (1 a 5)
+                const badgeRadius = isVertical ? 18 : 14;
+                const badgeCenterX = slotInfo.x + badgeRadius + 8;
+                const badgeCenterY = slotInfo.y + badgeRadius + 8;
 
                 solucionCtx.save();
-                solucionCtx.strokeStyle = 'rgba(0, 194, 168, 0.4)';
+                solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+                solucionCtx.beginPath();
+                solucionCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+                solucionCtx.fill();
+
+                solucionCtx.strokeStyle = '#00c2a8';
                 solucionCtx.lineWidth = 2;
-                drawRoundRect(solucionCtx, slotInfo.x, slotInfo.y, slotInfo.size, slotInfo.size, isVertical ? 18 : 14);
                 solucionCtx.stroke();
+
+                solucionCtx.fillStyle = '#00c2a8';
+                solucionCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
+                solucionCtx.textAlign = 'center';
+                solucionCtx.textBaseline = 'middle';
+                solucionCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
                 solucionCtx.restore();
             }
 
-            // Insignia circular con el número de slot (1 a 5)
-            const badgeRadius = isVertical ? 18 : 14;
-            const badgeCenterX = slotInfo.x + badgeRadius + 8;
-            const badgeCenterY = slotInfo.y + badgeRadius + 8;
+            // Casillas de Letras de la Solución (estilo "4 Fotos 1 Palabra" RESUELTO)
+            if (secretWord) {
+                drawLetterTiles(solucionCtx, secretWord, true, tilesAreaY, canvasW, isVertical);
+            }
 
-            solucionCtx.save();
-            solucionCtx.fillStyle = 'rgba(10, 4, 20, 0.88)';
-            solucionCtx.beginPath();
-            solucionCtx.arc(badgeCenterX, badgeCenterY, badgeRadius, 0, Math.PI * 2);
-            solucionCtx.fill();
+            // Badge y Pie de Tarjeta
+            drawCreatorBadge(solucionCtx, canvasW, canvasH, aspectRatio);
+            drawCardFooter(solucionCtx, canvasW, canvasH, aspectRatio);
 
-            solucionCtx.strokeStyle = '#00c2a8';
-            solucionCtx.lineWidth = 2;
-            solucionCtx.stroke();
-
-            solucionCtx.fillStyle = '#00c2a8';
-            solucionCtx.font = `900 ${isVertical ? 18 : 14}px "Outfit", sans-serif`;
-            solucionCtx.textAlign = 'center';
-            solucionCtx.textBaseline = 'middle';
-            solucionCtx.fillText(i + 1, badgeCenterX, badgeCenterY + 1);
-            solucionCtx.restore();
-        }
-
-        // Casillas de Letras de la Solución (estilo "4 Fotos 1 Palabra" RESUELTO)
-        if (secretWord) {
-            drawLetterTiles(solucionCtx, secretWord, true, tilesAreaY, canvasW, isVertical);
-        }
-
-        // Badge y Pie de Tarjeta
-        drawCreatorBadge(solucionCtx, canvasW, canvasH, aspectRatio);
-        drawCardFooter(solucionCtx, canvasW, canvasH, aspectRatio);
-
-        // Guardar tarjeta de solución
-        const solucionResults = solucionCanvas.toDataURL('image/png');
+            // Guardar tarjeta de solución
+            const solucionResults = solucionCanvas.toDataURL('image/png');
+        } // Fin bloque legado
 
         // --- Mostrar resultados en UI ---
         loader.classList.add('hidden');
         resultsSection.classList.remove('hidden');
 
-        // Mostrar miniaturas de ambas tarjetas en #cardsGrid
-        lastRetoDataUrl = retoResults;
-        lastSolucionDataUrl = solucionResults;
-        cardsGrid.innerHTML = `
+        // Mostrar miniaturas de las 5 tarjetas en #cardsGrid
+        cardsGrid.innerHTML = generatedCards.map((c, idx) => `
       <div class="card-glass" style="padding: 20px; text-align: center;">
-        <h3>Tarjeta Reto</h3>
-        <img src="${retoResults}" alt="Tarjeta Concepto Reto" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
+        <h3 style="margin: 0 0 4px 0;">${c.title}</h3>
+        <span style="font-size: 0.8rem; color: #00c2a8; font-weight: 600;">${c.sub}</span>
+        <img src="${c.url}" alt="${c.title}" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
         <div style="margin-top: 12px;">
-          <button class="btn-download-card" data-type="reto">Descargar Reto</button>
+          <button class="btn-download-card" data-index="${idx}">Descargar ${c.title.replace('Tarjeta ', '')}</button>
         </div>
       </div>
-      <div class="card-glass" style="padding: 20px; text-align: center;">
-        <h3>Tarjeta Solución</h3>
-        <img src="${solucionResults}" alt="Tarjeta Concepto Solución" style="max-width: 100%; border-radius: 8px; margin-top: 12px;">
-        <div style="margin-top: 12px;">
-          <button class="btn-download-card" data-type="solucion">Descargar Solución</button>
-        </div>
-      </div>
-    `;
+    `).join('');
 
         // Agregar event listeners a los botones de descarga
         setupDownloadButtons();
@@ -824,17 +1006,18 @@ document.addEventListener('DOMContentLoaded', () => {
         regenerateBtn.disabled = false;
     }
 
-    let lastRetoDataUrl = '';
-    let lastSolucionDataUrl = '';
+    let generatedCards = [];
 
     function setupDownloadButtons() {
         const downloadButtons = document.querySelectorAll('.btn-download-card');
         downloadButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                const type = btn.dataset.type;
+                const idx = parseInt(btn.dataset.index, 10);
+                const card = generatedCards[idx];
+                if (!card) return;
                 const link = document.createElement('a');
-                link.download = `conceptox5bg_${type}.png`;
-                link.href = type === 'reto' ? lastRetoDataUrl : lastSolucionDataUrl;
+                link.download = `conceptox5bg_${card.id}.png`;
+                link.href = card.url;
                 link.click();
             });
         });
@@ -852,16 +1035,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     downloadAllBtn.addEventListener('click', () => {
-        if (!lastRetoDataUrl || !lastSolucionDataUrl) return;
-        const link1 = document.createElement('a');
-        link1.download = 'conceptox5bg_reto.png';
-        link1.href = lastRetoDataUrl;
-        link1.click();
-
-        const link2 = document.createElement('a');
-        link2.download = 'conceptox5bg_solucion.png';
-        link2.href = lastSolucionDataUrl;
-        link2.click();
+        if (!generatedCards || generatedCards.length === 0) return;
+        generatedCards.forEach((card, idx) => {
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = `conceptox5bg_${card.id}.png`;
+                link.href = card.url;
+                link.click();
+            }, idx * 220);
+        });
     });
 
     // ── 8. CABECERA CONCEPTO X5 ──────────────────────────────────────────────
@@ -1034,35 +1216,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── 10. CASILLAS DE LETRAS (ESTILO "4 FOTOS 1 PALABRA") ──────────────────
-    function drawLetterTiles(ctx, word, isSolucion, areaY, canvasW, isVertical) {
+    function drawLetterTiles(ctx, word, isSolucion, areaY, canvasW, isVertical, options = {}) {
         if (!word || !word.trim()) return;
         const cleanRaw = word.trim().toUpperCase();
-        const words = cleanRaw.split(/\s+/).filter(Boolean);
-        const totalLetters = words.reduce((acc, w) => acc + w.length, 0);
+        const originalWords = cleanRaw.split(/\s+/).filter(Boolean);
+        const totalLetters = originalWords.reduce((acc, w) => acc + w.length, 0);
+
+        const joinWords = !isSolucion && !!options.joinWords;
+        const revealedIndices = options.revealedIndices || new Set();
+        const customSubtitle = options.customSubtitle || null;
 
         // Subtítulo indicador
         ctx.save();
         ctx.textAlign = 'center';
-        if (!isSolucion) {
-            ctx.fillStyle = '#ffd100';
-            ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 20px "Outfit", sans-serif';
-            ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
-            ctx.shadowBlur = 10;
-            ctx.fillText(`¿CUÁL ES EL CONCEPTO? • ${totalLetters} LETRAS`, canvasW / 2, areaY);
-        } else {
+        if (isSolucion) {
             ctx.fillStyle = '#00c2a8';
             ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 20px "Outfit", sans-serif';
             ctx.shadowColor = 'rgba(0, 194, 168, 0.5)';
             ctx.shadowBlur = 10;
-            ctx.fillText('💡 CONCEPTO RESUELTO:', canvasW / 2, areaY);
+            ctx.fillText(customSubtitle || '💡 CONCEPTO RESUELTO:', canvasW / 2, areaY);
+        } else {
+            ctx.fillStyle = '#ffd100';
+            ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 20px "Outfit", sans-serif';
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(customSubtitle || `¿CUÁL ES EL CONCEPTO? • ${totalLetters} LETRAS`, canvasW / 2, areaY);
         }
         ctx.restore();
 
         const gap = isVertical ? 10 : 8;
-        const wordGap = isVertical ? 28 : 20;
+        const wordGap = joinWords ? gap : (isVertical ? 28 : 20);
         const tilesY = areaY + (isVertical ? 36 : 28);
         const baseTileSize = isVertical ? 72 : 56;
         const maxLineWidth = canvasW - (isVertical ? 80 : 60);
+
+        // Si joinWords es true, tratamos todas las casillas como una sola tira unificada
+        const words = joinWords ? [originalWords.join('')] : originalWords;
 
         // Agrupación inteligente en 1 o 2 filas para casillas amplias y legibles
         let rows = [];
@@ -1086,6 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        let globalCharCounter = 0;
         let currY = tilesY;
         rows.forEach((rowWords) => {
             const rowLetters = rowWords.reduce((acc, w) => acc + w.length, 0);
@@ -1102,28 +1292,31 @@ document.addEventListener('DOMContentLoaded', () => {
             rowWords.forEach((wrd, wIdx) => {
                 for (let i = 0; i < wrd.length; i++) {
                     const char = wrd[i];
+                    const charGlobalIndex = globalCharCounter++;
+                    const isRevealed = isSolucion || revealedIndices.has(charGlobalIndex);
+
                     ctx.save();
-                    ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.45)' : 'rgba(0, 0, 0, 0.65)';
-                    ctx.shadowBlur = isSolucion ? 14 : 10;
+                    ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.45)' : (isRevealed ? 'rgba(0, 194, 168, 0.5)' : 'rgba(0, 0, 0, 0.65)');
+                    ctx.shadowBlur = (isSolucion || isRevealed) ? 14 : 10;
                     ctx.shadowOffsetY = 3;
 
                     // Fondo de la ficha
-                    ctx.fillStyle = isSolucion ? 'rgba(32, 18, 55, 0.96)' : 'rgba(18, 12, 34, 0.94)';
+                    ctx.fillStyle = isSolucion ? 'rgba(32, 18, 55, 0.96)' : (isRevealed ? 'rgba(12, 32, 45, 0.96)' : 'rgba(18, 12, 34, 0.94)');
                     drawRoundRect(ctx, currX, currY, tileSize, tileSize, isVertical ? 12 : 10);
                     ctx.fill();
 
                     // Borde de la ficha
                     ctx.shadowBlur = 0;
-                    ctx.strokeStyle = isSolucion ? '#ffd100' : 'rgba(255, 209, 0, 0.75)';
-                    ctx.lineWidth = isSolucion ? 3 : 2.5;
+                    ctx.strokeStyle = isSolucion ? '#ffd100' : (isRevealed ? '#00c2a8' : 'rgba(255, 209, 0, 0.75)');
+                    ctx.lineWidth = isSolucion ? 3 : (isRevealed ? 2.8 : 2.5);
                     ctx.stroke();
 
-                    if (isSolucion) {
-                        ctx.fillStyle = '#ffffff';
+                    if (isRevealed) {
+                        ctx.fillStyle = isSolucion ? '#ffffff' : '#5eead4';
                         ctx.font = `900 ${Math.round(tileSize * 0.62)}px "Outfit", sans-serif`;
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
-                        ctx.shadowColor = 'rgba(255, 209, 0, 0.8)';
+                        ctx.shadowColor = isSolucion ? 'rgba(255, 209, 0, 0.8)' : 'rgba(0, 194, 168, 0.8)';
                         ctx.shadowBlur = 8;
                         ctx.fillText(char, currX + tileSize / 2, currY + tileSize / 2);
                     } else {
