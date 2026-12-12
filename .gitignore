@@ -37,6 +37,7 @@ __pycache__/
 
 # Documentación interna de desarrollo y bitácoras de sesión
 documentos/
+documentacion/
 sesiones/
 temp/
 tmp/
