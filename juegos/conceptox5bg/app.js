@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Elementos del DOM: Formulario ──
     const generateBtn = document.getElementById('generateBtn');
     const regenerateBtn = document.getElementById('regenerateBtn');
+    const resetBtn = document.getElementById('resetBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
     const cardsGrid = document.getElementById('cardsGrid');
@@ -1032,8 +1033,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── 7. EVENT LISTENERS ─────────────────────────────────────────────────
     generateBtn.addEventListener('click', handleGenerate);
     regenerateBtn.addEventListener('click', () => {
-        location.reload();
+        state.bulkImages.forEach(imgData => {
+            imgData.cropX = 0.25 + Math.random() * 0.50;
+            imgData.cropY = 0.25 + Math.random() * 0.50;
+        });
+        handleGenerate();
     });
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (state.bulkImages.length > 0 && !confirm('¿Estás seguro de que deseas limpiar todas las imágenes y datos del concepto?')) {
+                return;
+            }
+            state.bulkImages = [];
+            if (secretWordInput) secretWordInput.value = '';
+            if (categoryInput) categoryInput.value = '';
+            if (bulkImagesInput) bulkImagesInput.value = '';
+            if (bulkImagesFileInput) bulkImagesFileInput.value = '';
+            renderBulkImagesPreview();
+            updateGenerateBtnState();
+            resultsSection.classList.add('hidden');
+            generateBtn.classList.remove('hidden');
+            regenerateBtn.classList.add('hidden');
+        });
+    }
 
     downloadAllBtn.addEventListener('click', () => {
         if (!generatedCards || generatedCards.length === 0) return;

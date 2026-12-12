@@ -134,8 +134,13 @@
                         <div class="form-actions" style="margin-top:24px;display:flex;flex-direction:column;gap:12px;">
                             <button type="button" id="generateBtn" class="btn-primary btn-generate-main" disabled>✨
                                 Generar Concepto x5 (5 Pistas PNG)</button>
-                            <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled>Volver a
-                                Generar</button>
+                            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                                <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled
+                                    style="flex:1;">🎯 Re-encuadrar y Regenerar</button>
+                                <button type="button" id="resetBtn" class="btn-secondary"
+                                    style="background:rgba(239, 68, 68, 0.15);border:1px solid rgba(239, 68, 68, 0.4);color:#fca5a5;"
+                                    title="Borrar todo y reiniciar">🗑️ Limpiar Todo</button>
+                            </div>
                         </div>
                     </form>
                 </div>
