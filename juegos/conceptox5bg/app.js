@@ -293,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event listeners para carga múltiple de imágenes
     if (bulkDropZone) {
         bulkDropZone.addEventListener('click', (e) => {
+            if (e.target && e.target.tagName === 'INPUT') return;
             const fileInput = bulkImagesFileInput || bulkImagesInput;
             if (fileInput && e.target !== fileInput) {
                 fileInput.click();
@@ -329,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleBulkFiles(files) {
         if (!files || files.length === 0) return;
-        const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        const validFiles = Array.from(files).filter(file => file && ((file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|svg|bmp|avif)$/i.test(file.name || '')));
         handleBulkFilesArray(validFiles);
     }
 
