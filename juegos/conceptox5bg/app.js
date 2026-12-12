@@ -543,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cardSize = isVertical ? 310 : 210;
         const gap = isVertical ? 20 : 14;
         const areaY = isVertical ? (categoryVal ? 290 : 235) : (categoryVal ? 175 : 130);
+        const tilesAreaY = isVertical ? (categoryVal ? 1040 : 970) : (categoryVal ? 655 : 615);
 
         // Layout de 5 slots calculados y centrados
         const slotsLayout = computeFiveSlotsLayout(0, areaY, canvasW, gap, cardSize);
