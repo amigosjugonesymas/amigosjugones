@@ -1,7 +1,11 @@
+import ipaddress
 import json
+import socket
 import os
 import re
 import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 from routes.shared import (
@@ -592,6 +596,166 @@ class GetRoutesMixin(HandlerBase):
             res = gestor_db.obtener_estado_darkpool_admin(fecha=fecha)
             self._send_json(res, 200)
             return
+
+        # ── 🔍 BÚSQUEDA DE IMÁGENES GET /api/search-images ───────────────────
+        if parsed.path == '/api/search-images':
+            query = _safe_str(params.get('query', params.get('q', [''])))
+            source = _safe_str(params.get('source', ['bgg'])).lower()
+            if not query:
+                self._send_json({"ok": False, "error": "query_requerido", "results": []}, 400)
+                return
+
+            results = []
+            headers_nav = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 AmigosJugonesBot/1.0',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8'
+            }
+
+            # 1. BGG (BoardGameGeek XMLAPI2)
+            if source == 'bgg':
+                try:
+                    search_url = f"https://boardgamegeek.com/xmlapi2/search?query={urllib.parse.quote(query)}&type=boardgame"
+                    req = urllib.request.Request(search_url, headers=headers_nav)
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        xml_data = resp.read()
+                    root = ET.fromstring(xml_data)
+                    items = root.findall('item')[:5]
+                    ids = [it.get('id') or '' for it in items if it.get('id')]
+                    if ids:
+                        thing_url = f"https://boardgamegeek.com/xmlapi2/thing?id={','.join(ids)}"
+                        req_thing = urllib.request.Request(thing_url, headers=headers_nav)
+                        with urllib.request.urlopen(req_thing, timeout=8) as resp_thing:
+                            thing_xml = resp_thing.read()
+                        thing_root = ET.fromstring(thing_xml)
+                        for t_item in thing_root.findall('item'):
+                            t_name = ''
+                            for name_elem in t_item.findall('name'):
+                                if name_elem.get('type') == 'primary':
+                                    t_name = name_elem.get('value', '')
+                                    break
+                            if not t_name:
+                                fallback_name = t_item.find('name')
+                                if fallback_name is not None:
+                                    t_name = fallback_name.get('value', '')
+                            img_elem = t_item.find('image')
+                            thumb_elem = t_item.find('thumbnail')
+                            img_url = img_elem.text.strip() if img_elem is not None and img_elem.text else ''
+                            thumb_url = thumb_elem.text.strip() if thumb_elem is not None and thumb_elem.text else img_url
+                            if img_url:
+                                results.append({
+                                    "title": t_name or query,
+                                    "url": img_url,
+                                    "thumbnail": thumb_url,
+                                    "source": "bgg"
+                                })
+                except Exception:
+                    pass
+
+            # 2. DuckDuckGo Image Search (si source != bgg o si bgg dio 0 resultados)
+            if not results and source in ('omdb', 'tmdb', 'videojuegos', 'ddg', 'libre'):
+                try:
+                    q_term = query
+                    if source == 'omdb':
+                        q_term = f"{query} movie poster"
+                    elif source == 'tmdb':
+                        q_term = f"{query} tv series poster"
+                    elif source == 'videojuegos':
+                        q_term = f"{query} video game cover"
+                    ddg_url = f"https://duckduckgo.com/?q={urllib.parse.quote(q_term)}"
+                    req = urllib.request.Request(ddg_url, headers=headers_nav)
+                    with urllib.request.urlopen(req, timeout=6) as resp:
+                        html_content = resp.read().decode('utf-8', errors='ignore')
+                    vqd_match = re.search(r'vqd=([0-9-]+)', html_content) or re.search(r'vqd=[\'"]([0-9-]+)[\'"]', html_content)
+                    if vqd_match:
+                        vqd = vqd_match.group(1)
+                        api_url = f"https://duckduckgo.com/i.js?l=es-es&o=json&q={urllib.parse.quote(q_term)}&vqd={vqd}&f=,,,"
+                        ddg_headers = dict(headers_nav)
+                        ddg_headers['Referer'] = 'https://duckduckgo.com/'
+                        req_api = urllib.request.Request(api_url, headers=ddg_headers)
+                        with urllib.request.urlopen(req_api, timeout=6) as resp_api:
+                            data_json = json.loads(resp_api.read().decode('utf-8', errors='ignore'))
+                            for row in data_json.get('results', [])[:6]:
+                                r_img = row.get('image', '')
+                                r_thumb = row.get('thumbnail', '') or r_img
+                                r_title = row.get('title', '') or query
+                                if r_img:
+                                    results.append({
+                                        "title": r_title,
+                                        "url": r_img,
+                                        "thumbnail": r_thumb,
+                                        "source": source
+                                    })
+                except Exception:
+                    pass
+
+            # 3. Fallback: Wikimedia Commons
+            if not results:
+                try:
+                    wiki_term = f"{query} cover" if source == 'bgg' else query
+                    wiki_url = f"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrlimit=6&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=400&format=json"
+                    req_w = urllib.request.Request(wiki_url, headers=headers_nav)
+                    with urllib.request.urlopen(req_w, timeout=6) as resp_w:
+                        w_json = json.loads(resp_w.read().decode('utf-8', errors='ignore'))
+                        pages = w_json.get('query', {}).get('pages', {})
+                        for pid, pdata in pages.items():
+                            info_list = pdata.get('imageinfo', [])
+                            if info_list:
+                                info = info_list[0]
+                                w_url = info.get('url', '')
+                                w_thumb = info.get('thumburl', '') or w_url
+                                w_title = pdata.get('title', '').replace('File:', '').strip()
+                                if w_url:
+                                    results.append({
+                                        "title": w_title or query,
+                                        "url": w_url,
+                                        "thumbnail": w_thumb,
+                                        "source": "wikimedia"
+                                    })
+                except Exception:
+                    pass
+
+            self._send_json({"ok": True, "query": query, "source": source, "results": results}, 200)
+            return
+
+        # ── 🖼️ PROXY DE IMÁGENES GET /api/proxy-image ────────────────────────
+        if parsed.path == '/api/proxy-image':
+            img_url = _safe_str(params.get('url', ['']))
+            parsed_img = urllib.parse.urlparse(img_url)
+            if not img_url or parsed_img.scheme not in ('http', 'https') or not parsed_img.hostname:
+                self._send_json({"ok": False, "error": "url_invalida"}, 400)
+                return
+            try:
+                addr_info = socket.getaddrinfo(parsed_img.hostname, None)
+                for entry in addr_info:
+                    ip_obj = ipaddress.ip_address(entry[4][0])
+                    if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
+                        self._send_json({"ok": False, "error": "host_no_permitido"}, 403)
+                        return
+                headers_img = {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                }
+                req_img = urllib.request.Request(img_url, headers=headers_img)
+                with urllib.request.urlopen(req_img, timeout=10) as r_img:
+                    ctype = (r_img.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+                    if not ctype.startswith('image/'):
+                        self._send_json({"ok": False, "error": "tipo_no_imagen"}, 415)
+                        return
+                    img_bytes = r_img.read(8 * 1024 * 1024 + 1)
+                    if len(img_bytes) > 8 * 1024 * 1024:
+                        self._send_json({"ok": False, "error": "imagen_muy_grande"}, 413)
+                        return
+
+                self.send_response(200)
+                self.send_header('Content-Type', ctype)
+                self.send_header('Content-Length', str(len(img_bytes)))
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Cache-Control', 'public, max-age=86400')
+                self.end_headers()
+                self.wfile.write(img_bytes)
+                return
+            except Exception as e:
+                self._send_json({"ok": False, "error": f"error_descarga_imagen: {str(e)}"}, 502)
+                return
 
         # ─── ARCHIVOS ESTÁTICOS ───────────────────────────────────────────────
         # Bloquear acceso a archivos fuera del whitelist (evita exponer .env, .db, server.py, etc.)

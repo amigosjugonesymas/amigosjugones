@@ -1034,3 +1034,209 @@ body {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
 }
+
+/* ── Category Chips ── */
+.category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.cat-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cat-chip:hover {
+    background: rgba(20, 184, 166, 0.15);
+    border-color: rgba(20, 184, 166, 0.4);
+    color: #fff;
+}
+
+.cat-chip.active {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.3), rgba(6, 182, 212, 0.2));
+    border-color: #14b8a6;
+    color: #5eead4;
+    box-shadow: 0 0 12px rgba(20, 184, 166, 0.35);
+}
+
+/* ── Search Cover Modal & Candidate Grid ── */
+.search-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(6, 3, 15, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.search-modal-backdrop.hidden {
+    display: none !important;
+}
+
+.search-modal-card {
+    background: #140d28;
+    border: 1px solid rgba(20, 184, 166, 0.35);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(20, 184, 166, 0.2);
+    overflow: hidden;
+}
+
+.search-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.search-modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.search-input-group {
+    display: flex;
+    gap: 8px;
+}
+
+.search-candidates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    min-height: 140px;
+}
+
+.candidate-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.candidate-card:hover {
+    border-color: #14b8a6;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(20, 184, 166, 0.25);
+    background: rgba(20, 184, 166, 0.08);
+}
+
+.candidate-card img {
+    width: 100%;
+    height: 110px;
+    object-fit: contain;
+    background: #0b0716;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.candidate-title {
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    line-height: 1.2;
+    max-height: 2.4em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crop-preview-box {
+    background: #0b0716;
+    border: 1px dashed rgba(20, 184, 166, 0.4);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.crop-preview-box canvas {
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.mosaic-thumb-placeholder {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    background: #0b0716;
+    border: 1px dashed rgba(20, 184, 166, 0.5);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5eead4;
+    font-weight: 800;
+}
+
+.btn-mosaic-search {
+    background: rgba(20, 184, 166, 0.16);
+    border: 1px solid rgba(20, 184, 166, 0.5);
+    color: #5eead4;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-mosaic-search:hover {
+    background: rgba(20, 184, 166, 0.28);
+    border-color: #5eead4;
+}
+
+@media (max-width: 640px) {
+    .mosaic-row-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .search-modal-card {
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+}

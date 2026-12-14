@@ -107,6 +107,22 @@
                             </div>
                         </div>
                         <div class="form-group">
+                            <label class="form-label">🏷️ Categoría para Búsqueda Asistida <span
+                                    class="label-optional">(orienta qué portadas encontrar)</span></label>
+                            <div class="category-chips" id="searchCategoryChips">
+                                <button type="button" class="cat-chip active" data-source="bgg"
+                                    data-placeholder="Ej. Catan, Wingspan, Nemesis">🎲 Juegos de Mesa</button>
+                                <button type="button" class="cat-chip" data-source="omdb"
+                                    data-placeholder="Ej. Matrix, Interstellar, Titanic">🎬 Películas</button>
+                                <button type="button" class="cat-chip" data-source="tmdb"
+                                    data-placeholder="Ej. Breaking Bad, Dark, Stranger Things">📺 Series</button>
+                                <button type="button" class="cat-chip" data-source="videojuegos"
+                                    data-placeholder="Ej. Zelda, Elden Ring, Mario">🎮 Videojuegos</button>
+                                <button type="button" class="cat-chip" data-source="ddg"
+                                    data-placeholder="Ej. Término libre de búsqueda">🌐 Libre / Web</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
                             <label class="form-label">Carga Múltiple de Imágenes <span
                                     class="label-required">*</span></label>
                             <div class="bulk-drop-zone" id="bulkDropZone">
@@ -118,6 +134,10 @@
                             </div>
                             <input type="file" id="bulkImagesFileInput" class="file-input-hidden" accept="image/*"
                                 multiple style="display:none;">
+                            <button type="button" id="initSearchSlotsBtn" class="btn-secondary"
+                                style="width:100%;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(20,184,166,0.5);background:rgba(20,184,166,0.08);color:#5eead4;font-weight:700;cursor:pointer;">
+                                🔍 Llenar casillas buscando portadas por nombre (sin subir fotos)
+                            </button>
                         </div>
                         <div id="bulkImagesPreview" class="hidden" style="margin-top:16px;"></div>
                         <div class="form-group" style="margin-top:24px;">
@@ -216,6 +236,57 @@
                         src="assets/logo_black.png" alt="BLACK" class="web-black-logo"></div>
             </div>
         </footer>
+
+        <!-- Modal de Búsqueda y Recorte de Portadas -->
+        <div id="searchCoverModal" class="search-modal-backdrop hidden">
+            <div class="search-modal-card">
+                <div class="search-modal-header">
+                    <h3>🔍 Buscar Portada para <span id="modalCasillaId" style="color:#14b8a6;">A1</span></h3>
+                    <button type="button" id="closeSearchModalBtn"
+                        style="background:transparent;border:none;color:#94a3b8;font-size:1.5rem;cursor:pointer;line-height:1;">&times;</button>
+                </div>
+                <div class="search-modal-body">
+                    <div class="search-input-group">
+                        <input type="text" id="modalSearchInput" class="form-control"
+                            placeholder="Escribe el nombre del juego..." style="flex:1;">
+                        <button type="button" id="modalSearchBtn" class="btn-primary"
+                            style="padding:8px 18px;">Buscar</button>
+                    </div>
+
+                    <div id="modalSearchLoader" class="hidden"
+                        style="text-align:center;padding:20px;color:#14b8a6;font-size:0.95rem;">
+                        <span class="spinner"
+                            style="display:inline-block;width:24px;height:24px;border:3px solid rgba(20,184,166,0.3);border-top-color:#14b8a6;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px;"></span>
+                        Buscando portadas en la red...
+                    </div>
+
+                    <!-- Grid de miniaturas encontradas -->
+                    <div id="modalCandidatesContainer">
+                        <p style="margin:0 0 8px 0;font-size:0.82rem;color:#94a3b8;">Elige una portada de los
+                            resultados:</p>
+                        <div id="modalCandidatesGrid" class="search-candidates-grid"></div>
+                    </div>
+
+                    <!-- Preview y auto-recorte -->
+                    <div id="modalCropContainer" class="crop-preview-box hidden">
+                        <p style="margin:0;font-size:0.85rem;color:#e2e8f0;font-weight:600;">Vista Previa de la Portada
+                        </p>
+                        <canvas id="modalCropCanvas"></canvas>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;">
+                            <button type="button" id="modalAutoCropBtn" class="btn-primary"
+                                style="background:rgba(56,189,248,0.2);border:1px solid #38bdf8;color:#38bdf8;">✂️
+                                Auto-recortar márgenes</button>
+                            <button type="button" id="modalConfirmBtn" class="btn-primary"
+                                style="background:#14b8a6;color:#fff;">✓ Confirmar y Usar</button>
+                            <button type="button" id="modalBackToCandidatesBtn" class="btn-primary"
+                                style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;">↩️
+                                Elegir otra</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script src="assets/logoData.js"></script>
         <script src="assets/qrData.js"></script>
         <script src="assets/blackLogoData.js"></script>

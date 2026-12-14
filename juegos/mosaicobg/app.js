@@ -30,6 +30,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardsGrid = document.getElementById('cardsGrid');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
 
+    // ── Elementos del DOM: Selector de Categoría y Búsqueda ──
+    const categoryChips = document.querySelectorAll('.cat-chip');
+    const searchCoverModal = document.getElementById('searchCoverModal');
+    const closeSearchModalBtn = document.getElementById('closeSearchModalBtn');
+    const modalSearchInput = document.getElementById('modalSearchInput');
+    const modalSearchBtn = document.getElementById('modalSearchBtn');
+    const modalSearchLoader = document.getElementById('modalSearchLoader');
+    const modalCandidatesContainer = document.getElementById('modalCandidatesContainer');
+    const modalCandidatesGrid = document.getElementById('modalCandidatesGrid');
+    const modalCropContainer = document.getElementById('modalCropContainer');
+    const modalCropCanvas = document.getElementById('modalCropCanvas');
+    const modalAutoCropBtn = document.getElementById('modalAutoCropBtn');
+    const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+    const modalBackToCandidatesBtn = document.getElementById('modalBackToCandidatesBtn');
+    const modalCasillaId = document.getElementById('modalCasillaId');
+
     // ── Estado Global ──
     const state = {
         mainImage: null,
@@ -411,16 +427,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     const cropX = 0.25 + Math.random() * 0.50;
                     const cropY = 0.25 + Math.random() * 0.50;
 
-                    state.bulkImages.push({
-                        file,
-                        img,
-                        dataURL,
-                        label: cleanAnswer,
-                        answer: cleanAnswer,
-                        cropX,
-                        cropY,
-                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
-                    });
+                    const emptyIdx = state.bulkImages.findIndex(item => item && !item.img);
+                    if (emptyIdx !== -1) {
+                        state.bulkImages[emptyIdx] = {
+                            file,
+                            img,
+                            dataURL,
+                            label: cleanAnswer,
+                            answer: state.bulkImages[emptyIdx].answer || cleanAnswer,
+                            cropX,
+                            cropY,
+                            id: state.bulkImages[emptyIdx].id || ('img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5))
+                        };
+                    } else {
+                        state.bulkImages.push({
+                            file,
+                            img,
+                            dataURL,
+                            label: cleanAnswer,
+                            answer: cleanAnswer,
+                            cropX,
+                            cropY,
+                            id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
+                        });
+                    }
                 }
             } catch (err) {
                 console.error('Error al cargar imagen:', file.name, err);
@@ -429,6 +459,108 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderBulkImagesPreview();
         updateGenerateBtnState();
+    }
+
+    function escapeHtmlMosaic(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&')
+            .replace(/</g, '<')
+            .replace(/>/g, '>')
+            .replace(/"/g, '"')
+            .replace(/'/g, '&#039;');
+    }
+
+    function autoCropWhiteMargins(img) {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // Obtener datos de píxeles
+        const imageData = ctx.getImageData(0, 0, img.width, img.height);
+        const data = imageData.data;
+        const whiteThreshold = 240; // Píxeles con R,G,B > 240 son "blanco"
+
+        // Escanear desde los bordes para encontrar el bounding box no-white
+        let top = 0, bottom = img.height - 1, left = 0, right = img.width - 1;
+
+        // Buscar fila superior no-white
+        outerTop: for (let y = 0; y < img.height; y++) {
+            for (let x = 0; x < img.width; x++) {
+                const i = (y * img.width + x) * 4;
+                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+                    top = y;
+                    break outerTop;
+                }
+            }
+        }
+
+        // Buscar fila inferior no-white
+        outerBottom: for (let y = img.height - 1; y >= 0; y--) {
+            for (let x = 0; x < img.width; x++) {
+                const i = (y * img.width + x) * 4;
+                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+                    bottom = y;
+                    break outerBottom;
+                }
+            }
+        }
+
+        // Buscar columna izquierda no-white
+        outerLeft: for (let x = 0; x < img.width; x++) {
+            for (let y = 0; y < img.height; y++) {
+                const i = (y * img.width + x) * 4;
+                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+                    left = x;
+                    break outerLeft;
+                }
+            }
+        }
+
+        // Buscar columna derecha no-white
+        outerRight: for (let x = img.width - 1; x >= 0; x--) {
+            for (let y = 0; y < img.height; y++) {
+                const i = (y * img.width + x) * 4;
+                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+                    right = x;
+                    break outerRight;
+                }
+            }
+        }
+
+        if (right <= left || bottom <= top) return { x: 0, y: 0, width: img.width, height: img.height };
+
+        // Añadir un pequeño margen de seguridad (5px) para evitar cortar de muy cerca
+        const padding = 5;
+        return {
+            x: Math.max(0, left - padding),
+            y: Math.max(0, top - padding),
+            width: Math.min(img.width, right - left + 2 * padding),
+            height: Math.min(img.height, bottom - top + 2 * padding)
+        };
+    }
+
+    const initSearchSlotsBtn = document.getElementById('initSearchSlotsBtn');
+    if (initSearchSlotsBtn) {
+        initSearchSlotsBtn.addEventListener('click', () => {
+            const reqCount = { '3x3': 9, '4x4': 16, '5x5': 25 }[state.gridSize] || 9;
+            while (state.bulkImages.length < reqCount) {
+                state.bulkImages.push({
+                    file: null,
+                    img: null,
+                    dataURL: '',
+                    label: '',
+                    answer: '',
+                    cropX: 0.5,
+                    cropY: 0.5,
+                    id: 'slot_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
+                });
+            }
+            renderBulkImagesPreview();
+            updateGenerateBtnState();
+        });
     }
 
     function renderBulkImagesPreview() {
@@ -444,15 +576,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const coords = generateGridCoordinates(state.gridSize);
         const reqCount = { '3x3': 9, '4x4': 16, '5x5': 25 }[state.gridSize] || 9;
-        const currentCount = state.bulkImages.length;
-        const isReady = currentCount >= reqCount;
+        const readyCount = state.bulkImages.slice(0, reqCount).filter(item => item && item.img).length;
+        const isReady = readyCount >= reqCount;
 
         let html = `
             <div class="bulk-preview-panel">
                 <div class="bulk-preview-header">
                     <span class="bulk-preview-title">🖼️ Lista de Respuestas por Casilla</span>
                     <span class="bulk-preview-counter ${isReady ? 'ready' : ''}">
-                        ${currentCount} / ${reqCount} imágenes ${isReady ? '✓ Completo' : `(faltan ${reqCount - currentCount})`}
+                        ${readyCount} / ${reqCount} portadas listas ${isReady ? '✓ Completo' : `(faltan ${reqCount - readyCount})`}
                     </span>
                 </div>
                 <div class="bulk-preview-desc">
@@ -464,20 +596,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.bulkImages.forEach((imageData, index) => {
             const coordLabel = coords[index] || `Ext ${index + 1}`;
-            const answerValue = (imageData.answer !== undefined ? imageData.answer : imageData.label || '').replace(/"/g, '"');
+            const rawAnswer = imageData.answer !== undefined ? imageData.answer : (imageData.label || '');
+            const answerValue = escapeHtmlMosaic(rawAnswer);
+            const thumbHtml = (!imageData.dataURL && !imageData.img)
+                ? '<div class="mosaic-thumb-placeholder">?</div>'
+                : `<img src="${imageData.dataURL || imageData.img.src}" class="mosaic-thumb-img" alt="${coordLabel}">`;
 
             html += `
                 <div class="mosaic-image-row" data-id="${imageData.id}">
                     <div class="mosaic-coord-badge">${coordLabel}</div>
                     <div class="mosaic-thumb-wrap">
-                        <img src="${imageData.dataURL || imageData.img.src}" class="mosaic-thumb-img" alt="${coordLabel}">
+                        ${thumbHtml}
                     </div>
                     <div class="mosaic-input-wrap">
                         <label class="mosaic-input-label">Respuesta para ${coordLabel}:</label>
                         <input type="text" class="mosaic-answer-field" data-idx="${index}" placeholder="Ej. Thor / Película" value="${answerValue}">
                     </div>
                     <div class="mosaic-row-actions">
-                        <button type="button" class="btn-mosaic-reencuadrar" data-idx="${index}" title="Cambiar encuadre central">🎯 Re-encuadrar</button>
+                        <button type="button" class="btn-mosaic-search" data-idx="${index}" title="Buscar portada en línea">🔍 Buscar</button>
+                        <button type="button" class="btn-mosaic-reencuadrar" data-idx="${index}" ${!imageData.img ? 'disabled' : ''} title="Cambiar encuadre central">🎯 Re-encuadrar</button>
                         <button type="button" class="btn-mosaic-remove" data-idx="${index}" title="Eliminar foto">🗑️ Quitar</button>
                     </div>
                 </div>
@@ -526,6 +663,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateGenerateBtnState();
             });
         });
+
+        // Event Listeners para buscar portada
+        const searchBtns = bulkImagesPreview.querySelectorAll('.btn-mosaic-search');
+        searchBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.idx);
+                openSearchModal(idx);
+            });
+        });
     }
 
     // ── 8. ACTUALIZAR ESTADO DE BOTÓN GENERAR ────────────────────────────────
@@ -533,7 +679,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasCreatorName = creatorNameInput && creatorNameInput.value.trim().length > 0;
         const hasCreatorIg = creatorIgInput && creatorIgInput.value.trim().length > 0;
         const reqCount = { '3x3': 9, '4x4': 16, '5x5': 25 }[state.gridSize] || 9;
-        const hasEnoughImages = state.bulkImages.length >= reqCount;
+        const validImagesCount = state.bulkImages.slice(0, reqCount).filter(item => item && item.img).length;
+        const hasEnoughImages = validImagesCount >= reqCount;
 
         if (generateBtn) {
             if (hasCreatorName && hasCreatorIg && hasEnoughImages) {
@@ -582,6 +729,188 @@ document.addEventListener('DOMContentLoaded', () => {
     if (creatorIgInput) {
         creatorIgInput.addEventListener('input', updateGenerateBtnState);
     }
+
+    // ── 10. EVENT LISTENERS: SELECTOR DE CATEGORÍA Y BÚSQUEDA DE PORTADAS ────────
+    // Alternar categoría activa al hacer clic en chips
+    categoryChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            categoryChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+        });
+    });
+
+
+    // Botón Buscar en el modal
+    modalSearchBtn.addEventListener('click', () => {
+        const query = modalSearchInput.value.trim();
+        const selectedChip = document.querySelector('.cat-chip.active');
+        const source = selectedChip ? selectedChip.dataset.source : 'bgg';
+        if (!query) return;
+        modalSearchLoader.classList.remove('hidden');
+        modalCandidatesGrid.innerHTML = '';
+        modalCropContainer.classList.add('hidden');
+        fetch(`/api/search-images?query=${encodeURIComponent(query)}&source=${source}`)
+            .then(res => res.json())
+            .then(data => {
+                modalSearchLoader.classList.add('hidden');
+                if (!data.ok || !data.results || data.results.length === 0) {
+                    modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">No se encontraron resultados. Intenta con otro término.</p>`;
+                    return;
+                }
+                renderModalCandidates(data.results, source);
+            })
+            .catch(err => {
+                modalSearchLoader.classList.add('hidden');
+                console.error('Error en búsqueda:', err);
+                modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">Error al buscar. Intenta de nuevo.</p>`;
+            });
+    });
+
+    // Abrir y cerrar modal
+    function openSearchModal(targetIdx) {
+        window.modalTargetIdx = (typeof targetIdx === 'number') ? targetIdx : null;
+        const coords = generateGridCoordinates(state.gridSize);
+        if (typeof targetIdx === 'number' && modalCasillaId) {
+            const coordLabel = coords[targetIdx] || `Casilla ${targetIdx + 1}`;
+            modalCasillaId.textContent = coordLabel;
+            const slot = state.bulkImages[targetIdx];
+            if (slot && modalSearchInput) {
+                modalSearchInput.value = (slot.answer || slot.label || '').trim();
+            }
+        }
+        searchCoverModal.classList.remove('hidden');
+        if (modalSearchInput) {
+            modalSearchInput.focus();
+        }
+    }
+
+    function closeSearchModal() {
+        searchCoverModal.classList.add('hidden');
+        modalSearchInput.value = '';
+        modalCandidatesGrid.innerHTML = '';
+        modalCropContainer.classList.add('hidden');
+    }
+
+    closeSearchModalBtn.addEventListener('click', closeSearchModal);
+
+    if (modalSearchInput) {
+        modalSearchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                modalSearchBtn.click();
+            }
+        });
+    }
+
+    // Clic en miniatura de candidato
+    function renderModalCandidates(results, source) {
+        let html = '';
+        results.forEach((item, i) => {
+            const safeTitle = escapeHtmlMosaic(item.title || 'Sin título');
+            html += `
+                <div class="candidate-card" data-index="${i}" data-url="${item.url}" data-thumb="${item.thumbnail}" data-title="${safeTitle}" data-source="${item.source}">
+                    <img src="${item.thumbnail}" alt="${safeTitle}" loading="lazy">
+                    <div class="candidate-title">${safeTitle}</div>
+                </div>
+            `;
+        });
+        modalCandidatesGrid.innerHTML = html;
+
+        // Event listeners para cada candidato
+        document.querySelectorAll('.candidate-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const idx = parseInt(card.dataset.index);
+                const item = results[idx];
+                if (!item) return;
+
+                // Mostrar preview en canvas
+                modalCropContainer.classList.remove('hidden');
+                modalCandidatesGrid.classList.add('hidden');
+
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    const canvas = modalCropCanvas;
+                    const ctx = canvas.getContext('2d');
+                    const maxDim = 420;
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                };
+                img.src = '/api/proxy-image?url=' + encodeURIComponent(item.url);
+
+                // Guardar referencia para auto-crop posterior
+                window.modalCurrentItem = item;
+                window.modalCurrentResults = results;
+                window.modalCurrentSource = source;
+            });
+        });
+    }
+
+    // Auto-recortar márgenes blancos
+    modalAutoCropBtn.addEventListener('click', () => {
+        if (!window.modalCurrentItem) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            const canvas = modalCropCanvas;
+            const ctx = canvas.getContext('2d');
+            // Ejecutar auto-crop
+            const cropped = autoCropWhiteMargins(img);
+            const cw = cropped.width;
+            const ch = cropped.height;
+            canvas.width = cw;
+            canvas.height = ch;
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.drawImage(img, cropped.x, cropped.y, cw, ch, 0, 0, cw, ch);
+        };
+        img.src = '/api/proxy-image?url=' + encodeURIComponent(window.modalCurrentItem.url);
+    });
+
+    // Confirmar selección
+    modalConfirmBtn.addEventListener('click', () => {
+        if (!window.modalCurrentItem) return;
+
+        const targetIdx = (typeof window.modalTargetIdx === 'number') ? window.modalTargetIdx : state.bulkImages.findIndex(i => !i.img);
+        if (targetIdx < 0 || !state.bulkImages[targetIdx]) {
+            closeSearchModal();
+            return;
+        }
+
+        const dataURL = modalCropCanvas.toDataURL('image/png');
+        const savedImg = new Image();
+        savedImg.onload = () => {
+            const slot = state.bulkImages[targetIdx];
+            slot.img = savedImg;
+            slot.dataURL = dataURL;
+            const coverTitle = (window.modalCurrentItem.title || modalSearchInput.value.trim() || '');
+            if (!slot.label) slot.label = coverTitle;
+            if (!slot.answer) slot.answer = coverTitle;
+
+            renderBulkImagesPreview();
+            updateGenerateBtnState();
+            closeSearchModal();
+        };
+        savedImg.src = dataURL;
+    });
+
+    // Regresar a los candidatos
+    modalBackToCandidatesBtn.addEventListener('click', () => {
+        modalCropContainer.classList.add('hidden');
+        modalCandidatesGrid.classList.remove('hidden');
+    });
 
     // ── 9. MANEJADOR PRINCIPAL DE GENERACIÓN ─────────────────────────────────
     async function handleGenerate() {
