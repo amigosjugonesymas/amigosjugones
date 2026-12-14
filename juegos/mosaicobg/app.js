@@ -749,7 +749,10 @@ document.addEventListener('DOMContentLoaded', () => {
         modalSearchLoader.classList.remove('hidden');
         modalCandidatesGrid.innerHTML = '';
         modalCropContainer.classList.add('hidden');
-        fetch(`/api/search-images?query=${encodeURIComponent(query)}&source=${source}`)
+        const searchUrl = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl)
+            ? window.AJ_CONFIG.apiUrl(`/api/search-images?query=${encodeURIComponent(query)}&source=${source}`)
+            : `/api/search-images?query=${encodeURIComponent(query)}&source=${source}`;
+        fetch(searchUrl)
             .then(res => res.json())
             .then(data => {
                 modalSearchLoader.classList.add('hidden');
@@ -849,7 +852,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.clearRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
                 };
-                img.src = '/api/proxy-image?url=' + encodeURIComponent(item.url);
+                const proxyPath = '/api/proxy-image?url=' + encodeURIComponent(item.url);
+                img.src = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) ? window.AJ_CONFIG.apiUrl(proxyPath) : proxyPath;
 
                 // Guardar referencia para auto-crop posterior
                 window.modalCurrentItem = item;
@@ -876,7 +880,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.clearRect(0, 0, cw, ch);
             ctx.drawImage(img, cropped.x, cropped.y, cw, ch, 0, 0, cw, ch);
         };
-        img.src = '/api/proxy-image?url=' + encodeURIComponent(window.modalCurrentItem.url);
+        const proxyPath = '/api/proxy-image?url=' + encodeURIComponent(window.modalCurrentItem.url);
+        img.src = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) ? window.AJ_CONFIG.apiUrl(proxyPath) : proxyPath;
     });
 
     // Confirmar selección

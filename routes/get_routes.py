@@ -611,11 +611,14 @@ class GetRoutesMixin(HandlerBase):
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8'
             }
 
-            # 1. BGG (BoardGameGeek XMLAPI2)
-            if source == 'bgg':
+            # 1. BGG (BoardGameGeek XMLAPI2 - solo si existe token configurado)
+            bgg_token = os.environ.get('BGG_API_TOKEN', '').strip()
+            if source == 'bgg' and bgg_token:
                 try:
+                    bgg_headers = dict(headers_nav)
+                    bgg_headers['Authorization'] = f'Bearer {bgg_token}'
                     search_url = f"https://boardgamegeek.com/xmlapi2/search?query={urllib.parse.quote(query)}&type=boardgame"
-                    req = urllib.request.Request(search_url, headers=headers_nav)
+                    req = urllib.request.Request(search_url, headers=bgg_headers)
                     with urllib.request.urlopen(req, timeout=8) as resp:
                         xml_data = resp.read()
                     root = ET.fromstring(xml_data)
@@ -623,7 +626,7 @@ class GetRoutesMixin(HandlerBase):
                     ids = [it.get('id') or '' for it in items if it.get('id')]
                     if ids:
                         thing_url = f"https://boardgamegeek.com/xmlapi2/thing?id={','.join(ids)}"
-                        req_thing = urllib.request.Request(thing_url, headers=headers_nav)
+                        req_thing = urllib.request.Request(thing_url, headers=bgg_headers)
                         with urllib.request.urlopen(req_thing, timeout=8) as resp_thing:
                             thing_xml = resp_thing.read()
                         thing_root = ET.fromstring(thing_xml)
@@ -651,66 +654,69 @@ class GetRoutesMixin(HandlerBase):
                 except Exception:
                     pass
 
-            # 2. DuckDuckGo Image Search (si source != bgg o si bgg dio 0 resultados)
-            if not results and source in ('omdb', 'tmdb', 'videojuegos', 'ddg', 'libre'):
+            # 2. Bing Image Search (cubre bgg si no hay token, omdb, tmdb, videojuegos, ddg, libre)
+            if not results:
                 try:
                     q_term = query
-                    if source == 'omdb':
+                    if source == 'bgg':
+                        q_term = f"{query} board game box cover"
+                    elif source == 'omdb':
                         q_term = f"{query} movie poster"
                     elif source == 'tmdb':
                         q_term = f"{query} tv series poster"
                     elif source == 'videojuegos':
                         q_term = f"{query} video game cover"
-                    ddg_url = f"https://duckduckgo.com/?q={urllib.parse.quote(q_term)}"
-                    req = urllib.request.Request(ddg_url, headers=headers_nav)
-                    with urllib.request.urlopen(req, timeout=6) as resp:
-                        html_content = resp.read().decode('utf-8', errors='ignore')
-                    vqd_match = re.search(r'vqd=([0-9-]+)', html_content) or re.search(r'vqd=[\'"]([0-9-]+)[\'"]', html_content)
-                    if vqd_match:
-                        vqd = vqd_match.group(1)
-                        api_url = f"https://duckduckgo.com/i.js?l=es-es&o=json&q={urllib.parse.quote(q_term)}&vqd={vqd}&f=,,,"
-                        ddg_headers = dict(headers_nav)
-                        ddg_headers['Referer'] = 'https://duckduckgo.com/'
-                        req_api = urllib.request.Request(api_url, headers=ddg_headers)
-                        with urllib.request.urlopen(req_api, timeout=6) as resp_api:
-                            data_json = json.loads(resp_api.read().decode('utf-8', errors='ignore'))
-                            for row in data_json.get('results', [])[:6]:
-                                r_img = row.get('image', '')
-                                r_thumb = row.get('thumbnail', '') or r_img
-                                r_title = row.get('title', '') or query
-                                if r_img:
-                                    results.append({
-                                        "title": r_title,
-                                        "url": r_img,
-                                        "thumbnail": r_thumb,
-                                        "source": source
-                                    })
+                    bing_url = f"https://www.bing.com/images/search?q={urllib.parse.quote(q_term)}&form=HDRSC2"
+                    bing_headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+                    }
+                    req_b = urllib.request.Request(bing_url, headers=bing_headers)
+                    with urllib.request.urlopen(req_b, timeout=8) as resp_b:
+                        html_b = resp_b.read().decode('utf-8', errors='ignore')
+                    m_blocks = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;.*?turl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
+                    if not m_blocks:
+                        m_urls = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
+                        m_blocks = [(u, u) for u in m_urls]
+                    seen_urls = set()
+                    for m_url, t_url in m_blocks:
+                        if m_url in seen_urls:
+                            continue
+                        seen_urls.add(m_url)
+                        results.append({
+                            "title": query,
+                            "url": m_url,
+                            "thumbnail": t_url or m_url,
+                            "source": source
+                        })
+                        if len(results) >= 8:
+                            break
                 except Exception:
                     pass
 
-            # 3. Fallback: Wikimedia Commons
+            # 3. Fallback: Wikipedia PageImages (User-Agent de bot válido)
             if not results:
                 try:
-                    wiki_term = f"{query} cover" if source == 'bgg' else query
-                    wiki_url = f"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrlimit=6&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=400&format=json"
-                    req_w = urllib.request.Request(wiki_url, headers=headers_nav)
+                    wiki_term = f"{query} board game" if source == 'bgg' else query
+                    wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrlimit=6&prop=pageimages&pithumbsize=500&format=json"
+                    wiki_headers = {
+                        'User-Agent': 'AmigosJugonesBot/1.0 (https://amigosjugones.cl; contacto@amigosjugones.cl)'
+                    }
+                    req_w = urllib.request.Request(wiki_url, headers=wiki_headers)
                     with urllib.request.urlopen(req_w, timeout=6) as resp_w:
                         w_json = json.loads(resp_w.read().decode('utf-8', errors='ignore'))
                         pages = w_json.get('query', {}).get('pages', {})
-                        for pid, pdata in pages.items():
-                            info_list = pdata.get('imageinfo', [])
-                            if info_list:
-                                info = info_list[0]
-                                w_url = info.get('url', '')
-                                w_thumb = info.get('thumburl', '') or w_url
-                                w_title = pdata.get('title', '').replace('File:', '').strip()
-                                if w_url:
-                                    results.append({
-                                        "title": w_title or query,
-                                        "url": w_url,
-                                        "thumbnail": w_thumb,
-                                        "source": "wikimedia"
-                                    })
+                        for _, pdata in pages.items():
+                            thumb_info = pdata.get('thumbnail', {})
+                            w_url = thumb_info.get('source', '')
+                            w_title = pdata.get('title', '').strip()
+                            if w_url:
+                                results.append({
+                                    "title": w_title or query,
+                                    "url": w_url,
+                                    "thumbnail": w_url,
+                                    "source": "wikipedia"
+                                })
                 except Exception:
                     pass
 
