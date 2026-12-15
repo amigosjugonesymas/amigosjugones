@@ -769,8 +769,23 @@ class GetRoutesMixin(HandlerBase):
                                 continue
                             if source == 'bgg' and 'game' not in w_desc:
                                 continue
+                            if source == 'omdb' and not any(k in w_desc for k in ('film', 'movie')):
+                                continue
+                            if source == 'tmdb' and not any(k in w_desc for k in ('series', 'television', 'tv')):
+                                continue
+                            if source == 'videojuegos' and 'game' not in w_desc:
+                                continue
                             thumb_info = pdata.get('thumbnail', {})
                             w_url = thumb_info.get('source', '')
+                            if not w_url:
+                                try:
+                                    rest_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(w_title.replace(' ', '_'))}"
+                                    req_rest = urllib.request.Request(rest_url, headers=wiki_headers)
+                                    with urllib.request.urlopen(req_rest, timeout=5) as resp_rest:
+                                        rest_json = json.loads(resp_rest.read().decode('utf-8', errors='ignore'))
+                                        w_url = ((rest_json.get('originalimage') or rest_json.get('thumbnail') or {}).get('source') or '')
+                                except Exception:
+                                    w_url = ''
                             if w_url:
                                 results.append({
                                     "title": w_title or query,
@@ -778,6 +793,8 @@ class GetRoutesMixin(HandlerBase):
                                     "thumbnail": w_url,
                                     "source": "wikipedia"
                                 })
+                                if len(results) >= 6:
+                                    break
                     providers['wikipedia'] = 'ok' if results else 'empty'
                 except Exception as e_wiki:
                     providers['wikipedia'] = f"error:{type(e_wiki).__name__}"
