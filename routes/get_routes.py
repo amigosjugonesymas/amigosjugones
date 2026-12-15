@@ -706,50 +706,8 @@ class GetRoutesMixin(HandlerBase):
                     providers['bgg'] = f"error:{type(e_bgg).__name__}"
                     print(f"⚠️ [search-images] BGG falló: {e_bgg}")
 
-            # 2. Bing Image Search (cubre bgg si no hay token, omdb, tmdb, videojuegos, ddg, libre)
-            if not results:
-                try:
-                    q_term = q_core
-                    if source == 'bgg':
-                        q_term = f"{q_core} board game box cover"
-                    elif source == 'omdb':
-                        q_term = f"{q_core} movie poster"
-                    elif source == 'tmdb':
-                        q_term = f"{q_core} tv series poster"
-                    elif source == 'videojuegos':
-                        q_term = f"{q_core} video game box art"
-                    bing_url = f"https://www.bing.com/images/search?q={urllib.parse.quote(q_term)}&form=HDRSC2"
-                    bing_headers = {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
-                    }
-                    req_b = urllib.request.Request(bing_url, headers=bing_headers)
-                    with urllib.request.urlopen(req_b, timeout=8) as resp_b:
-                        html_b = resp_b.read().decode('utf-8', errors='ignore')
-                    m_blocks = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;.*?turl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
-                    if not m_blocks:
-                        m_urls = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
-                        m_blocks = [(u, u) for u in m_urls]
-                    seen_urls = set()
-                    for m_url, t_url in m_blocks:
-                        if m_url in seen_urls:
-                            continue
-                        seen_urls.add(m_url)
-                        results.append({
-                            "title": query,
-                            "url": m_url,
-                            "thumbnail": t_url or m_url,
-                            "source": "bing"
-                        })
-                        if len(results) >= 8:
-                            break
-                    providers['bing'] = 'ok' if results else 'empty'
-                except Exception as e_bing:
-                    providers['bing'] = f"error:{type(e_bing).__name__}"
-                    print(f"⚠️ [search-images] Bing falló: {e_bing}")
-
-            # 3. Fallback: Wikipedia PageImages (User-Agent de bot válido)
-            if not results:
+            # 2. Wikipedia PageImages + REST Summary (antes de Bing para categorías estructuradas)
+            if not results and source in ('bgg', 'omdb', 'tmdb', 'videojuegos'):
                 try:
                     wiki_term = q_core
                     wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrnamespace=0&gsrlimit=8&prop=pageimages|pageterms&wbptterms=description&pithumbsize=600&format=json"
@@ -799,6 +757,48 @@ class GetRoutesMixin(HandlerBase):
                 except Exception as e_wiki:
                     providers['wikipedia'] = f"error:{type(e_wiki).__name__}"
                     print(f"⚠️ [search-images] Wikipedia falló: {e_wiki}")
+
+            # 3. Fallback: Bing Image Search (si Wikipedia no devolvió resultados o source es libre/ddg)
+            if not results:
+                try:
+                    q_term = q_core
+                    if source == 'bgg':
+                        q_term = f"{q_core} board game box cover"
+                    elif source == 'omdb':
+                        q_term = f"{q_core} movie poster"
+                    elif source == 'tmdb':
+                        q_term = f"{q_core} tv series poster"
+                    elif source == 'videojuegos':
+                        q_term = f"{q_core} video game box art"
+                    bing_url = f"https://www.bing.com/images/search?q={urllib.parse.quote(q_term)}&form=HDRSC2"
+                    bing_headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+                    }
+                    req_b = urllib.request.Request(bing_url, headers=bing_headers)
+                    with urllib.request.urlopen(req_b, timeout=8) as resp_b:
+                        html_b = resp_b.read().decode('utf-8', errors='ignore')
+                    m_blocks = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;.*?turl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
+                    if not m_blocks:
+                        m_urls = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;', html_b)
+                        m_blocks = [(u, u) for u in m_urls]
+                    seen_urls = set()
+                    for m_url, t_url in m_blocks:
+                        if m_url in seen_urls:
+                            continue
+                        seen_urls.add(m_url)
+                        results.append({
+                            "title": query,
+                            "url": m_url,
+                            "thumbnail": t_url or m_url,
+                            "source": "bing"
+                        })
+                        if len(results) >= 8:
+                            break
+                    providers['bing'] = 'ok' if results else 'empty'
+                except Exception as e_bing:
+                    providers['bing'] = f"error:{type(e_bing).__name__}"
+                    print(f"⚠️ [search-images] Bing falló: {e_bing}")
 
             self._send_json({"ok": True, "query": query, "normalized_query": q_core, "source": source, "providers": providers, "results": results}, 200)
             return
