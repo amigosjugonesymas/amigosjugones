@@ -748,6 +748,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const source = selectedChip ? selectedChip.dataset.source : 'bgg';
         if (!query) return;
         modalSearchLoader.classList.remove('hidden');
+        modalCandidatesGrid.classList.remove('hidden');
         modalCandidatesGrid.innerHTML = '';
         modalCropContainer.classList.add('hidden');
         const searchUrl = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl)
@@ -802,6 +803,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         searchCoverModal.classList.remove('hidden');
+        if (modalCandidatesGrid) modalCandidatesGrid.classList.remove('hidden');
+        if (modalCropContainer) modalCropContainer.classList.add('hidden');
+        if (modalSearchNotice) {
+            modalSearchNotice.textContent = '';
+            modalSearchNotice.classList.add('hidden');
+        }
         if (modalSearchInput) {
             modalSearchInput.focus();
         }
@@ -811,7 +818,12 @@ document.addEventListener('DOMContentLoaded', () => {
         searchCoverModal.classList.add('hidden');
         modalSearchInput.value = '';
         modalCandidatesGrid.innerHTML = '';
+        modalCandidatesGrid.classList.remove('hidden');
         modalCropContainer.classList.add('hidden');
+        if (modalSearchNotice) {
+            modalSearchNotice.textContent = '';
+            modalSearchNotice.classList.add('hidden');
+        }
     }
 
     closeSearchModalBtn.addEventListener('click', closeSearchModal);
