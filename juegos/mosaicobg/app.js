@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalConfirmBtn = document.getElementById('modalConfirmBtn');
     const modalBackToCandidatesBtn = document.getElementById('modalBackToCandidatesBtn');
     const modalCasillaId = document.getElementById('modalCasillaId');
+    const modalSearchNotice = document.getElementById('modalSearchNotice');
 
     // ── Estado Global ──
     const state = {
@@ -756,8 +757,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(res => res.json())
             .then(data => {
                 modalSearchLoader.classList.add('hidden');
+                renderSearchNotice(data && data.providers, source);
                 if (!data.ok || !data.results || data.results.length === 0) {
-                    modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">No se encontraron resultados. Intenta con otro término.</p>`;
+                    modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">No se encontraron portadas para "${escapeHtmlMosaic(query)}".<br><span style="font-size:0.76rem;color:#64748b;">Fuentes: bgg=${escapeHtmlMosaic((data.providers || {}).bgg || '-')} · bing=${escapeHtmlMosaic((data.providers || {}).bing || '-')} · wikipedia=${escapeHtmlMosaic((data.providers || {}).wikipedia || '-')}</span></p>`;
                     return;
                 }
                 renderModalCandidates(data.results, source);
@@ -768,6 +770,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">Error al buscar. Intenta de nuevo.</p>`;
             });
     });
+
+    function renderSearchNotice(providers, source) {
+        if (!modalSearchNotice) return;
+        const prov = providers || {};
+        let msg = '';
+        if (source === 'bgg' && prov.bgg && prov.bgg !== 'ok') {
+            msg = `⚠️ BoardGameGeek no respondió (${prov.bgg}). Mostrando portadas aproximadas de Bing/Wikipedia: verifica el título antes de confirmar.`;
+        } else if (prov.bing && String(prov.bing).indexOf('error') === 0) {
+            msg = `ℹ️ Bing no disponible (${prov.bing}); se usó Wikipedia como fuente aproximada.`;
+        }
+        if (msg) {
+            modalSearchNotice.textContent = msg;
+            modalSearchNotice.classList.remove('hidden');
+        } else {
+            modalSearchNotice.textContent = '';
+            modalSearchNotice.classList.add('hidden');
+        }
+    }
 
     // Abrir y cerrar modal
     function openSearchModal(targetIdx) {
@@ -813,7 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
             html += `
                 <div class="candidate-card" data-index="${i}" data-url="${item.url}" data-thumb="${item.thumbnail}" data-title="${safeTitle}" data-source="${item.source}">
                     <img src="${item.thumbnail}" alt="${safeTitle}" loading="lazy">
-                    <div class="candidate-title">${safeTitle}</div>
+                    <div class="candidate-title">${safeTitle} <span style="font-size:0.62rem;color:#64748b;text-transform:uppercase;">[${escapeHtmlMosaic(item.source || '')}]</span></div>
                 </div>
             `;
         });

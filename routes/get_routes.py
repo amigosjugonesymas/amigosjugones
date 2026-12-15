@@ -3,6 +3,8 @@ import json
 import socket
 import os
 import re
+import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -12,6 +14,41 @@ from routes.shared import (
     BASE_DIR, gestor_db, ADMIN_SECRET_TOKEN, _ARCADE_TOKENS,
     _time, _safe_int, _safe_str, _safe_url, HandlerBase,
 )
+
+_CAT_STOPWORDS = {
+    'bgg': ('juegos de mesa', 'juego de mesa', 'board games', 'board game',
+            'de mesa', 'juegos', 'juego'),
+    'omdb': ('peliculas', 'pelicula', 'película', 'movie', 'movies', 'film', 'poster'),
+    'tmdb': ('series de tv', 'serie de tv', 'series', 'serie', 'tv series', 'show'),
+    'videojuegos': ('videojuegos', 'videojuego', 'video games', 'video game', 'game'),
+}
+
+
+def _deaccent(text):
+    """Normaliza a NFKD y elimina diacríticos para comparar títulos."""
+    norm = unicodedata.normalize('NFKD', str(text or ''))
+    return norm.encode('ascii', 'ignore').decode('ascii')
+
+
+def _clean_search_query(raw_query, src):
+    """Elimina palabras de categoría redundantes (la categoría ya viaja en `source`)."""
+    q = str(raw_query or '').strip()
+    if not q:
+        return ''
+    low = _deaccent(q).lower()
+    for term in _CAT_STOPWORDS.get(src, ()):
+        low = low.replace(_deaccent(term).lower(), ' ')
+    cleaned = ' '.join(low.split()).strip(' -:|,.()')
+    return cleaned if len(cleaned) >= 2 else q
+
+
+def _title_overlap(needle, candidate):
+    """Cobertura (0..1) de los tokens de `needle` presentes en `candidate`."""
+    a = set(re.findall(r'[a-z0-9]+', _deaccent(needle).lower()))
+    b = set(re.findall(r'[a-z0-9]+', _deaccent(candidate).lower()))
+    if not a:
+        return 0.0
+    return len(a & b) / len(a)
 
 
 class GetRoutesMixin(HandlerBase):
@@ -604,6 +641,8 @@ class GetRoutesMixin(HandlerBase):
             if not query:
                 self._send_json({"ok": False, "error": "query_requerido", "results": []}, 400)
                 return
+            q_core = _clean_search_query(query, source)
+            providers = {'bgg': 'skipped', 'bing': 'skipped', 'wikipedia': 'skipped'}
 
             results = []
             headers_nav = {
@@ -611,16 +650,27 @@ class GetRoutesMixin(HandlerBase):
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8'
             }
 
-            # 1. BGG (BoardGameGeek XMLAPI2 - solo si existe token configurado)
+            # 1. BGG (BoardGameGeek XMLAPI2 - pública, el token solo sube el rate-limit)
             bgg_token = os.environ.get('BGG_API_TOKEN', '').strip()
-            if source == 'bgg' and bgg_token:
+            if source == 'bgg':
                 try:
                     bgg_headers = dict(headers_nav)
-                    bgg_headers['Authorization'] = f'Bearer {bgg_token}'
-                    search_url = f"https://boardgamegeek.com/xmlapi2/search?query={urllib.parse.quote(query)}&type=boardgame"
-                    req = urllib.request.Request(search_url, headers=bgg_headers)
-                    with urllib.request.urlopen(req, timeout=8) as resp:
-                        xml_data = resp.read()
+                    bgg_headers['Accept'] = 'application/xml'
+                    if bgg_token:
+                        bgg_headers['Authorization'] = f'Bearer {bgg_token}'
+                    search_url = f"https://boardgamegeek.com/xmlapi2/search?query={urllib.parse.quote(q_core)}&type=boardgame"
+                    xml_data = b''
+                    for attempt in range(3):
+                        try:
+                            req = urllib.request.Request(search_url, headers=bgg_headers)
+                            with urllib.request.urlopen(req, timeout=8) as resp:
+                                xml_data = resp.read()
+                            break
+                        except urllib.error.HTTPError as e_h:
+                            if e_h.code == 429 and attempt < 2:
+                                _time.sleep(1.2 * (attempt + 1))
+                                continue
+                            raise
                     root = ET.fromstring(xml_data)
                     items = root.findall('item')[:5]
                     ids = [it.get('id') or '' for it in items if it.get('id')]
@@ -651,21 +701,23 @@ class GetRoutesMixin(HandlerBase):
                                     "thumbnail": thumb_url,
                                     "source": "bgg"
                                 })
-                except Exception:
-                    pass
+                    providers['bgg'] = 'ok' if results else 'empty'
+                except Exception as e_bgg:
+                    providers['bgg'] = f"error:{type(e_bgg).__name__}"
+                    print(f"⚠️ [search-images] BGG falló: {e_bgg}")
 
             # 2. Bing Image Search (cubre bgg si no hay token, omdb, tmdb, videojuegos, ddg, libre)
             if not results:
                 try:
-                    q_term = query
+                    q_term = q_core
                     if source == 'bgg':
-                        q_term = f"{query} board game box cover"
+                        q_term = f"{q_core} board game box cover"
                     elif source == 'omdb':
-                        q_term = f"{query} movie poster"
+                        q_term = f"{q_core} movie poster"
                     elif source == 'tmdb':
-                        q_term = f"{query} tv series poster"
+                        q_term = f"{q_core} tv series poster"
                     elif source == 'videojuegos':
-                        q_term = f"{query} video game cover"
+                        q_term = f"{q_core} video game box art"
                     bing_url = f"https://www.bing.com/images/search?q={urllib.parse.quote(q_term)}&form=HDRSC2"
                     bing_headers = {
                         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -691,25 +743,35 @@ class GetRoutesMixin(HandlerBase):
                         })
                         if len(results) >= 8:
                             break
-                except Exception:
-                    pass
+                    providers['bing'] = 'ok' if results else 'empty'
+                except Exception as e_bing:
+                    providers['bing'] = f"error:{type(e_bing).__name__}"
+                    print(f"⚠️ [search-images] Bing falló: {e_bing}")
 
             # 3. Fallback: Wikipedia PageImages (User-Agent de bot válido)
             if not results:
                 try:
-                    wiki_term = f"{query} board game" if source == 'bgg' else query
-                    wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrlimit=6&prop=pageimages&pithumbsize=500&format=json"
+                    wiki_term = q_core
+                    wiki_url = f"https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch={urllib.parse.quote(wiki_term)}&gsrnamespace=0&gsrlimit=8&prop=pageimages|pageterms&wbptterms=description&pithumbsize=600&format=json"
                     wiki_headers = {
                         'User-Agent': 'AmigosJugonesBot/1.0 (https://amigosjugones.cl; contacto@amigosjugones.cl)'
                     }
                     req_w = urllib.request.Request(wiki_url, headers=wiki_headers)
                     with urllib.request.urlopen(req_w, timeout=6) as resp_w:
                         w_json = json.loads(resp_w.read().decode('utf-8', errors='ignore'))
-                        pages = w_json.get('query', {}).get('pages', {})
-                        for _, pdata in pages.items():
+                        qinfo = w_json.get('query', {}) or {}
+                        pages_map = qinfo.get('pages', {}) or {}
+                        ordered = sorted(qinfo.get('search', []) or [], key=lambda p: p.get('index', 999))
+                        for meta in ordered:
+                            pdata = pages_map.get(str(meta.get('pageid', '')), {}) or {}
+                            w_title = (pdata.get('title') or meta.get('title') or '').strip()
+                            w_desc = ((pdata.get('terms', {}) or {}).get('description') or [''])[0].lower()
+                            if not w_title or _title_overlap(wiki_term, w_title) < 0.5:
+                                continue
+                            if source == 'bgg' and 'game' not in w_desc:
+                                continue
                             thumb_info = pdata.get('thumbnail', {})
                             w_url = thumb_info.get('source', '')
-                            w_title = pdata.get('title', '').strip()
                             if w_url:
                                 results.append({
                                     "title": w_title or query,
@@ -717,10 +779,12 @@ class GetRoutesMixin(HandlerBase):
                                     "thumbnail": w_url,
                                     "source": "wikipedia"
                                 })
-                except Exception:
-                    pass
+                    providers['wikipedia'] = 'ok' if results else 'empty'
+                except Exception as e_wiki:
+                    providers['wikipedia'] = f"error:{type(e_wiki).__name__}"
+                    print(f"⚠️ [search-images] Wikipedia falló: {e_wiki}")
 
-            self._send_json({"ok": True, "query": query, "source": source, "results": results}, 200)
+            self._send_json({"ok": True, "query": query, "normalized_query": q_core, "source": source, "providers": providers, "results": results}, 200)
             return
 
         # ── 🖼️ PROXY DE IMÁGENES GET /api/proxy-image ────────────────────────

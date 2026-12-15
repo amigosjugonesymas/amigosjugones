@@ -248,7 +248,8 @@
                 <div class="search-modal-body">
                     <div class="search-input-group">
                         <input type="text" id="modalSearchInput" class="form-control"
-                            placeholder="Escribe el nombre del juego..." style="flex:1;">
+                            placeholder="Solo el nombre exacto (ej. Catan, Wingspan) — la categoría ya se aplica sola"
+                            style="flex:1;">
                         <button type="button" id="modalSearchBtn" class="btn-primary"
                             style="padding:8px 18px;">Buscar</button>
                     </div>
@@ -258,6 +259,10 @@
                         <span class="spinner"
                             style="display:inline-block;width:24px;height:24px;border:3px solid rgba(20,184,166,0.3);border-top-color:#14b8a6;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px;"></span>
                         Buscando portadas en la red...
+                    </div>
+
+                    <div id="modalSearchNotice" class="hidden"
+                        style="margin:0 0 10px 0;padding:8px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.10);color:#fbbf24;font-size:0.78rem;line-height:1.35;">
                     </div>
 
                     <!-- Grid de miniaturas encontradas -->
