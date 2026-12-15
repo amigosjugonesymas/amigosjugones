@@ -739,7 +739,7 @@ class GetRoutesMixin(HandlerBase):
                             "title": query,
                             "url": m_url,
                             "thumbnail": t_url or m_url,
-                            "source": source
+                            "source": "bing"
                         })
                         if len(results) >= 8:
                             break
@@ -761,10 +761,9 @@ class GetRoutesMixin(HandlerBase):
                         w_json = json.loads(resp_w.read().decode('utf-8', errors='ignore'))
                         qinfo = w_json.get('query', {}) or {}
                         pages_map = qinfo.get('pages', {}) or {}
-                        ordered = sorted(qinfo.get('search', []) or [], key=lambda p: p.get('index', 999))
-                        for meta in ordered:
-                            pdata = pages_map.get(str(meta.get('pageid', '')), {}) or {}
-                            w_title = (pdata.get('title') or meta.get('title') or '').strip()
+                        ordered = sorted(pages_map.values(), key=lambda p: p.get('index', 999))
+                        for pdata in ordered:
+                            w_title = (pdata.get('title') or '').strip()
                             w_desc = ((pdata.get('terms', {}) or {}).get('description') or [''])[0].lower()
                             if not w_title or _title_overlap(wiki_term, w_title) < 0.5:
                                 continue
