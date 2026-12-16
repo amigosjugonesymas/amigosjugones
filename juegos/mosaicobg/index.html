@@ -106,7 +106,7 @@
                                     20x20)</div>
                             </div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="display:none;">
                             <label class="form-label">🏷️ Categoría para Búsqueda Asistida <span
                                     class="label-optional">(orienta qué portadas encontrar)</span></label>
                             <div class="category-chips" id="searchCategoryChips">
@@ -135,7 +135,7 @@
                             <input type="file" id="bulkImagesFileInput" class="file-input-hidden" accept="image/*"
                                 multiple style="display:none;">
                             <button type="button" id="initSearchSlotsBtn" class="btn-secondary"
-                                style="width:100%;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(20,184,166,0.5);background:rgba(20,184,166,0.08);color:#5eead4;font-weight:700;cursor:pointer;">
+                                style="display:none;width:100%;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(20,184,166,0.5);background:rgba(20,184,166,0.08);color:#5eead4;font-weight:700;cursor:pointer;">
                                 🔍 Llenar casillas buscando portadas por nombre (sin subir fotos)
                             </button>
                         </div>
@@ -272,6 +272,28 @@
                         <div id="modalCandidatesGrid" class="search-candidates-grid"></div>
                     </div>
 
+                    <!-- 🔄 Paginacion de candidatos (descarta lo ya mostrado) -->
+                    <div id="modalMoreWrap" class="hidden"
+                        style="text-align:center;margin:2px 0 10px 0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
+                        <button type="button" id="modalMoreBtn" class="btn-primary"
+                            style="padding:6px 14px;font-size:0.8rem;background:rgba(56,189,248,0.15);border:1px solid #38bdf8;color:#38bdf8;">
+                            🔄 Otras opciones</button>
+                        <span id="modalMoreInfo" style="font-size:0.72rem;color:#64748b;"></span>
+                    </div>
+
+                    <!-- ⬇️ Salida manual: pegar la URL de la portada -->
+                    <div id="modalManualWrap"
+                        style="margin:0 0 8px 0;padding:8px 10px;border-radius:8px;border:1px dashed rgba(148,163,184,0.35);background:rgba(148,163,184,0.06);">
+                        <p style="margin:0 0 5px 0;font-size:0.76rem;color:#94a3b8;">¿No aparece? Pega la URL de la
+                            portada (buscala en Google Imágenes y copia la dirección de la imagen):</p>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <input type="url" id="modalManualUrl" class="form-control" placeholder="https://..."
+                                style="flex:1;min-width:180px;font-size:0.8rem;">
+                            <button type="button" id="modalManualBtn" class="btn-primary"
+                                style="padding:6px 12px;font-size:0.8rem;">Cargar imagen</button>
+                        </div>
+                    </div>
+
                     <!-- Preview y auto-recorte -->
                     <div id="modalCropContainer" class="crop-preview-box hidden">
                         <p style="margin:0;font-size:0.85rem;color:#e2e8f0;font-weight:600;">Vista Previa de la Portada
@@ -296,6 +318,7 @@
         <script src="assets/logoData.js"></script>
         <script src="assets/qrData.js"></script>
         <script src="assets/blackLogoData.js"></script>
+        <script src="assets/imageNormalizer.js"></script>
         <script src="app.js"></script>
     </div>
 </body>

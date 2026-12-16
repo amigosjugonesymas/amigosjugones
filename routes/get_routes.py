@@ -15,6 +15,11 @@ from routes.shared import (
     _time, _safe_int, _safe_str, _safe_url, HandlerBase,
 )
 
+try:
+    from routes.busqueda_portadas import buscar_portadas as _buscar_portadas
+except Exception:
+    _buscar_portadas = None
+
 _CAT_STOPWORDS = {
     'bgg': ('juegos de mesa', 'juego de mesa', 'board games', 'board game',
             'de mesa', 'juegos', 'juego'),
@@ -634,7 +639,30 @@ class GetRoutesMixin(HandlerBase):
             self._send_json(res, 200)
             return
 
-        # ── 🔍 BÚSQUEDA DE IMÁGENES GET /api/search-images ───────────────────
+        # ── 🔍 BÚSQUEDA DE IMÁGENES GET /api/search-images (modulo nuevo) ─────
+        if parsed.path == '/api/search-images' and _buscar_portadas is not None:
+            query = _safe_str(params.get('query', params.get('q', [''])))
+            source = _safe_str(params.get('source', ['bgg'])).lower() or 'bgg'
+            if not query:
+                self._send_json({"ok": False, "error": "query_requerido", "results": []}, 400)
+                return
+            exclude = params.get('exclude', []) or []
+            try:
+                limite = max(4, min(30, int(params.get('limite', ['12'])[0])))
+            except Exception:
+                limite = 12
+            token = os.environ.get('BGG_API_TOKEN', '').strip()
+            try:
+                payload = _buscar_portadas(query, source=source, exclude=exclude,
+                                           limite=limite, bgg_token=token)
+            except Exception as e_bp:
+                print(f"⚠️ [search-images] modulo portadas fallo: {e_bp}")
+                payload = None
+            if payload is not None:
+                self._send_json(payload, 200)
+                return
+
+        # ── 🔍 BÚSQUEDA DE IMÁGENES GET /api/search-images (fallback legado) ──
         if parsed.path == '/api/search-images':
             query = _safe_str(params.get('query', params.get('q', [''])))
             source = _safe_str(params.get('source', ['bgg'])).lower()
@@ -652,7 +680,7 @@ class GetRoutesMixin(HandlerBase):
 
             # 1. BGG (BoardGameGeek XMLAPI2 - pública, el token solo sube el rate-limit)
             bgg_token = os.environ.get('BGG_API_TOKEN', '').strip()
-            if source == 'bgg':
+            if source == 'bgg' and bgg_token:
                 try:
                     bgg_headers = dict(headers_nav)
                     bgg_headers['Accept'] = 'application/xml'

@@ -46,6 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalBackToCandidatesBtn = document.getElementById('modalBackToCandidatesBtn');
     const modalCasillaId = document.getElementById('modalCasillaId');
     const modalSearchNotice = document.getElementById('modalSearchNotice');
+    const modalMoreBtn = document.getElementById('modalMoreBtn');
+    const modalMoreWrap = document.getElementById('modalMoreWrap');
+    const modalMoreInfo = document.getElementById('modalMoreInfo');
+    const modalManualBtn = document.getElementById('modalManualBtn');
+    const modalManualUrl = document.getElementById('modalManualUrl');
 
     // ── Estado Global ──
     const state = {
@@ -420,9 +425,10 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let i = 0; i < filesToProcess.length; i++) {
             const file = filesToProcess[i];
             try {
-                const dataURL = await readFileAsDataURL(file);
-                const img = await loadImageFromURL(dataURL);
-                if (img) {
+                const rawDataURL = await readFileAsDataURL(file);
+                const rawImg = await loadImageFromURL(rawDataURL);
+                if (rawImg) {
+                    const { img, dataURL } = await preprocessUploadedImage(rawImg, 238);
                     const rawName = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").replace(/-/g, " ");
                     const cleanAnswer = rawName.charAt(0).toUpperCase() + rawName.slice(1);
                     const cropX = 0.25 + Math.random() * 0.50;
@@ -472,75 +478,123 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#039;');
     }
 
-    function autoCropWhiteMargins(img) {
+    function canvasToImage(canvas) {
+        return new Promise((resolve) => {
+            try {
+                const dataUrl = canvas.toDataURL('image/png');
+                const out = new Image();
+                out.onload = () => resolve(out);
+                out.onerror = () => resolve(null);
+                out.src = dataUrl;
+            } catch (e) {
+                resolve(null);
+            }
+        });
+    }
+
+    async function cleanAndCropWhiteMargins(img, whiteThreshold = 238) {
+        if (!img || (!img.width && !img.naturalWidth)) return img;
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
         const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
+        canvas.width = w;
+        canvas.height = h;
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(img, 0, 0, w, h);
 
-        // Obtener datos de píxeles
-        const imageData = ctx.getImageData(0, 0, img.width, img.height);
+        let imageData;
+        try {
+            imageData = ctx.getImageData(0, 0, w, h);
+        } catch (e) {
+            return img;
+        }
+
         const data = imageData.data;
-        const whiteThreshold = 240; // Píxeles con R,G,B > 240 son "blanco"
+        let top = 0, bottom = h - 1, left = 0, right = w - 1;
 
-        // Escanear desde los bordes para encontrar el bounding box no-white
-        let top = 0, bottom = img.height - 1, left = 0, right = img.width - 1;
+        function isBlankPixel(i) {
+            const a = data[i + 3];
+            if (a < 20) return true;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            return r >= whiteThreshold && g >= whiteThreshold && b >= whiteThreshold;
+        }
 
-        // Buscar fila superior no-white
-        outerTop: for (let y = 0; y < img.height; y++) {
-            for (let x = 0; x < img.width; x++) {
-                const i = (y * img.width + x) * 4;
-                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+        outerTop: for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                if (!isBlankPixel(i)) {
                     top = y;
                     break outerTop;
                 }
             }
         }
 
-        // Buscar fila inferior no-white
-        outerBottom: for (let y = img.height - 1; y >= 0; y--) {
-            for (let x = 0; x < img.width; x++) {
-                const i = (y * img.width + x) * 4;
-                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+        outerBottom: for (let y = h - 1; y >= 0; y--) {
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                if (!isBlankPixel(i)) {
                     bottom = y;
                     break outerBottom;
                 }
             }
         }
 
-        // Buscar columna izquierda no-white
-        outerLeft: for (let x = 0; x < img.width; x++) {
-            for (let y = 0; y < img.height; y++) {
-                const i = (y * img.width + x) * 4;
-                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+        outerLeft: for (let x = 0; x < w; x++) {
+            for (let y = 0; y < h; y++) {
+                const i = (y * w + x) * 4;
+                if (!isBlankPixel(i)) {
                     left = x;
                     break outerLeft;
                 }
             }
         }
 
-        // Buscar columna derecha no-white
-        outerRight: for (let x = img.width - 1; x >= 0; x--) {
-            for (let y = 0; y < img.height; y++) {
-                const i = (y * img.width + x) * 4;
-                if (data[i] < whiteThreshold || data[i + 1] < whiteThreshold || data[i + 2] < whiteThreshold) {
+        outerRight: for (let x = w - 1; x >= 0; x--) {
+            for (let y = 0; y < h; y++) {
+                const i = (y * w + x) * 4;
+                if (!isBlankPixel(i)) {
                     right = x;
                     break outerRight;
                 }
             }
         }
 
-        if (right <= left || bottom <= top) return { x: 0, y: 0, width: img.width, height: img.height };
+        if (right <= left || bottom <= top) return img;
 
-        // Añadir un pequeño margen de seguridad (5px) para evitar cortar de muy cerca
-        const padding = 5;
-        return {
-            x: Math.max(0, left - padding),
-            y: Math.max(0, top - padding),
-            width: Math.min(img.width, right - left + 2 * padding),
-            height: Math.min(img.height, bottom - top + 2 * padding)
-        };
+        const cropW = right - left + 1;
+        const cropH = bottom - top + 1;
+
+        if (left <= 2 && top <= 2 && (w - cropW) <= 4 && (h - cropH) <= 4) {
+            return img;
+        }
+
+        const cropCanvas = document.createElement('canvas');
+        cropCanvas.width = cropW;
+        cropCanvas.height = cropH;
+        const cropCtx = cropCanvas.getContext('2d');
+        cropCtx.drawImage(img, left, top, cropW, cropH, 0, 0, cropW, cropH);
+
+        const croppedImg = await canvasToImage(cropCanvas);
+        return croppedImg || img;
+    }
+
+    async function preprocessUploadedImage(img, whiteThreshold = 238) {
+        if (!img) return { img: null, dataURL: '' };
+        let cleaned = await cleanAndCropWhiteMargins(img, whiteThreshold);
+        if (window.IMAGE_NORMALIZER && typeof window.IMAGE_NORMALIZER.normalizeImage === 'function') {
+            try {
+                const normalized = await window.IMAGE_NORMALIZER.normalizeImage(cleaned);
+                if (normalized) cleaned = normalized;
+            } catch (e) {
+                console.warn('Normalización omitida:', e);
+            }
+        }
+        const dataURL = cleaned.src || (cleaned.toDataURL ? cleaned.toDataURL('image/png') : '');
+        return { img: cleaned, dataURL };
+    }
+
+    function autoCropWhiteMargins(img) {
+        return { x: 0, y: 0, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height };
     }
 
     const initSearchSlotsBtn = document.getElementById('initSearchSlotsBtn');
@@ -614,7 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <input type="text" class="mosaic-answer-field" data-idx="${index}" placeholder="Ej. Thor / Película" value="${answerValue}">
                     </div>
                     <div class="mosaic-row-actions">
-                        <button type="button" class="btn-mosaic-search" data-idx="${index}" title="Buscar portada en línea">🔍 Buscar</button>
+                        <button type="button" class="btn-mosaic-clean" data-idx="${index}" ${!imageData.img ? 'disabled' : ''} title="Limpiar y recortar márgenes blancos restantes">🧹 Limpiar bordes</button>
                         <button type="button" class="btn-mosaic-reencuadrar" data-idx="${index}" ${!imageData.img ? 'disabled' : ''} title="Cambiar encuadre central">🎯 Re-encuadrar</button>
                         <button type="button" class="btn-mosaic-remove" data-idx="${index}" title="Eliminar foto">🗑️ Quitar</button>
                     </div>
@@ -665,12 +719,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Event Listeners para buscar portada
-        const searchBtns = bulkImagesPreview.querySelectorAll('.btn-mosaic-search');
-        searchBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
+        // Event Listeners para limpiar bordes manualmente
+        const cleanBtns = bulkImagesPreview.querySelectorAll('.btn-mosaic-clean');
+        cleanBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
                 const idx = parseInt(btn.dataset.idx);
-                openSearchModal(idx);
+                if (state.bulkImages[idx] && state.bulkImages[idx].img) {
+                    btn.disabled = true;
+                    btn.textContent = '⏳ Limpiando...';
+                    const { img: cleanedImg, dataURL: cleanedDataURL } = await preprocessUploadedImage(state.bulkImages[idx].img, 220);
+                    if (cleanedImg) {
+                        state.bulkImages[idx].img = cleanedImg;
+                        state.bulkImages[idx].dataURL = cleanedDataURL;
+                    }
+                    btn.textContent = '✓ Limpiado';
+                    renderBulkImagesPreview();
+                }
             });
         });
     }
@@ -741,45 +805,89 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // Botón Buscar en el modal
-    modalSearchBtn.addEventListener('click', () => {
-        const query = modalSearchInput.value.trim();
-        const selectedChip = document.querySelector('.cat-chip.active');
-        const source = selectedChip ? selectedChip.dataset.source : 'bgg';
+    // Estado de exclusion de URLs ya mostradas para paginar con "🔄 Otras opciones"
+    window.modalSeenUrls = [];
+    window.modalLastQuery = '';
+
+    function buscarPortadasMosaic(query, source, acumular) {
         if (!query) return;
+        if (!acumular || query !== window.modalLastQuery) {
+            window.modalSeenUrls = [];
+            window.modalLastQuery = query;
+        }
         modalSearchLoader.classList.remove('hidden');
         modalCandidatesGrid.classList.remove('hidden');
-        modalCandidatesGrid.innerHTML = '';
+        if (!acumular) {
+            modalCandidatesGrid.innerHTML = '';
+        }
         modalCropContainer.classList.add('hidden');
-        const searchUrl = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl)
-            ? window.AJ_CONFIG.apiUrl(`/api/search-images?query=${encodeURIComponent(query)}&source=${source}`)
-            : `/api/search-images?query=${encodeURIComponent(query)}&source=${source}`;
+        if (modalMoreWrap) modalMoreWrap.classList.add('hidden');
+
+        let searchUrl = `/api/search-images?query=${encodeURIComponent(query)}&source=${encodeURIComponent(source)}&limite=8`;
+        (window.modalSeenUrls || []).slice(-20).forEach(u => {
+            searchUrl += `&exclude=${encodeURIComponent(u)}`;
+        });
+        if (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) {
+            searchUrl = window.AJ_CONFIG.apiUrl(searchUrl);
+        }
+
         fetch(searchUrl)
             .then(res => res.json())
             .then(data => {
                 modalSearchLoader.classList.add('hidden');
                 renderSearchNotice(data && data.providers, source);
-                if (!data.ok || !data.results || data.results.length === 0) {
-                    modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">No se encontraron portadas para "${escapeHtmlMosaic(query)}".<br><span style="font-size:0.76rem;color:#64748b;">Fuentes: bgg=${escapeHtmlMosaic((data.providers || {}).bgg || '-')} · bing=${escapeHtmlMosaic((data.providers || {}).bing || '-')} · wikipedia=${escapeHtmlMosaic((data.providers || {}).wikipedia || '-')}</span></p>`;
+                const results = (data && data.results) || [];
+                if (!data.ok || results.length === 0) {
+                    if (!acumular || !window.modalSeenUrls.length) {
+                        modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">No se encontraron portadas para "${escapeHtmlMosaic(query)}".<br><span style="font-size:0.76rem;color:#64748b;">Puedes usar la opción manual de abajo para pegar la URL directa de la portada.</span></p>`;
+                    } else if (modalMoreInfo) {
+                        modalMoreInfo.textContent = 'No hay más opciones disponibles para este término.';
+                        if (modalMoreWrap) modalMoreWrap.classList.remove('hidden');
+                    }
                     return;
                 }
-                renderModalCandidates(data.results, source);
+                // Recordar URLs devueltas para no repetirlas al pedir mas opciones
+                results.forEach(r => {
+                    if (r.url && window.modalSeenUrls.indexOf(r.url) < 0) {
+                        window.modalSeenUrls.push(r.url);
+                    }
+                });
+                renderModalCandidates(results, source, acumular);
+                // Mostrar boton de paginacion si el servidor tiene mas
+                if (modalMoreWrap) {
+                    modalMoreWrap.classList.toggle('hidden', !data.has_more && results.length < 8);
+                    if (modalMoreInfo) {
+                        modalMoreInfo.textContent = `Mostrando ${window.modalSeenUrls.length} de ${data.total_candidates || results.length} candidatos`;
+                    }
+                }
             })
             .catch(err => {
                 modalSearchLoader.classList.add('hidden');
                 console.error('Error en búsqueda:', err);
-                modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">Error al buscar. Intenta de nuevo.</p>`;
+                if (!acumular) {
+                    modalCandidatesGrid.innerHTML = `<p style="margin:0;color:#94a3b8;">Error de conexión. Intenta de nuevo o pega la URL abajo.</p>`;
+                }
             });
+    }
+
+    // Botón Buscar en el modal
+    modalSearchBtn.addEventListener('click', () => {
+        const query = modalSearchInput.value.trim();
+        const selectedChip = document.querySelector('.cat-chip.active');
+        const source = selectedChip ? selectedChip.dataset.source : 'bgg';
+        buscarPortadasMosaic(query, source, false);
     });
 
     function renderSearchNotice(providers, source) {
         if (!modalSearchNotice) return;
         const prov = providers || {};
         let msg = '';
-        if (source === 'bgg' && prov.bgg && prov.bgg !== 'ok') {
-            msg = `⚠️ BoardGameGeek no respondió (${prov.bgg}). Mostrando portadas aproximadas de Bing/Wikipedia: verifica el título antes de confirmar.`;
+        // Solo avisar si hubo un error REAL en una fuente que DEBIÓ responder.
+        // "skipped" o "skipped:no_token" es el comportamiento normal y no se alerta.
+        if (source === 'bgg' && prov.bgg && String(prov.bgg).indexOf('error') === 0) {
+            msg = `⚠️ BoardGameGeek falló (${prov.bgg}). Mostrando candidatos de Wikipedia/Bing.`;
         } else if (prov.bing && String(prov.bing).indexOf('error') === 0) {
-            msg = `ℹ️ Bing no disponible (${prov.bing}); se usó Wikipedia como fuente aproximada.`;
+            msg = `ℹ️ Bing no disponible (${prov.bing}); se usaron Wikipedia y Commons.`;
         }
         if (msg) {
             modalSearchNotice.textContent = msg;
@@ -838,9 +946,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Clic en miniatura de candidato
-    function renderModalCandidates(results, source) {
-        let html = '';
-        results.forEach((item, i) => {
+    function mostrarPreviewPortada(item) {
+        modalCropContainer.classList.remove('hidden');
+        modalCandidatesGrid.classList.add('hidden');
+        if (modalMoreWrap) modalMoreWrap.classList.add('hidden');
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            const canvas = modalCropCanvas;
+            const ctx = canvas.getContext('2d');
+            const maxDim = 420;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+        };
+        const proxyPath = '/api/proxy-image?url=' + encodeURIComponent(item.url);
+        img.src = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) ? window.AJ_CONFIG.apiUrl(proxyPath) : proxyPath;
+        window.modalCurrentItem = item;
+    }
+
+    // Clic en miniatura de candidato
+    function renderModalCandidates(results, source, acumular) {
+        let html = acumular ? modalCandidatesGrid.innerHTML : '';
+        const offsetIndex = acumular ? modalCandidatesGrid.querySelectorAll('.candidate-card').length : 0;
+        results.forEach((item, idx) => {
+            const i = offsetIndex + idx;
             const safeTitle = escapeHtmlMosaic(item.title || 'Sin título');
             html += `
                 <div class="candidate-card" data-index="${i}" data-url="${item.url}" data-thumb="${item.thumbnail}" data-title="${safeTitle}" data-source="${item.source}">
@@ -850,47 +993,17 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         });
         modalCandidatesGrid.innerHTML = html;
+        // Guardar referencia global ampliada
+        window.modalCurrentResults = (window.modalCurrentResults && acumular) ? window.modalCurrentResults.concat(results) : results;
 
         // Event listeners para cada candidato
         document.querySelectorAll('.candidate-card').forEach(card => {
             card.addEventListener('click', () => {
                 const idx = parseInt(card.dataset.index);
-                const item = results[idx];
+                const item = (window.modalCurrentResults || [])[idx] || results[idx];
                 if (!item) return;
-
-                // Mostrar preview en canvas
-                modalCropContainer.classList.remove('hidden');
-                modalCandidatesGrid.classList.add('hidden');
-
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    const canvas = modalCropCanvas;
-                    const ctx = canvas.getContext('2d');
-                    const maxDim = 420;
-                    let w = img.naturalWidth || img.width;
-                    let h = img.naturalHeight || img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w >= h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    ctx.clearRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                };
-                const proxyPath = '/api/proxy-image?url=' + encodeURIComponent(item.url);
-                img.src = (window.AJ_CONFIG && window.AJ_CONFIG.apiUrl) ? window.AJ_CONFIG.apiUrl(proxyPath) : proxyPath;
-
-                // Guardar referencia para auto-crop posterior
-                window.modalCurrentItem = item;
-                window.modalCurrentResults = results;
                 window.modalCurrentSource = source;
+                mostrarPreviewPortada(item);
             });
         });
     }
@@ -948,6 +1061,43 @@ document.addEventListener('DOMContentLoaded', () => {
         modalCropContainer.classList.add('hidden');
         modalCandidatesGrid.classList.remove('hidden');
     });
+
+    // 🔄 Otras opciones: excluye lo ya mostrado y pide los siguientes candidatos
+    if (modalMoreBtn) {
+        modalMoreBtn.addEventListener('click', () => {
+            const query = modalSearchInput.value.trim();
+            const selectedChip = document.querySelector('.cat-chip.active');
+            const source = selectedChip ? selectedChip.dataset.source : 'bgg';
+            if (!query) return;
+            buscarPortadasMosaic(query, source, true);
+        });
+    }
+
+    // ⬇️ Salida manual: cargar la portada pegando su URL
+    if (modalManualBtn) {
+        modalManualBtn.addEventListener('click', () => {
+            const url = (modalManualUrl ? modalManualUrl.value : '').trim();
+            if (!/^https?:\/\//i.test(url)) {
+                if (modalSearchNotice) {
+                    modalSearchNotice.textContent = '⚠️ Escribe una URL de imagen que empiece por http:// o https://';
+                    modalSearchNotice.classList.remove('hidden');
+                }
+                return;
+            }
+            const item = {
+                title: modalSearchInput.value.trim() || 'Portada manual',
+                url: url,
+                thumbnail: url,
+                source: 'manual'
+            };
+            window.modalCurrentItem = item;
+            if (modalSearchNotice) {
+                modalSearchNotice.textContent = 'ℹ️ Portada cargada manualmente: verifica que sea la caja correcta antes de confirmar.';
+                modalSearchNotice.classList.remove('hidden');
+            }
+            mostrarPreviewPortada(item);
+        });
+    }
 
     // ── 9. MANEJADOR PRINCIPAL DE GENERACIÓN ─────────────────────────────────
     async function handleGenerate() {
