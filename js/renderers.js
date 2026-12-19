@@ -2337,6 +2337,16 @@ const GAMES_CATALOG = [
     badge: 'IDEAS',
     desc: 'Elige una palabra secreta y represéntala con 5 imágenes indirectas para que el grupo descubra el concepto.',
     url: 'juegos/conceptox5bg/index.html'
+  },
+  {
+    id: 'crucigramabg',
+    title: 'CrucigramaBG',
+    tagline: 'Crucigramas Personalizados',
+    icon: '🧩',
+    color: '#8b5cf6',
+    badge: 'NUEVO',
+    desc: 'Crea crucigramas y genera automáticamente el set de 6 tarjetas oficiales con pistas progresivas.',
+    url: 'juegos/crucigramabg/index.html'
   }
 ];
 
