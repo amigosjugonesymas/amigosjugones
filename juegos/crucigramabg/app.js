@@ -450,20 +450,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // Generar plantilla para Instagram (estilo MosaicoJugón: no repite pistas, invita a anotar respuestas con nick)
+            // Generar plantilla para Instagram (estilo MosaicoJugón: una línea numerada por palabra para anotar respuesta + nick)
             if (instagramTemplateBox) {
-                const creatorStr = options.creatorName && options.creatorName.trim()
-                    ? `${options.creatorName} (@${options.creatorIg || 'amigosjugonesymas'})`
-                    : `@${options.creatorIg || 'amigosjugonesymas'}`;
-                const categoryStr = options.category && options.category.trim()
-                    ? `\n🏷️ Categoría: ${options.category.toUpperCase()}`
+                const totalWords = (engineResult.placedWords || []).length;
+                const categoryUpper = (options.category && options.category.trim())
+                    ? options.category.trim().toUpperCase()
                     : '';
-                const templateText = `🧩 ¡NUEVO RETO DE CRUCIGRAMA BG! 🧩\n\n` +
-                    `Pon a prueba tu mente con este diseño creado por ${creatorStr}.${categoryStr}\n\n` +
-                    `💡 ¿Cómo responder?\n` +
-                    `Desliza las tarjetas para resolver el crucigrama. Anota tus respuestas con tu nick en los comentarios o envíasalas por DM.\n\n` +
-                    `👉 Niveles de ayuda: 1 letra → 2 letras → 3 letras → Solución completa.\n\n` +
-                    `#CrucigramaBG #AmigosJugones #RetoMental #JuegosDeMesa`;
+                let templateText = `🧩 ¡NUEVO RETO DE CRUCIGRAMA BG! 🧩\n`;
+                if (categoryUpper) templateText += `${categoryUpper}\n`;
+                templateText += `\n`;
+                for (let i = 1; i <= totalWords; i++) {
+                    templateText += `${i}:\n`;
+                }
+                templateText += `\n💡 ¿Cómo responder?\n\n` +
+                    `Revisa las pistas y en cada numero debes agregar la palabra que crees que es y tu nick. Copia y pega este mensaje y agrega tu respuesta.`;
                 instagramTemplateBox.value = templateText;
             }
 
