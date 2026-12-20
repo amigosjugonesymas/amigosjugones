@@ -271,8 +271,8 @@
 
         const fontSize = isVertical ? 30 : 22;
         const badgeH = isVertical ? 62 : 46;
-        const qrTopY = footerY - 105;
-        const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
+        // Badge más abajo, cerca del footer (no en el medio)
+        const badgeY = footerY - badgeH - 25;
 
         ctx.save();
         ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
@@ -660,7 +660,8 @@
         // Espaciado tipo suite: categoría badge debajo del header
         const categoryBadgeH = isVertical ? 50 : 38;
         const categoryBadgeY = headerH + (isVertical ? 20 : 12);
-        const topBoundary = categoryBadgeY + categoryBadgeH + 15;
+        // Más espacio entre categoría y grilla para que las casillas no pisen el badge
+        const topBoundary = categoryBadgeY + categoryBadgeH + (isVertical ? 35 : 25);
 
         const generatedCards = [];
 
@@ -699,9 +700,9 @@
             drawCreatorBadge(ctx, canvasW, footerY, creatorName, creatorIg, aspectRatio);
 
             // Área central para cuadrícula o pistas
-            const qrTopY = footerY - 105;
+            // Creator badge ahora está pegado al footer (footerY - badgeH - 25)
             const creatorBadgeH = isVertical ? 62 : 46;
-            const creatorBadgeY = qrTopY - creatorBadgeH - (isVertical ? 18 : 14);
+            const creatorBadgeY = footerY - creatorBadgeH - 25;
             const bottomBoundary = creatorBadgeY - 15;
 
             const maxGridW = canvasW - (isVertical ? 100 : 80);
