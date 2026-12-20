@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const boardElement = document.getElementById('crossword-board');
     const cluesAcross = document.getElementById('clues-across');
     const cluesDown = document.getElementById('clues-down');
-    const toggleBtn = document.getElementById('toggle-solution');
+    const toggleBtn = document.getElementById('toggleSolutionPreviewBtn');
 
     const wordForm = document.getElementById('crosswordForm');
     const wordInput = document.getElementById('wordInput');
@@ -34,12 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Estado en vivo del editor: lista de { id, answer, clue }
-    let currentRaw = (data.rawWords || []).map((w) => ({
-        id: w.id,
-        answer: w.answer,
-        clue: w.clue
-    }));
+    // Estado en vivo del editor: el juego nace limpio, sin datos de ejemplo.
+    let currentRaw = [];
 
     const MAX_WORDS = 40;
 
@@ -58,9 +54,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderWordList() {
+        const counterBadge = document.getElementById('wordsCounterBadge');
+        if (counterBadge) {
+            counterBadge.textContent = currentRaw.length + (currentRaw.length === 1 ? ' palabra' : ' palabras');
+        }
         if (!wordList) return;
         if (!currentRaw.length) {
-            wordList.innerHTML = '<li class="word-chip-item word-chip-empty"><em>Sin palabras. Agrega la primera arriba.</em></li>';
+            wordList.innerHTML = '<li class="word-chip-item word-chip-empty"><em>Sin palabras todavía. Escribe la primera arriba o usa "Palabras de Ejemplo".</em></li>';
             return;
         }
         wordList.innerHTML = currentRaw.map((w, index) => {
@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 answer: w.answer,
                 clue: w.clue
             }));
-            setHint('Restauradas las 10 palabras de ejemplo.', false);
+            setHint('Cargadas las palabras de ejemplo de la demo.', false);
             renderAll();
         });
     }
@@ -271,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Integración de generación de tarjetas y nombres protegidos
     const generateBtn = document.getElementById('generateBtn');
     const regenerateBtn = document.getElementById('regenerateBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
     const previewSection = document.getElementById('previewSection');
@@ -461,6 +462,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 instagramTemplateBox.value = templateText;
             }
 
+            if (regenerateBtn) {
+                regenerateBtn.classList.remove('hidden');
+                regenerateBtn.disabled = false;
+            }
+
             if (previewSection) {
                 previewSection.style.display = 'block';
                 previewSection.classList.remove('hidden');
@@ -501,6 +507,40 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 executeGeneration();
             }
+        });
+    }
+
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', () => {
+            const tieneDatos = currentRaw.length > 0 ||
+                (creatorNameInput && creatorNameInput.value.trim()) ||
+                (creatorIgInput && creatorIgInput.value.trim()) ||
+                (challengeTitleInput && challengeTitleInput.value.trim()) ||
+                generatedCardsCache.length > 0;
+            if (tieneDatos && !confirm('¿Borrar las palabras, los datos del creador y las tarjetas generadas?')) {
+                return;
+            }
+            currentRaw = [];
+            generatedCardsCache = [];
+            if (creatorNameInput) creatorNameInput.value = '';
+            if (creatorIgInput) creatorIgInput.value = '';
+            if (challengeTitleInput) challengeTitleInput.value = '';
+            if (wordInput) wordInput.value = '';
+            if (clueInput) clueInput.value = '';
+            if (cardsGrid) cardsGrid.innerHTML = '';
+            if (instagramTemplateBox) instagramTemplateBox.value = '';
+            if (regenerateBtn) regenerateBtn.classList.add('hidden');
+            if (previewSection) {
+                previewSection.classList.add('hidden');
+                previewSection.style.display = 'none';
+            }
+            if (resultsSection) {
+                resultsSection.classList.add('hidden');
+                resultsSection.style.display = 'none';
+            }
+            setHint('Todo limpio. Escribe tus palabras para crear un crucigrama desde cero.', false);
+            renderAll();
+            if (wordInput) wordInput.focus();
         });
     }
 

@@ -118,8 +118,7 @@
                                     <span class="label-required">*</span>
                                 </label>
                                 <input type="text" id="challengeTitleInput" class="form-control"
-                                    placeholder="Ej. Crucigrama de Juegos de Mesa" value="Crucigrama Jugón"
-                                    maxlength="80" required>
+                                    placeholder="Ej. Crucigrama de Juegos de Mesa" maxlength="80" required>
                             </div>
 
                             <div class="form-group flex-1">
@@ -153,7 +152,7 @@
                         <div class="editor-subpanel">
                             <div class="editor-header-bar">
                                 <h3>📝 Palabras y Pistas del Desafío</h3>
-                                <span class="badge-counter" id="wordsCounterBadge">10 palabras</span>
+                                <span class="badge-counter" id="wordsCounterBadge">0 palabras</span>
                             </div>
 
                             <div class="word-inputs-row">
@@ -183,20 +182,30 @@
 
                             <div class="editor-actions-row">
                                 <button type="button" id="resetWordsBtn" class="btn-ghost"
-                                    title="Restaurar lista de palabras de ejemplo">
-                                    <span>🔄 Restaurar Ejemplo</span>
+                                    title="Cargar las 10 palabras de ejemplo">
+                                    <span>🎲 Usar Palabras de Ejemplo</span>
                                 </button>
-                                <button type="button" id="clearWordsBtn" class="btn-ghost" title="Vaciar toda la lista">
-                                    <span>🗑️ Vaciar Todas</span>
+                                <button type="button" id="clearWordsBtn" class="btn-ghost"
+                                    title="Vaciar solo la lista de palabras">
+                                    <span>🧹 Vaciar Palabras</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Botón Principal de Generación -->
-                        <div class="action-buttons-row">
+                        <!-- Bloque de Acciones (mismo orden que MosaicoBG / Concepto x5) -->
+                        <div class="form-actions">
                             <button type="button" id="generateBtn" class="btn-primary btn-generate-big">
                                 <span>⚡ GENERAR 6 TARJETAS OFICIALES</span>
                             </button>
+                            <div class="form-actions-secondary">
+                                <button type="button" id="regenerateBtn" class="btn-secondary hidden">
+                                    <span>🔄 Re-generar Variación</span>
+                                </button>
+                                <button type="button" id="clearAllBtn" class="btn-secondary btn-danger-ghost"
+                                    title="Borrar palabras, datos del creador y tarjetas">
+                                    <span>🗑️ Limpiar Todo</span>
+                                </button>
+                            </div>
                         </div>
 
                     </form>
@@ -220,6 +229,7 @@
                             </button>
                         </div>
                     </div>
+                    <p id="status-message" class="status-message" aria-live="polite"></p>
                     <div class="game-layout">
                         <div class="board-container">
                             <div id="crossword-board" class="crossword-board" role="grid"
@@ -250,9 +260,6 @@
                             una vez.</p>
                     </div>
                     <div class="header-action-group">
-                        <button type="button" id="regenerateBtn" class="btn-secondary">
-                            <span>🔄 Re-generar Variación</span>
-                        </button>
                         <button type="button" id="downloadAllBtn" class="btn-success">
                             <span>📥 Descargar las 6 Tarjetas (ZIP / PNG)</span>
                         </button>
