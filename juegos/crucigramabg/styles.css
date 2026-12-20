@@ -248,6 +248,12 @@ body {
     color: var(--text-secondary);
 }
 
+#crosswordForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .form-row {
     display: flex;
     gap: 18px;
