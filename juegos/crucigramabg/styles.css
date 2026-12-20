@@ -471,6 +471,7 @@ body {
     font-size: 0.95rem;
     text-transform: uppercase;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .word-chip-clue {
