@@ -60,16 +60,22 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderWordList() {
         if (!wordList) return;
         if (!currentRaw.length) {
-            wordList.innerHTML = '<li class="word-item word-item-empty"><em>Sin palabras. Agrega la primera arriba.</em></li>';
+            wordList.innerHTML = '<li class="word-chip-item word-chip-empty"><em>Sin palabras. Agrega la primera arriba.</em></li>';
             return;
         }
         wordList.innerHTML = currentRaw.map((w, index) => {
             const normalized = data.normalizeAnswer(w.answer);
-            return '<li class="word-item">' +
-                '<span class="word-item-text"><strong>' + escapeHtml(normalized || w.answer) +
-                '</strong> <span class="word-item-clue">' + escapeHtml(w.clue || '(sin pista)') + '</span></span>' +
-                '<button type="button" class="word-remove" data-index="' + index +
-                '" aria-label="Quitar ' + escapeHtml(normalized || w.answer) + '">&times;</button>' +
+            const label = normalized || w.answer || '—';
+            const clue = (w.clue || '').trim() || '(sin pista)';
+            return '<li class="word-chip-item">' +
+                '<span class="word-chip-badge">Pista ' + (index + 1) + '</span>' +
+                '<span class="word-chip-info">' +
+                '<span class="word-chip-term">' + escapeHtml(label) + '</span>' +
+                '<span class="word-chip-clue">' + escapeHtml(clue) + '</span>' +
+                '</span>' +
+                '<span class="word-chip-len">' + (normalized ? normalized.length : 0) + '</span>' +
+                '<button type="button" class="btn-remove-chip word-remove" data-index="' + index +
+                '" aria-label="Quitar ' + escapeHtml(label) + '" title="Quitar palabra">🗑️</button>' +
                 '</li>';
         }).join('');
     }
@@ -114,18 +120,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const across = result.cluesAcross || [];
         const down = result.cluesDown || [];
 
-        if (cluesAcross) {
-            cluesAcross.innerHTML = across.length
-                ? across.map((c) => '<li><strong>' + c.number + '.</strong> ' +
-                    escapeHtml(c.clue || '(sin pista)') + ' <em>(' + c.answer.length + ')</em></li>').join('')
-                : '<li><em>Sin pistas horizontales</em></li>';
-        }
-        if (cluesDown) {
-            cluesDown.innerHTML = down.length
-                ? down.map((c) => '<li><strong>' + c.number + '.</strong> ' +
-                    escapeHtml(c.clue || '(sin pista)') + ' <em>(' + c.answer.length + ')</em></li>').join('')
-                : '<li><em>Sin pistas verticales</em></li>';
-        }
+        const clueHtml = function (list, emptyLabel) {
+            if (!list.length) return '<li class="clue-row clue-row-empty"><em>' + emptyLabel + '</em></li>';
+            return list.map(function (c) {
+                const len = (c.answer || '').length;
+                return '<li class="clue-row">' +
+                    '<span class="clue-num">' + (c.number != null ? c.number : '•') + '</span>' +
+                    '<span class="clue-text">' + escapeHtml(c.clue || '(sin pista)') + '</span>' +
+                    '<span class="clue-len">' + len + '</span>' +
+                    '</li>';
+            }).join('');
+        };
+
+        if (cluesAcross) cluesAcross.innerHTML = clueHtml(across, 'Sin pistas horizontales');
+        if (cluesDown) cluesDown.innerHTML = clueHtml(down, 'Sin pistas verticales');
     }
 
     function renderStatus(result, warnings) {

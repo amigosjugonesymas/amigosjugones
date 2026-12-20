@@ -366,6 +366,151 @@
         ctx.restore();
     }
 
+    // ── Tarjeta 6 (rediseño): panel con insignias numeradas, estilo suite ─────
+    // Mismo lenguaje visual que mosaicobg / conceptox5bg: panel redondeado
+    // translúcido, borde dorado, título con glow y filas con badge por pista.
+    function renderCluesPanelCard(ctx, canvasW, canvasH, gridData, headerH, footerY) {
+        function getLines(text, maxWidth) {
+            const words = String(text || '').split(' ');
+            const lines = [];
+            let line = '';
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && line !== '') {
+                    lines.push(line.trim());
+                    line = words[i] + ' ';
+                } else {
+                    line = testLine;
+                }
+            }
+            if (line.trim() !== '') lines.push(line.trim());
+            return lines.length ? lines : [''];
+        }
+
+        const GOLD = '#ffd100';
+        const CYAN = '#00c2a8';
+        const LINE_H = 19;
+
+        const panelX = 26;
+        const panelY = headerH + 22;
+        const panelW = canvasW - (panelX * 2);
+        const panelH = footerY - panelY - 22;
+        const innerPad = 22;
+        const colGap = 18;
+        const colW = (panelW - (innerPad * 2) - colGap) / 2;
+        const bottomLimit = panelY + panelH - 18;
+
+        ctx.save();
+        ctx.textBaseline = 'alphabetic';
+
+        // Panel base
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        drawRoundRect(ctx, panelX, panelY, panelW, panelH, 14);
+        ctx.fillStyle = 'rgba(25, 15, 48, 0.92)';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        drawRoundRect(ctx, panelX, panelY, panelW, panelH, 14);
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.38)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Título con glow
+        ctx.textAlign = 'center';
+        ctx.font = '900 26px "Outfit", sans-serif';
+        ctx.fillStyle = GOLD;
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.55)';
+        ctx.shadowBlur = 8;
+        ctx.fillText('📋 PISTAS DEL CRUCIGRAMA', canvasW / 2, panelY + 44);
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(panelX + innerPad, panelY + 62);
+        ctx.lineTo(panelX + panelW - innerPad, panelY + 62);
+        ctx.stroke();
+
+        const columns = [
+            { x: panelX + innerPad, label: '▶ HORIZONTALES', list: gridData.cluesAcross || [] },
+            { x: panelX + innerPad + colW + colGap, label: '▶ VERTICALES', list: gridData.cluesDown || [] }
+        ];
+
+        for (const col of columns) {
+            ctx.textAlign = 'left';
+            ctx.font = '900 18px "Outfit", sans-serif';
+            ctx.fillStyle = CYAN;
+            ctx.fillText(col.label, col.x, panelY + 92);
+
+            ctx.strokeStyle = 'rgba(0, 194, 168, 0.28)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(col.x, panelY + 102);
+            ctx.lineTo(col.x + colW, panelY + 102);
+            ctx.stroke();
+
+            if (!col.list.length) {
+                ctx.font = '600 14px "Outfit", sans-serif';
+                ctx.fillStyle = '#64748b';
+                ctx.fillText('Sin pistas en esta dirección', col.x, panelY + 128);
+                continue;
+            }
+
+            const textX = col.x + 46;
+            const textW = colW - 52;
+            let y = panelY + 126;
+            let idx = 0;
+
+            for (const clue of col.list) {
+                ctx.font = '600 15px "Outfit", sans-serif';
+                const lines = getLines(clue.clue || '(sin pista)', textW);
+                const rowH = Math.max(24, lines.length * LINE_H);
+
+                if (y + rowH > bottomLimit) {
+                    ctx.font = 'italic 600 14px "Outfit", sans-serif';
+                    ctx.fillStyle = GOLD;
+                    ctx.fillText('… más pistas en la publicación completa', col.x, y + 14);
+                    break;
+                }
+
+                // Banda alternada para legibilidad
+                if (idx % 2 === 0) {
+                    drawRoundRect(ctx, col.x, y - 16, colW, rowH + 12, 8);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+                    ctx.fill();
+                }
+
+                // Insignia numerada
+                drawRoundRect(ctx, col.x + 8, y - 15, 30, 22, 6);
+                ctx.fillStyle = GOLD;
+                ctx.fill();
+                ctx.textAlign = 'center';
+                ctx.font = '900 12px "Outfit", sans-serif';
+                ctx.fillStyle = '#0a0614';
+                ctx.fillText(String(clue.number != null ? clue.number : '•'), col.x + 23, y + 1);
+                ctx.textAlign = 'left';
+
+                // Texto de la pista
+                ctx.font = '600 15px "Outfit", sans-serif';
+                ctx.fillStyle = '#e6edf7';
+                let lineY = y;
+                for (const ln of lines) {
+                    ctx.fillText(ln, textX, lineY);
+                    lineY += LINE_H;
+                }
+
+                y = y - 16 + rowH + 14;
+                idx++;
+            }
+        }
+
+        ctx.restore();
+    }
+
     // ── Función Principal Generadora de las 6 Tarjetas ────────────────────────
     async function generateAllCards(engineResult, options = {}) {
         const {
@@ -424,7 +569,7 @@
             const availableW = canvasW - 80;
 
             if (cfg.type === 'pistas') {
-                renderCluesCardCanvas(ctx, canvasW, canvasH, engineResult, headerH, footerY, title);
+                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY);
             } else {
                 // Subtítulo de tarjeta
                 ctx.font = `bold ${isVertical ? 24 : 20}px "Outfit", sans-serif`;

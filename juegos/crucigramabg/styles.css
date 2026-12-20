@@ -498,6 +498,68 @@ body {
     background: rgba(239, 68, 68, 0.15);
 }
 
+/* Insignia "Pista N" — mismo lenguaje visual que mosaicobg / conceptox5bg */
+.word-chip-badge {
+    flex-shrink: 0;
+    background: rgba(255, 209, 0, 0.13);
+    border: 1px solid var(--border-gold);
+    color: var(--accent-gold);
+    font-weight: 900;
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    box-shadow: 0 0 14px rgba(255, 209, 0, 0.14);
+}
+
+/* Contador de letras de la respuesta */
+.word-chip-len {
+    flex-shrink: 0;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 194, 168, 0.14);
+    border: 1px solid var(--border-neon);
+    color: var(--accent-cyan);
+    font-weight: 900;
+    font-size: 0.76rem;
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Estado vacío de la lista */
+.word-chip-item.word-chip-empty {
+    justify-content: center;
+    border-style: dashed;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+    .word-chip-item {
+        padding: 9px 10px;
+        gap: 8px;
+    }
+
+    .word-chip-badge {
+        font-size: 0.62rem;
+        padding: 3px 8px;
+    }
+
+    .word-chip-term {
+        font-size: 0.86rem;
+    }
+
+    .word-chip-clue {
+        display: none;
+    }
+}
+
 .editor-actions-row {
     display: flex;
     justify-content: flex-end;
@@ -754,12 +816,73 @@ body.hide-solution .cell-letter {
     gap: 6px;
     max-height: 240px;
     overflow-y: auto;
+    padding-right: 4px;
 }
 
 .clues-list li {
     font-size: 0.86rem;
     line-height: 1.4;
     color: var(--text-secondary);
+}
+
+/* Filas de pista con insignia numerada (estilo suite) */
+.clue-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    transition: var(--transition);
+}
+
+.clue-row:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border-gold);
+}
+
+.clue-num {
+    flex-shrink: 0;
+    min-width: 26px;
+    height: 22px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-gold);
+    color: var(--text-dark);
+    font-weight: 900;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(255, 209, 0, 0.28);
+    font-variant-numeric: tabular-nums;
+}
+
+.clue-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+}
+
+.clue-len {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(0, 194, 168, 0.12);
+    border: 1px solid var(--border-neon);
+    border-radius: var(--radius-full);
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.clue-row-empty {
+    justify-content: center;
+    border-style: dashed;
+    color: var(--text-muted);
 }
 
 /* ── Sección de Resultados (6 Tarjetas) ── */
