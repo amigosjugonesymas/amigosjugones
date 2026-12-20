@@ -219,32 +219,40 @@
         // Recopilar celdas activas por palabra para los modos reto (1, 2, 3)
         const wordRevealedCells = new Map();
         if (mode === 'reto1' || mode === 'reto2' || mode === 'reto3') {
-            const words = gridData.words || [];
+            const words = gridData.placedWords || [];
             // Desplazamiento de índice según el modo para elegir letras distintas
             const offsetIndex = mode === 'reto1' ? 0 : (mode === 'reto2' ? 1 : 2);
             words.forEach((w, wIdx) => {
-                const wordStr = (w.word || '').toUpperCase();
+                const wordStr = String(w.normalizedAnswer || '').toUpperCase();
                 const len = wordStr.length;
                 if (len === 0) return;
                 const targetIdx = (wIdx + offsetIndex) % len;
 
                 // Encontrar las coordenadas de la letra targetIdx de esta palabra
-                let currR = w.r;
-                let currC = w.c;
+                let currR = w.row;
+                let currC = w.col;
                 for (let i = 0; i < len; i++) {
                     if (i === targetIdx) {
                         const key = `${currR},${currC}`;
                         wordRevealedCells.set(key, wordStr[targetIdx]);
                         break;
                     }
-                    if (w.dir === 'H') currC++;
+                    if (w.direction === 'across') currC++;
                     else currR++;
                 }
             });
         }
 
-        // Mapeo de números de celdas (si engine provee numbers o se calcula)
-        const cellNumbers = gridData.numbers || {};
+        // Mapeo de números de celdas (el engine los guarda en cada celda activa)
+        const cellNumbers = {};
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = grid[r][c];
+                if (cell && cell.isActive && cell.number != null) {
+                    cellNumbers[`${r},${c}`] = cell.number;
+                }
+            }
+        }
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
@@ -253,7 +261,7 @@
                 const y = offsetY + r * cellSize;
 
                 ctx.save();
-                if (cell === null || cell === '' || cell === ' ') {
+                if (!cell || !cell.isActive) {
                     // Celda vacía / inactiva
                     ctx.fillStyle = 'rgba(20, 10, 35, 0.4)';
                     drawRoundRect(ctx, x + 2, y + 2, cellSize - 4, cellSize - 4, 6);
@@ -281,7 +289,7 @@
                     // Contenido de la celda según el modo
                     let letterToShow = '';
                     if (mode === 'resuelto') {
-                        letterToShow = String(cell).toUpperCase();
+                        letterToShow = String(cell.letter || '').toUpperCase();
                     } else if (mode === 'reto1' || mode === 'reto2' || mode === 'reto3') {
                         if (wordRevealedCells.has(cellKey)) {
                             letterToShow = wordRevealedCells.get(cellKey);
@@ -315,8 +323,8 @@
         const leftX1 = 40;
         const leftX2 = canvasW / 2 + 10;
 
-        const horizontales = gridData.horizontales || [];
-        const verticales = gridData.verticales || [];
+        const horizontales = gridData.cluesAcross || [];
+        const verticales = gridData.cluesDown || [];
 
         // Columna Izquierda: Horizontales
         ctx.font = 'bold 22px "Outfit", sans-serif';
@@ -329,7 +337,7 @@
         ctx.fillStyle = '#ffffff';
 
         horizontales.forEach(h => {
-            const text = `${h.num}. ${h.clue}`;
+            const text = `${h.number != null ? h.number : '•'}. ${h.clue}`;
             currentY1 = wrapText(ctx, text, leftX1, currentY1, colW - 10, 22) + 10;
         });
 
@@ -343,7 +351,7 @@
         ctx.fillStyle = '#ffffff';
 
         verticales.forEach(v => {
-            const text = `${v.num}. ${v.clue}`;
+            const text = `${v.number != null ? v.number : '•'}. ${v.clue}`;
             currentY2 = wrapText(ctx, text, leftX2, currentY2, colW - 10, 22) + 10;
         });
 

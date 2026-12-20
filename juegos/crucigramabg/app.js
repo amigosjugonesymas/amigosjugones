@@ -268,47 +268,100 @@ document.addEventListener('DOMContentLoaded', () => {
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     const creatorNameInput = document.getElementById('creatorNameInput');
     const creatorIgInput = document.getElementById('creatorIgInput');
-    const crosswordTitleInput = document.getElementById('crosswordTitleInput');
+    const challengeTitleInput = document.getElementById('challengeTitleInput');
     const copyTemplateBtn = document.getElementById('copyTemplateBtn');
-    const instagramTemplateBox = document.getElementById('instagramTemplateBox');
+    const instagramTemplateBox = document.getElementById('instagramTemplate');
 
     const protectedModal = document.getElementById('protectedNameModal');
     const protectedPassInput = document.getElementById('protectedPassInput');
     const protectedSubmitBtn = document.getElementById('protectedConfirmBtn');
     const protectedCancelBtn = document.getElementById('protectedCancelBtn');
+    const protectedPassError = document.getElementById('protectedPassError');
+    const protectedNameDetected = document.getElementById('protectedNameDetected');
 
     const PROTECTED_NAMES = ['amigosjugonesymas', 'amigosjugones', 'black', 'jessy'];
     const PROTECTED_PASS = 'admin123';
     let pendingGenerationCallback = null;
 
-    function checkProtectedNames() {
-        const nameVal = (creatorNameInput ? creatorNameInput.value : '').toLowerCase().trim();
-        const igVal = (creatorIgInput ? creatorIgInput.value : '').toLowerCase().trim().replace('@', '');
+    function normalizeForProtection(str) {
+        return String(str || '')
+            .toLowerCase()
+            .trim()
+            .replace(/^@+/, '')
+            .replace(/[\s_\-\.]/g, '');
+    }
 
-        const isProtected = PROTECTED_NAMES.some(p => nameVal.includes(p) || igVal.includes(p));
-        return isProtected;
+    function getProtectedDetectedName() {
+        const nameVal = (creatorNameInput ? creatorNameInput.value : '').trim();
+        const igVal = (creatorIgInput ? creatorIgInput.value : '').trim().replace(/^@/, '');
+        const lowerName = normalizeForProtection(nameVal);
+        const lowerIg = normalizeForProtection(igVal);
+        if (!lowerName && !lowerIg) return null;
+
+        const match = PROTECTED_NAMES.find(p => {
+            const target = normalizeForProtection(p);
+            return (target && lowerName.includes(target)) || (target && lowerIg.includes(target));
+        });
+        if (!match) return null;
+        return nameVal || ('@' + igVal);
+    }
+
+    function hideProtectedModal() {
+        if (!protectedModal) return;
+        protectedModal.style.display = 'none';
+        protectedModal.classList.add('hidden');
+        if (protectedPassInput) protectedPassInput.value = '';
+        if (protectedPassError) protectedPassError.classList.add('hidden');
+    }
+
+    function showProtectedModal(detectedName, callback) {
+        if (!protectedModal) return;
+        pendingGenerationCallback = callback;
+        if (protectedNameDetected) {
+            protectedNameDetected.textContent = detectedName || '@amigosjugones';
+        }
+        if (protectedPassError) protectedPassError.classList.add('hidden');
+        if (protectedPassInput) protectedPassInput.value = '';
+
+        protectedModal.style.display = 'flex';
+        protectedModal.classList.remove('hidden');
+        if (protectedPassInput) protectedPassInput.focus();
+    }
+
+    function verifyProtectedPass() {
+        const pass = protectedPassInput ? protectedPassInput.value.trim() : '';
+        if (pass === PROTECTED_PASS) {
+            hideProtectedModal();
+            if (typeof pendingGenerationCallback === 'function') {
+                pendingGenerationCallback();
+            }
+            pendingGenerationCallback = null;
+        } else {
+            if (protectedPassError) {
+                protectedPassError.classList.remove('hidden');
+            } else {
+                alert('Contraseña incorrecta para nombre protegido.');
+            }
+            if (protectedPassInput) protectedPassInput.focus();
+        }
     }
 
     if (protectedCancelBtn) {
         protectedCancelBtn.addEventListener('click', () => {
-            if (protectedModal) protectedModal.style.display = 'none';
+            hideProtectedModal();
             pendingGenerationCallback = null;
         });
     }
 
     if (protectedSubmitBtn) {
-        protectedSubmitBtn.addEventListener('click', () => {
-            const pass = protectedPassInput ? protectedPassInput.value.trim() : '';
-            if (pass === PROTECTED_PASS) {
-                if (protectedModal) protectedModal.style.display = 'none';
-                if (protectedPassInput) protectedPassInput.value = '';
-                if (typeof pendingGenerationCallback === 'function') {
-                    pendingGenerationCallback();
-                }
-                pendingGenerationCallback = null;
-            } else {
-                alert('Contraseña incorrecta para nombre protegido.');
-                if (protectedPassInput) protectedPassInput.focus();
+        protectedSubmitBtn.addEventListener('click', verifyProtectedPass);
+    }
+
+    if (protectedPassInput) {
+        protectedPassInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                verifyProtectedPass();
             }
         });
     }
@@ -345,8 +398,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const options = {
                 creatorName: creatorNameInput ? creatorNameInput.value.trim() || 'Comunidad' : 'Comunidad',
                 creatorIg: creatorIgInput ? creatorIgInput.value.trim() || '@amigosjugonesymas' : '@amigosjugonesymas',
-                title: crosswordTitleInput ? crosswordTitleInput.value.trim() || 'CRUCIGRAMA JUGÓN' : 'CRUCIGRAMA JUGÓN',
-                format: formatRadio ? formatRadio.value : '1:1'
+                title: challengeTitleInput ? challengeTitleInput.value.trim() || 'CRUCIGRAMA JUGÓN' : 'CRUCIGRAMA JUGÓN',
+                aspectRatio: formatRadio ? formatRadio.value : '1:1'
             };
 
             const cards = await window.CrucigramaBGCanvas.generateAllCards(engineResult, options);
@@ -416,12 +469,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (generateBtn) {
         generateBtn.addEventListener('click', () => {
-            if (checkProtectedNames()) {
-                pendingGenerationCallback = executeGeneration;
-                if (protectedModal) {
-                    protectedModal.style.display = 'flex';
-                    if (protectedPassInput) protectedPassInput.focus();
-                }
+            const detected = getProtectedDetectedName();
+            if (detected) {
+                showProtectedModal(detected, executeGeneration);
             } else {
                 executeGeneration();
             }
