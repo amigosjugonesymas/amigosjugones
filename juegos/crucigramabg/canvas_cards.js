@@ -462,6 +462,11 @@
 
             const textX = col.x + 46;
             const textW = colW - 52;
+            ctx.font = '600 15px "Outfit", sans-serif';
+            const altoTotal = col.list.reduce(function (acc, clue) {
+                return acc + Math.max(24, getLines(clue.clue || '(sin pista)', textW).length * LINE_H);
+            }, 0);
+            const separacion = Math.min(44, Math.max(14, Math.floor(((bottomLimit - (panelY + 126)) - altoTotal) / (col.list.length + 1))));
             let y = panelY + 126;
             let idx = 0;
 
@@ -503,7 +508,7 @@
                     lineY += LINE_H;
                 }
 
-                y = y + rowH + 18;
+                y = y + rowH + separacion;
                 idx++;
             }
         }
