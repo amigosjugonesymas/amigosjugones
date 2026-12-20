@@ -947,16 +947,17 @@ body.hide-solution .cell-letter {
 .results-section {
     display: flex;
     flex-direction: column;
-    gap: 30px;
-    padding-top: 1rem;
+    gap: 36px;
+    padding-top: 1.5rem;
 }
 
 .results-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 16px;
+    gap: 18px;
     flex-wrap: wrap;
+    margin-bottom: 12px;
 }
 
 .section-title {
