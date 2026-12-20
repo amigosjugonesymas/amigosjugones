@@ -262,6 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Integración de generación de tarjetas y nombres protegidos
     const generateBtn = document.getElementById('generateBtn');
+    const regenerateBtn = document.getElementById('regenerateBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
     const cardsGrid = document.getElementById('cardsGrid');
@@ -469,6 +470,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (generateBtn) {
         generateBtn.addEventListener('click', () => {
+            const detected = getProtectedDetectedName();
+            if (detected) {
+                showProtectedModal(detected, executeGeneration);
+            } else {
+                executeGeneration();
+            }
+        });
+    }
+
+    if (regenerateBtn) {
+        regenerateBtn.addEventListener('click', () => {
             const detected = getProtectedDetectedName();
             if (detected) {
                 showProtectedModal(detected, executeGeneration);
