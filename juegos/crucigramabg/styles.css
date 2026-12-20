@@ -561,7 +561,8 @@ body {
     }
 }
 
-.editor-actions-row {
+.editor-actions-row,
+.form-actions-helpers {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
@@ -584,13 +585,14 @@ body {
     flex-wrap: wrap;
 }
 
-.form-actions-secondary .btn-secondary {
-    flex: 1;
-    min-width: 180px;
+.form-actions-secondary #regenerateBtn {
+    flex: 1 1 240px;
 }
 
 .btn-danger-ghost {
     flex: 0 0 auto;
+    padding: 10px 16px;
+    white-space: nowrap;
     background: rgba(239, 68, 68, 0.14);
     border: 1px solid rgba(239, 68, 68, 0.42);
     color: #fca5a5;
@@ -600,6 +602,13 @@ body {
     background: rgba(239, 68, 68, 0.26);
     border-color: rgba(239, 68, 68, 0.7);
     color: #ffffff;
+}
+
+/* Ayudas del editor, alineadas al final del bloque de acciones */
+.form-actions-helpers {
+    align-items: center;
+    gap: 8px;
+    margin-top: -2px;
 }
 
 /* ── Botones ── */
@@ -1332,6 +1341,14 @@ body.hide-solution .cell-letter {
 
     .word-inputs-row {
         flex-direction: column;
+    }
+
+    .form-actions-secondary {
+        flex-direction: column;
+    }
+
+    .btn-danger-ghost {
+        width: 100%;
     }
 
     .cell {

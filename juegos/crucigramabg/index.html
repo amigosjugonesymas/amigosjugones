@@ -29,8 +29,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="styles.css">
+    <!-- CSS (version en query para forzar recarga tras el pulido visual) -->
+    <link rel="stylesheet" href="styles.css?v=20261220b">
 </head>
 
 <body>
@@ -180,19 +180,9 @@
                                 </ul>
                             </div>
 
-                            <div class="editor-actions-row">
-                                <button type="button" id="resetWordsBtn" class="btn-ghost"
-                                    title="Cargar las 10 palabras de ejemplo">
-                                    <span>🎲 Usar Palabras de Ejemplo</span>
-                                </button>
-                                <button type="button" id="clearWordsBtn" class="btn-ghost"
-                                    title="Vaciar solo la lista de palabras">
-                                    <span>🧹 Vaciar Palabras</span>
-                                </button>
-                            </div>
                         </div>
 
-                        <!-- Bloque de Acciones (mismo orden que MosaicoBG / Concepto x5) -->
+                        <!-- Bloque de Acciones (mismo orden y tamaños que MosaicoBG / Concepto x5) -->
                         <div class="form-actions">
                             <button type="button" id="generateBtn" class="btn-primary btn-generate-big">
                                 <span>⚡ GENERAR 6 TARJETAS OFICIALES</span>
@@ -205,6 +195,12 @@
                                     title="Borrar palabras, datos del creador y tarjetas">
                                     <span>🗑️ Limpiar Todo</span>
                                 </button>
+                            </div>
+                            <div class="form-actions-helpers">
+                                <button type="button" id="resetWordsBtn" class="btn-ghost"
+                                    title="Cargar las 10 palabras de ejemplo">🎲 Palabras de Ejemplo</button>
+                                <button type="button" id="clearWordsBtn" class="btn-ghost"
+                                    title="Vaciar solo la lista de palabras">🧹 Vaciar Palabras</button>
                             </div>
                         </div>
 
@@ -348,10 +344,10 @@
     <script src="assets/logoData.js"></script>
     <script src="assets/blackLogoData.js"></script>
     <script src="assets/qrData.js"></script>
-    <script src="words.js"></script>
-    <script src="engine.js"></script>
-    <script src="canvas_cards.js"></script>
-    <script src="app.js"></script>
+    <script src="words.js?v=20261220b"></script>
+    <script src="engine.js?v=20261220b"></script>
+    <script src="canvas_cards.js?v=20261220b"></script>
+    <script src="app.js?v=20261220b"></script>
 </body>
 
 </html>
