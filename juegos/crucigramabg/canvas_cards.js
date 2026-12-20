@@ -336,10 +336,14 @@
         ctx.font = '16px "Outfit", sans-serif';
         ctx.fillStyle = '#ffffff';
 
-        horizontales.forEach(h => {
+        for (const h of horizontales) {
+            if (currentY1 - contentY > contentH) {
+                ctx.fillText('… más pistas en el pie de publicación', leftX1, currentY1);
+                break;
+            }
             const text = `${h.number != null ? h.number : '•'}. ${h.clue}`;
             currentY1 = wrapText(ctx, text, leftX1, currentY1, colW - 10, 22) + 10;
-        });
+        }
 
         // Columna Derecha: Verticales
         ctx.font = 'bold 22px "Outfit", sans-serif';
@@ -350,10 +354,14 @@
         ctx.font = '16px "Outfit", sans-serif';
         ctx.fillStyle = '#ffffff';
 
-        verticales.forEach(v => {
+        for (const v of verticales) {
+            if (currentY2 - contentY > contentH) {
+                ctx.fillText('… más pistas en el pie de publicación', leftX2, currentY2);
+                break;
+            }
             const text = `${v.number != null ? v.number : '•'}. ${v.clue}`;
             currentY2 = wrapText(ctx, text, leftX2, currentY2, colW - 10, 22) + 10;
-        });
+        }
 
         ctx.restore();
     }
