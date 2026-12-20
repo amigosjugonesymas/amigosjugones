@@ -265,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const regenerateBtn = document.getElementById('regenerateBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
+    const previewSection = document.getElementById('previewSection');
     const cardsGrid = document.getElementById('cardsGrid');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     const creatorNameInput = document.getElementById('creatorNameInput');
@@ -450,6 +451,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     `👉 Desliza para ver los niveles de ayuda y la solución.\n` +
                     `#CrucigramaBG #AmigosJugones #RetoMental #JuegosDeMesa`;
                 instagramTemplateBox.value = templateText;
+            }
+
+            if (previewSection) {
+                previewSection.style.display = 'block';
+                previewSection.classList.remove('hidden');
             }
 
             if (resultsSection) {
