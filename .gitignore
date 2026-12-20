@@ -43,3 +43,10 @@ temp/
 tmp/
 *.log
 *.bat
+
+# ==============================================================================
+# VERSIÓN DE NEGOCIOS DE CRUCIGRAMABG (PRIVADA — NUNCA SUBIR A GITHUB)
+# Esta carpeta contiene la versión comercial/monetizable del crucigrama.
+# NO debe publicarse en la web de amigosjugones ni subirse a GitHub.
+# ==============================================================================
+juegos/crucigramabg_negocios/

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrucigramaBG — Generador Oficial de Crucigramas | Amigos Jugones</title>
+    <meta name="description"
+        content="Crea y genera automáticamente 6 tarjetas de crucigramas con pistas progresivas y diseño oficial de Amigos Jugones.">
+
+    <!-- OpenGraph / Twitter Cards -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CrucigramaBG — Desafío de Crucigramas de Amigos Jugones">
+    <meta property="og:description"
+        content="Genera 6 tarjetas con crucigramas vacíos, retos con pistas de letras progresivas, solución completa y tarjeta de pistas.">
+    <meta property="og:image" content="assets/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CrucigramaBG — Amigos Jugones">
+    <meta name="twitter:description"
+        content="Genera sets de tarjetas para redes sociales y grupos de WhatsApp con CrucigramaBG.">
+    <meta name="twitter:image" content="assets/logo.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Header Corporativo -->
+        <header class="app-header">
+            <div class="logo-container">
+                <img src="assets/logo.png" alt="Amigos Jugones Logo" class="brand-logo">
+            </div>
+            <div class="header-text">
+                <div class="community-badge">
+                    <span>🧩 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
+                </div>
+                <h1 class="app-title">Crucigrama<span class="highlight-text">BG</span></h1>
+                <p class="app-subtitle">Crea tu crucigrama personalizado y genera automáticamente el set de 6 tarjetas
+                    (Vacío, Retos 1-3 con letras pistas, Solución y Tarjeta de Pistas) listas para compartir.</p>
+            </div>
+        </header>
+
+        <!-- Banner de 3 Pasos -->
+        <section class="steps-banner">
+            <div class="step-card">
+                <span class="step-num">1</span>
+                <div class="step-info">
+                    <h3>Escribe palabras y pistas</h3>
+                    <p>Ingresa tus términos favoritos y sus pistas para el cruce.</p>
+                </div>
+            </div>
+            <div class="step-card">
+                <span class="step-num">2</span>
+                <div class="step-info">
+                    <h3>Personaliza tu autoría</h3>
+                    <p>Indica tu nombre, Instagram y formato (1:1 o 9:16).</p>
+                </div>
+            </div>
+            <div class="step-card">
+                <span class="step-num">3</span>
+                <div class="step-info">
+                    <h3>Descarga tus 6 tarjetas</h3>
+                    <p>Obtén el set completo listo para Instagram o WhatsApp.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Formulario / Editor Principal -->
+            <section class="form-section">
+                <div class="card-glass form-card">
+                    <div class="form-header">
+                        <h2>Crear Nuevo Crucigrama</h2>
+                        <p>Configura los datos del autor, título del desafío y las palabras a cruzar.</p>
+                    </div>
+
+                    <form id="crosswordForm" onsubmit="return false;" autocomplete="off">
+
+                        <!-- Datos de Autoría -->
+                        <div class="form-row creator-fields">
+                            <div class="form-group">
+                                <label for="creatorNameInput" class="form-label">
+                                    <span>👤 Tu Nombre / Apodo</span>
+                                    <span class="label-required">*</span>
+                                </label>
+                                <input type="text" id="creatorNameInput" class="form-control"
+                                    placeholder="Ej. Carlos / JugónPro" maxlength="50" autocomplete="off" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="creatorIgInput" class="form-label">
+                                    <span>📸 Tu Instagram</span>
+                                    <span class="label-optional">(Opcional)</span>
+                                </label>
+                                <input type="text" id="creatorIgInput" class="form-control"
+                                    placeholder="Ej. @carlos_jugon" maxlength="50" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <!-- Título del Crucigrama y Formato -->
+                        <div class="form-row">
+                            <div class="form-group flex-2">
+                                <label for="challengeTitleInput" class="form-label">
+                                    <span>🏷️ Título del Crucigrama</span>
+                                    <span class="label-required">*</span>
+                                </label>
+                                <input type="text" id="challengeTitleInput" class="form-control"
+                                    placeholder="Ej. Crucigrama de Juegos de Mesa" value="Crucigrama Jugón"
+                                    maxlength="80" required>
+                            </div>
+
+                            <div class="form-group flex-1">
+                                <label class="form-label">
+                                    <span>📐 Formato de Tarjetas</span>
+                                    <span class="label-required">*</span>
+                                </label>
+                                <div class="format-options-grid">
+                                    <label class="format-option-card active" id="cardOptionSquare">
+                                        <input type="radio" name="aspectRatio" value="1:1" checked
+                                            style="display:none;">
+                                        <span class="format-icon">🟦</span>
+                                        <div class="format-details">
+                                            <strong>1:1 Cuadrado</strong>
+                                            <span>Feed / WhatsApp</span>
+                                        </div>
+                                    </label>
+                                    <label class="format-option-card" id="cardOptionStory">
+                                        <input type="radio" name="aspectRatio" value="9:16" style="display:none;">
+                                        <span class="format-icon">📱</span>
+                                        <div class="format-details">
+                                            <strong>9:16 Historias</strong>
+                                            <span>Stories / Reels</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Editor de Palabras y Pistas en Vivo -->
+                        <div class="editor-subpanel">
+                            <div class="editor-header-bar">
+                                <h3>📝 Palabras y Pistas del Desafío</h3>
+                                <span class="badge-counter" id="wordsCounterBadge">10 palabras</span>
+                            </div>
+
+                            <div class="word-inputs-row">
+                                <div class="input-wrap-word">
+                                    <input type="text" id="wordInput" class="form-control"
+                                        placeholder="Palabra (ej. CATAN)" maxlength="20" aria-label="Palabra">
+                                </div>
+                                <div class="input-wrap-clue">
+                                    <input type="text" id="clueInput" class="form-control"
+                                        placeholder="Pista o definición (ej. Famoso juego de colonos y ovejas)"
+                                        maxlength="140" aria-label="Pista">
+                                </div>
+                                <button type="button" id="addWordBtn" class="btn-primary btn-add-word">
+                                    <span>➕ Agregar</span>
+                                </button>
+                            </div>
+
+                            <p class="editor-hint" id="editorHint">Escribe la palabra y su pista, luego pulsa "Agregar"
+                                o presiona Enter.</p>
+
+                            <!-- Lista de palabras activas -->
+                            <div class="active-words-container">
+                                <ul id="wordList" class="word-chips-list" aria-live="polite">
+                                    <!-- Inyectado dinámicamente por JavaScript -->
+                                </ul>
+                            </div>
+
+                            <div class="editor-actions-row">
+                                <button type="button" id="resetWordsBtn" class="btn-ghost"
+                                    title="Restaurar lista de palabras de ejemplo">
+                                    <span>🔄 Restaurar Ejemplo</span>
+                                </button>
+                                <button type="button" id="clearWordsBtn" class="btn-ghost" title="Vaciar toda la lista">
+                                    <span>🗑️ Vaciar Todas</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Botón Principal de Generación -->
+                        <div class="action-buttons-row">
+                            <button type="button" id="generateBtn" class="btn-primary btn-generate-big">
+                                <span>⚡ GENERAR 6 TARJETAS OFICIALES</span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </section>
+
+            <!-- Loader con Spinner Neón -->
+            <div id="loader" class="loader-container hidden" aria-live="assertive">
+                <div class="pixel-spinner"></div>
+                <p id="loaderMessage">Cruzando palabras y renderizando las 6 tarjetas de CrucigramaBG...</p>
+            </div>
+
+            <!-- Zona de Previsualización del Tablero en Vivo -->
+            <section id="previewSection" class="preview-section hidden">
+                <div class="preview-card card-glass">
+                    <div class="preview-header">
+                        <h3>👁️ Vista Previa del Cruce</h3>
+                        <div class="preview-actions">
+                            <button type="button" id="toggleSolutionPreviewBtn" class="btn-ghost">
+                                <span>Mostrar Solución</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="game-layout">
+                        <div class="board-container">
+                            <div id="crossword-board" class="crossword-board" role="grid"
+                                aria-label="Cuadrícula del crucigrama">
+                                <!-- Celdas renderizadas dinámicamente -->
+                            </div>
+                        </div>
+                        <div class="clues-container">
+                            <div class="clues-column">
+                                <h4 class="clues-subtitle">Horizontales</h4>
+                                <ul id="clues-across" class="clues-list"></ul>
+                            </div>
+                            <div class="clues-column">
+                                <h4 class="clues-subtitle">Verticales</h4>
+                                <ul id="clues-down" class="clues-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resultados: Grid de las 6 Tarjetas -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <div>
+                        <h2 class="section-title">✨ Set de 6 Tarjetas Generadas</h2>
+                        <p class="section-subtitle">Descarga cada tarjeta individualmente o guarda todo el paquete de
+                            una vez.</p>
+                    </div>
+                    <div class="header-action-group">
+                        <button type="button" id="regenerateBtn" class="btn-secondary">
+                            <span>🔄 Re-generar Variación</span>
+                        </button>
+                        <button type="button" id="downloadAllBtn" class="btn-success">
+                            <span>📥 Descargar las 6 Tarjetas (ZIP / PNG)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid de 6 Tarjetas -->
+                <div class="cards-grid" id="cardsGrid">
+                    <!-- Inyectado por JavaScript:
+               1. Crucigrama Vacío
+               2. Reto Nivel 1 (Pista A)
+               3. Reto Nivel 2 (Pista B)
+               4. Reto Nivel 3 (Pista C)
+               5. Solución Completa
+               6. Pistas del Crucigrama (Tipográfica)
+          -->
+                </div>
+
+                <!-- Plantilla de Publicación para Instagram / Redes -->
+                <div class="social-share-box card-glass">
+                    <div class="share-header">
+                        <h3>📋 Texto Listo para Publicar en Instagram / Grupos</h3>
+                        <button type="button" id="copyTemplateBtn" class="btn-primary btn-sm">
+                            <span>📋 Copiar Texto</span>
+                        </button>
+                    </div>
+                    <textarea id="instagramTemplate" class="form-control template-textarea" rows="8"
+                        readonly></textarea>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Modal de Seguridad para Nombres Protegidos -->
+        <div id="protectedNameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+            aria-labelledby="protectedModalTitle">
+            <div class="modal-card card-glass">
+                <div class="modal-icon">🔒</div>
+                <h3 id="protectedModalTitle" class="modal-title">Nombre Reservado Detectado</h3>
+                <p class="modal-description">
+                    El nombre o cuenta de Instagram <strong id="protectedNameDetected"
+                        class="text-gold">@amigosjugones</strong>
+                    pertenece a la marca oficial de <strong>Amigos Jugones</strong>.
+                </p>
+                <p class="modal-instruction">Ingresa la clave de administrador para continuar con esta identidad:</p>
+                <div class="modal-input-group">
+                    <input type="password" id="protectedPassInput" class="form-control"
+                        placeholder="Contraseña de administrador" autocomplete="current-password">
+                    <p id="protectedPassError" class="modal-error hidden">Contraseña incorrecta. Inténtalo de nuevo.</p>
+                </div>
+                <div class="modal-buttons-row">
+                    <button type="button" id="protectedCancelBtn" class="btn-secondary">Cancelar</button>
+                    <button type="button" id="protectedConfirmBtn" class="btn-primary">Verificar y Continuar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Corporativo -->
+        <footer class="app-footer glass-footer">
+            <div class="web-footer-content">
+                <div class="web-footer-left">
+                    <div class="web-qr-card">
+                        <img src="assets/amigosjugonesymas_qr.png" alt="QR Amigos Jugones" class="web-qr-img">
+                    </div>
+                    <div class="web-copy-text">
+                        <p>© <span id="currentYear">2026</span> <strong>AMIGOS JUGONES</strong></p>
+                        <p class="web-footer-desc">Comunidad de juegos de mesa y más</p>
+                    </div>
+                </div>
+                <div class="web-footer-center">
+                    <p class="web-ig-title">📸 ¡SÍGUENOS EN INSTAGRAM!</p>
+                    <a href="https://instagram.com/amigosjugonesymas" target="_blank" rel="noopener noreferrer"
+                        class="web-ig-link">@amigosjugonesymas</a>
+                    <p class="web-ig-sub">✨ CrucigramaBG — Generador de desafíos y crucigramas</p>
+                </div>
+                <div class="web-footer-right">
+                    <span class="web-black-label">Sistema creado por</span>
+                    <img src="assets/logo_black.png" alt="BLACK" class="web-black-logo">
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Inclusión de Scripts en Orden Oficial -->
+    <script src="assets/logoData.js"></script>
+    <script src="assets/blackLogoData.js"></script>
+    <script src="assets/qrData.js"></script>
+    <script src="words.js"></script>
+    <script src="engine.js"></script>
+    <script src="canvas_cards.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
