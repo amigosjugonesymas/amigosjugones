@@ -503,7 +503,7 @@
                     lineY += LINE_H;
                 }
 
-                y = y - 16 + rowH + 14;
+                y = y + rowH + 18;
                 idx++;
             }
         }
