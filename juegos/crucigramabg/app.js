@@ -406,10 +406,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const formatRadio = document.querySelector('input[name="aspectRatio"]:checked');
+            const categoryValue = challengeTitleInput ? challengeTitleInput.value.trim() : '';
             const options = {
                 creatorName: creatorNameInput ? creatorNameInput.value.trim() || 'Comunidad' : 'Comunidad',
-                creatorIg: creatorIgInput ? creatorIgInput.value.trim() || '@amigosjugonesymas' : '@amigosjugonesymas',
-                title: challengeTitleInput ? challengeTitleInput.value.trim() || 'CRUCIGRAMA JUGÓN' : 'CRUCIGRAMA JUGÓN',
+                creatorIg: creatorIgInput ? creatorIgInput.value.trim().replace(/^@+/, '') : '',
+                category: categoryValue,
                 aspectRatio: formatRadio ? formatRadio.value : '1:1'
             };
 

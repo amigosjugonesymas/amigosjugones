@@ -61,7 +61,7 @@
     }
 
     // ── Cabecera Corporativa ─────────────────────────────────────────────────
-    function drawHeader(ctx, canvasW, headerH, titleText = 'CRUCIGRAMABG', brandLogoImg = null) {
+    function drawHeader(ctx, canvasW, headerH, brandLogoImg = null, subtitle = '') {
         const isStory = headerH > 140;
         ctx.save();
         ctx.fillStyle = 'rgba(10, 6, 20, 0.95)';
@@ -75,26 +75,70 @@
         ctx.fillStyle = gradLine;
         ctx.fillRect(0, headerH - 2, canvasW, 2);
 
-        // Badge superior comunidad
-        ctx.font = `bold ${isStory ? 20 : 16}px "Outfit", sans-serif`;
-        ctx.fillStyle = '#00c2a8';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText('COMUNIDAD AMIGOS JUGONES', canvasW / 2, isStory ? 28 : 18);
+        // Layout tipo suite: logo a la izquierda + título dorado + subtítulo cian
+        const logoSize = isStory ? 120 : 88;
+        const logoX = isStory ? 38 : 30;
+        const logoY = Math.round((headerH - logoSize) / 2);
 
-        // Título principal
-        ctx.font = `900 ${isStory ? 48 : 36}px "Outfit", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(titleText, canvasW / 2, isStory ? 56 : 42);
-
-        // Logo si existe
         if (brandLogoImg) {
-            const logoSize = isStory ? 70 : 54;
-            const logoX = 35;
-            const logoY = Math.round((headerH - logoSize) / 2);
+            ctx.save();
+            ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+            ctx.shadowBlur = isStory ? 18 : 12;
             ctx.drawImage(brandLogoImg, logoX, logoY, logoSize, logoSize);
+            ctx.restore();
         }
 
+        const textX = logoX + logoSize + (isStory ? 22 : 18);
+        const centerY = Math.round(headerH / 2);
+        const isSolucion = (subtitle || '').indexOf('Solución') !== -1;
+
+        ctx.save();
+        ctx.fillStyle = '#ffd100';
+        ctx.font = `900 ${isStory ? 52 : 38}px "Outfit", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+        ctx.shadowBlur = isStory ? 14 : 10;
+        ctx.fillText('CRUCIGRAMA JUGÓN', textX, centerY - (isStory ? 6 : 5));
+        ctx.restore();
+
+        if (subtitle) {
+            ctx.save();
+            ctx.fillStyle = isSolucion ? '#f59e0b' : '#00c2a8';
+            ctx.font = `700 ${isStory ? 23 : 18}px "Outfit", sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(subtitle, textX, centerY + (isStory ? 30 : 24));
+            ctx.restore();
+        }
+
+        ctx.restore();
+    }
+
+    // ── Insignia de Categoría (estilo suite) ─────────────────────────────────
+    function drawCategoryBadge(ctx, canvasW, badgeY, categoryLabel, isVertical = false) {
+        const labelToUse = (categoryLabel && categoryLabel.trim()) ? categoryLabel.trim() : 'JUEGO DE MESA';
+        const catText = `🏷️ CATEGORÍA: ${labelToUse.toUpperCase()}`;
+        ctx.save();
+        ctx.font = isVertical ? 'bold 24px "Outfit", sans-serif' : 'bold 18px "Outfit", sans-serif';
+        const textWidth = ctx.measureText(catText).width;
+        const badgeW = Math.min(canvasW - 60, textWidth + (isVertical ? 48 : 34));
+        const badgeH = isVertical ? 50 : 38;
+        const badgeX = (canvasW - badgeW) / 2;
+
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.85)';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 16 : 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd100';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(catText, canvasW / 2, badgeY + badgeH / 2 + 1);
         ctx.restore();
     }
 
@@ -105,91 +149,155 @@
         const footerY = canvasH - footerH;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(10, 6, 20, 0.96)';
+
+        // Fondo del pie
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
         ctx.fillRect(0, footerY, canvasW, footerH);
 
-        // Línea superior del footer
-        ctx.fillStyle = 'rgba(0, 194, 168, 0.45)';
+        // Línea superior dorada
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
         ctx.fillRect(0, footerY, canvasW, 2);
 
-        // 1. QR a la izquierda
-        const qrCardW = isVertical ? 160 : 75;
-        const qrCardH = isVertical ? 160 : 75;
-        const qrCardX = isVertical ? 30 : 25;
-        const qrCardY = footerY + Math.round((footerH - qrCardH) / 2);
+        // 1. Tarjeta QR grande a la izquierda (solapada sobre el pie)
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardH = isVertical ? 230 : 190;
+        const qrCardX = isVertical ? 22 : 14;
+        const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
 
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
         ctx.fillStyle = '#ffffff';
-        drawRoundRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, 12);
+        drawRoundRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, isVertical ? 20 : 16);
         ctx.fill();
+        ctx.restore();
 
-        if (qrImg) {
-            const pad = 6;
-            ctx.drawImage(qrImg, qrCardX + pad, qrCardY + pad, qrCardW - pad * 2, qrCardH - pad * 2);
+        if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+            const qrMargin = isVertical ? 8 : 6;
+            const maxW = qrCardW - (qrMargin * 2);
+            const maxH = qrCardH - (qrMargin * 2);
+            const qrAspect = qrImg.naturalWidth / qrImg.naturalHeight;
+            let dW = maxW, dH = maxW / qrAspect;
+            if (dH > maxH) { dH = maxH; dW = maxH * qrAspect; }
+            const dX = qrCardX + qrMargin + (maxW - dW) / 2;
+            const dY = qrCardY + qrMargin + (maxH - dH) / 2;
+            ctx.drawImage(qrImg, dX, dY, dW, dH);
         }
 
-        // Texto junto al QR (solo en 9:16)
-        if (isVertical) {
-            ctx.font = 'bold 22px "Outfit", sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('¡Escanea y', qrCardX + qrCardW + 20, qrCardY + 45);
-            ctx.fillText('juega gratis!', qrCardX + qrCardW + 20, qrCardY + 75);
-            ctx.font = '16px "Outfit", sans-serif';
-            ctx.fillStyle = '#00c2a8';
-            ctx.fillText('amigosjugonesymas.cl', qrCardX + qrCardW + 20, qrCardY + 115);
-        }
+        // 2. Texto central tipo suite
+        const centerCenterX = isVertical ? Math.round(canvasW / 2) : Math.round(canvasW / 2 + (qrCardW / 4) + 10);
 
-        // 2. Instagram al centro/derecha
-        const igCenterX = isVertical ? (canvasW / 2) : (canvasW - 280);
-        const igCenterY = footerY + Math.round(footerH / 2);
-
-        ctx.font = `bold ${isVertical ? 22 : 18}px "Outfit", sans-serif`;
-        ctx.fillStyle = '#ffd100';
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 22px "Outfit", sans-serif';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('📸 @amigosjugonesymas', igCenterX, isVertical ? igCenterY - 20 : igCenterY);
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText('📸 ¡SÍGUENOS en INSTAGRAM!', centerCenterX, footerY + (isVertical ? 48 : 38));
+        ctx.restore();
 
-        ctx.font = `${isVertical ? 16 : 14}px "Outfit", sans-serif`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.fillText('¡Comparte tu resultado con #CrucigramaBG!', igCenterX, isVertical ? igCenterY + 20 : igCenterY + 22);
+        ctx.save();
+        ctx.fillStyle = '#00c2a8';
+        ctx.font = isVertical ? '700 16px "Outfit", sans-serif' : '700 14px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧩 Juego creado en Crucigrama Jugón — ¡Crea los tuyos!', centerCenterX, footerY + (isVertical ? 92 : 66));
+        ctx.restore();
 
-        // 3. Logo Black a la derecha
-        if (blackLogoImg) {
-            const blackW = isVertical ? 90 : 70;
-            const blackH = isVertical ? 50 : 38;
-            const blackX = canvasW - blackW - (isVertical ? 35 : 25);
-            const blackY = footerY + Math.round((footerH - blackH) / 2);
-            ctx.drawImage(blackLogoImg, blackX, blackY, blackW, blackH);
+        // 3. Logo BLACK grande a la derecha + "Sistema creado por"
+        const blackLogoSize = isVertical ? 95 : 80;
+        const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
+        const qrCardBaseY = qrCardY + qrCardH;
+
+        if (blackLogoImg && blackLogoImg.complete && blackLogoImg.naturalWidth > 0) {
+            const logoAspect = blackLogoImg.naturalWidth / blackLogoImg.naturalHeight;
+            const logoW = Math.round(blackLogoSize * logoAspect);
+            const logoH = blackLogoSize;
+            const logoX = rightCenterX - Math.round(logoW / 2);
+            const logoDrawY = qrCardBaseY - logoH;
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(blackLogoImg, logoX, logoDrawY, logoW, logoH);
+            ctx.restore();
+        } else {
+            const logoDrawY = qrCardBaseY - (isVertical ? 50 : 35);
+            const textY = logoDrawY - (isVertical ? 18 : 14);
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = isVertical ? '600 16px "Outfit", sans-serif' : '600 14px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.fillText('Sistema creado por', rightCenterX, textY);
+
+            ctx.font = isVertical ? 'bold 26px "Outfit", sans-serif' : 'bold 20px "Outfit", sans-serif';
+            ctx.fillText('BLACK 🥷', rightCenterX, logoDrawY + (isVertical ? 25 : 18));
+            ctx.restore();
         }
 
         ctx.restore();
     }
 
-    // ── Insignia de Creador ──────────────────────────────────────────────────
+    // ── Insignia de Creador (estilo suite) ───────────────────────────────────
     function drawCreatorBadge(ctx, canvasW, footerY, creatorName, creatorIg, aspectRatio) {
         const isVertical = (aspectRatio === '9:16');
-        const badgeH = isVertical ? 56 : 42;
-        const text = `Creado por: ${creatorName || 'Comunidad'} (${creatorIg ? '@' + creatorIg.replace(/^@/, '') : '@amigosjugonesymas'})`;
+        const cleanIg = String(creatorIg || '').trim().replace(/^@+/, '');
+        const name = String(creatorName || '').trim();
+
+        let creatorText = '';
+        if (cleanIg && name) {
+            creatorText = `👤 Desafío creado por ${name} (@${cleanIg})`;
+        } else if (cleanIg) {
+            creatorText = `👤 Desafío creado por @${cleanIg}`;
+        } else if (name) {
+            creatorText = `👤 Desafío creado por ${name}`;
+        }
+        if (!creatorText) return;
+
+        const fontSize = isVertical ? 30 : 22;
+        const badgeH = isVertical ? 62 : 46;
+        const qrTopY = footerY - 105;
+        const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
 
         ctx.save();
-        ctx.font = `bold ${isVertical ? 20 : 16}px "Outfit", sans-serif`;
-        const textWidth = ctx.measureText(text).width;
-        const badgeW = Math.min(canvasW - 60, textWidth + 50);
-        const badgeX = Math.round((canvasW - badgeW) / 2);
-        const badgeY = footerY - badgeH - (isVertical ? 25 : 15);
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        const textMetrics = ctx.measureText(creatorText);
+        const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
+        const badgeX = (canvasW - badgeW) / 2;
 
-        ctx.fillStyle = 'rgba(25, 12, 45, 0.9)';
-        ctx.strokeStyle = 'rgba(0, 194, 168, 0.4)';
-        ctx.lineWidth = 2;
-        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12);
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 18 : 14);
         ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
+        ctx.lineWidth = isVertical ? 2.5 : 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#ffd100';
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, canvasW / 2, badgeY + badgeH / 2);
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
         ctx.restore();
     }
 
@@ -522,7 +630,8 @@
             creatorName = 'Comunidad',
             creatorIg = 'amigosjugonesymas',
             aspectRatio = '1:1', // '1:1' o '9:16'
-            title = 'Crucigrama BG'
+            category = '',
+            subtitle = ''
         } = options;
 
         const isVertical = (aspectRatio === '9:16');
@@ -548,6 +657,11 @@
             { id: 'crucigrama_pistas', title: 'Tarjeta 6: Pistas', type: 'pistas', subtitle: 'Definiciones horizontales y verticales' }
         ];
 
+        // Espaciado tipo suite: categoría badge debajo del header
+        const categoryBadgeH = isVertical ? 50 : 38;
+        const categoryBadgeY = headerH + (isVertical ? 20 : 12);
+        const topBoundary = categoryBadgeY + categoryBadgeH + 15;
+
         const generatedCards = [];
 
         for (let cfg of cardsConfig) {
@@ -560,31 +674,56 @@
             ctx.fillStyle = '#0a0614';
             ctx.fillRect(0, 0, canvasW, canvasH);
 
-            // Cabecera
-            drawHeader(ctx, canvasW, headerH, title.toUpperCase(), brandLogoImg);
+            // Decoración tipo suite (glow sutil)
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 194, 168, 0.12)';
+            ctx.beginPath();
+            ctx.arc(isVertical ? 900 : 850, isVertical ? 240 : 140, isVertical ? 340 : 260, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255, 209, 0, 0.08)';
+            ctx.beginPath();
+            ctx.arc(isVertical ? 180 : 140, isVertical ? 1680 : 860, isVertical ? 350 : 250, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Cabecera fija: "CRUCIGRAMA JUGÓN"
+            drawHeader(ctx, canvasW, headerH, brandLogoImg, cfg.subtitle || '');
+
+            // Insignia de Categoría
+            if (category && category.trim()) {
+                drawCategoryBadge(ctx, canvasW, categoryBadgeY, category, isVertical);
+            }
 
             // Pie y Creador Badge
             drawFooter(ctx, canvasW, canvasH, aspectRatio, brandQRImg, brandBlackLogoImg);
             drawCreatorBadge(ctx, canvasW, footerY, creatorName, creatorIg, aspectRatio);
 
             // Área central para cuadrícula o pistas
-            const topBoundary = headerH + 20;
-            const bottomBoundary = footerY - (isVertical ? 90 : 70);
-            const availableH = bottomBoundary - topBoundary;
-            const availableW = canvasW - 80;
+            const qrTopY = footerY - 105;
+            const creatorBadgeH = isVertical ? 62 : 46;
+            const creatorBadgeY = qrTopY - creatorBadgeH - (isVertical ? 18 : 14);
+            const bottomBoundary = creatorBadgeY - 15;
+
+            const maxGridW = canvasW - (isVertical ? 100 : 80);
+            const maxGridH = Math.max(300, bottomBoundary - topBoundary);
 
             if (cfg.type === 'pistas') {
-                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY);
+                // Tarjeta 6: panel de pistas — renderCluesPanelCard recibe contentTop
+                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY, categoryBadgeY + categoryBadgeH);
             } else {
-                // Subtítulo de tarjeta
-                ctx.font = `bold ${isVertical ? 24 : 20}px "Outfit", sans-serif`;
-                ctx.fillStyle = '#ffd100';
-                ctx.textAlign = 'center';
-                ctx.fillText(cfg.subtitle, canvasW / 2, topBoundary + 25);
+                // Calcular tamaño de grilla centrada (rectangular)
+                const cols = engineResult.width || 1;
+                const rows = engineResult.height || 1;
+                const gap = 10;
+                const cellW = maxGridW / cols;
+                const cellH = maxGridH / rows;
+                const cellSize = Math.min(cellW, cellH);
+                const totalGridW = cols * cellSize + (cols - 1) * gap;
+                const totalGridH = rows * cellSize + (rows - 1) * gap;
+                const gridStartX = Math.round((canvasW - totalGridW) / 2);
+                const gridTopY = topBoundary + Math.round((maxGridH - totalGridH) / 2);
 
-                const gridTopY = topBoundary + 50;
-                const gridH = availableH - 50;
-                renderCrosswordGrid(ctx, engineResult, 40, gridTopY, availableW, gridH, cfg.type);
+                renderCrosswordGrid(ctx, engineResult, gridStartX, gridTopY, totalGridW, totalGridH, cfg.type);
             }
 
             const dataUrl = canvas.toDataURL('image/png');
