@@ -30,7 +30,7 @@
         rel="stylesheet">
 
     <!-- CSS (version en query para forzar recarga tras el pulido visual) -->
-    <link rel="stylesheet" href="styles.css?v=20261220b">
+    <link rel="stylesheet" href="styles.css?v=20261220c">
 </head>
 
 <body>
@@ -110,41 +110,15 @@
                             </div>
                         </div>
 
-                        <!-- Título del Crucigrama y Formato -->
+                        <!-- Título del Crucigrama -->
                         <div class="form-row">
-                            <div class="form-group flex-2">
+                            <div class="form-group" style="width: 100%;">
                                 <label for="challengeTitleInput" class="form-label">
                                     <span>🏷️ Título del Crucigrama</span>
                                     <span class="label-required">*</span>
                                 </label>
                                 <input type="text" id="challengeTitleInput" class="form-control"
                                     placeholder="Ej. Crucigrama de Juegos de Mesa" maxlength="80" required>
-                            </div>
-
-                            <div class="form-group flex-1">
-                                <label class="form-label">
-                                    <span>📐 Formato de Tarjetas</span>
-                                    <span class="label-required">*</span>
-                                </label>
-                                <div class="format-options-grid">
-                                    <label class="format-option-card active" id="cardOptionSquare">
-                                        <input type="radio" name="aspectRatio" value="1:1" checked
-                                            style="display:none;">
-                                        <span class="format-icon">🟦</span>
-                                        <div class="format-details">
-                                            <strong>1:1 Cuadrado</strong>
-                                            <span>Feed / WhatsApp</span>
-                                        </div>
-                                    </label>
-                                    <label class="format-option-card" id="cardOptionStory">
-                                        <input type="radio" name="aspectRatio" value="9:16" style="display:none;">
-                                        <span class="format-icon">📱</span>
-                                        <div class="format-details">
-                                            <strong>9:16 Historias</strong>
-                                            <span>Stories / Reels</span>
-                                        </div>
-                                    </label>
-                                </div>
                             </div>
                         </div>
 
@@ -183,6 +157,36 @@
                         </div>
 
                         <!-- Bloque de Acciones (mismo orden y tamaños que MosaicoBG / Concepto x5) -->
+                        <!-- Formato de Tarjetas (bajo el editor, igual que MosaicoBG) -->
+                        <div class="form-group" style="margin-top:20px;">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+                                <label class="form-label" style="margin:0;display:flex;align-items:center;gap:6px;">
+                                    <span style="color:#ffd100;font-size:0.9rem;">📐</span> Formato de Tarjetas
+                                </label>
+                                <span style="font-size:0.78rem;color:#94a3b8;font-weight:500;">(elige la proporción para
+                                    tus redes sociales)</span>
+                            </div>
+                            <div class="format-options-grid">
+                                <label class="format-option-card active" id="cardOptionSquare">
+                                    <input type="radio" name="aspectRatio" value="1:1" checked style="display:none;">
+                                    <span class="format-icon">🟦</span>
+                                    <div class="format-details">
+                                        <strong>1:1 Cuadrado</strong>
+                                        <span>Feed / WhatsApp (1000x1000)</span>
+                                    </div>
+                                </label>
+                                <label class="format-option-card" id="cardOptionStory">
+                                    <input type="radio" name="aspectRatio" value="9:16" style="display:none;">
+                                    <span class="format-icon">📱</span>
+                                    <div class="format-details">
+                                        <strong>9:16 Historias</strong>
+                                        <span>Stories / Reels (1080x1920)</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
                         <div class="form-actions">
                             <button type="button" id="generateBtn" class="btn-primary btn-generate-big">
                                 <span>⚡ GENERAR 6 TARJETAS OFICIALES</span>
@@ -344,10 +348,10 @@
     <script src="assets/logoData.js"></script>
     <script src="assets/blackLogoData.js"></script>
     <script src="assets/qrData.js"></script>
-    <script src="words.js?v=20261220b"></script>
-    <script src="engine.js?v=20261220b"></script>
-    <script src="canvas_cards.js?v=20261220b"></script>
-    <script src="app.js?v=20261220b"></script>
+    <script src="words.js?v=20261220c"></script>
+    <script src="engine.js?v=20261220c"></script>
+    <script src="canvas_cards.js?v=20261220c"></script>
+    <script src="app.js?v=20261220c"></script>
 </body>
 
 </html>
