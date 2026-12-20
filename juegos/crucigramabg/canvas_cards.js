@@ -120,9 +120,18 @@
         const labelToUse = (categoryLabel && categoryLabel.trim()) ? categoryLabel.trim() : 'JUEGO DE MESA';
         const catText = `🏷️ CATEGORÍA: ${labelToUse.toUpperCase()}`;
         ctx.save();
-        ctx.font = isVertical ? 'bold 24px "Outfit", sans-serif' : 'bold 18px "Outfit", sans-serif';
-        const textWidth = ctx.measureText(catText).width;
-        const badgeW = Math.min(canvasW - 60, textWidth + (isVertical ? 48 : 34));
+        // En 1:1 la insignia no debe invadir el QR (izquierda) ni el logo BLACK (derecha)
+        const maxBadgeW = isVertical ? (canvasW - 60) : (canvasW - 440);
+        const padX = isVertical ? 48 : 34;
+        let fontSize = isVertical ? 24 : 18;
+        ctx.font = `bold ${fontSize}px "Outfit", sans-serif`;
+        let textWidth = ctx.measureText(catText).width;
+        if (textWidth + padX > maxBadgeW && textWidth > 0) {
+            fontSize = Math.max(12, Math.floor(fontSize * ((maxBadgeW - padX) / textWidth)));
+            ctx.font = `bold ${fontSize}px "Outfit", sans-serif`;
+            textWidth = ctx.measureText(catText).width;
+        }
+        const badgeW = Math.min(maxBadgeW, textWidth + padX);
         const badgeH = isVertical ? 50 : 38;
         const badgeX = (canvasW - badgeW) / 2;
 
@@ -254,7 +263,9 @@
     }
 
     // ── Insignia de Creador (estilo suite) ───────────────────────────────────
-    function drawCreatorBadge(ctx, canvasW, footerY, creatorName, creatorIg, aspectRatio) {
+    // Se dibuja debajo de la categoría y se centra en la franja libre a la
+    // derecha del QR, para no taparse con el código.
+    function drawCreatorBadge(ctx, canvasW, creatorBadgeY, creatorName, creatorIg, aspectRatio) {
         const isVertical = (aspectRatio === '9:16');
         const cleanIg = String(creatorIg || '').trim().replace(/^@+/, '');
         const name = String(creatorName || '').trim();
@@ -269,24 +280,40 @@
         }
         if (!creatorText) return;
 
-        const fontSize = isVertical ? 30 : 22;
         const badgeH = isVertical ? 62 : 46;
-        // Badge más abajo, cerca del footer (no en el medio)
-        const badgeY = footerY - badgeH - 25;
+
+        // El QR ocupa el extremo izquierdo del pie: la insignia se centra en la
+        // franja libre que queda a su derecha.
+        const qrRightEdge = isVertical ? (22 + 230) : (14 + 190);
+        const leftLimit = qrRightEdge + (isVertical ? 20 : 26);
+        // En 1:1 se reserva la columna del logo BLACK del lado derecho
+        const rightLimit = isVertical ? (canvasW - 30) : (canvasW - 200);
+        const availableW = Math.max(280, rightLimit - leftLimit);
 
         ctx.save();
+        const padX = isVertical ? 28 : 22;
+        const maxTextW = availableW - (padX * 2);
+        let fontSize = isVertical ? 30 : 22;
         ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
-        const textMetrics = ctx.measureText(creatorText);
-        const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
-        const badgeX = (canvasW - badgeW) / 2;
+        let textW = ctx.measureText(creatorText).width;
+        if (textW > maxTextW && textW > 0) {
+            fontSize = Math.max(14, Math.floor(fontSize * (maxTextW / textW)));
+            ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+            textW = ctx.measureText(creatorText).width;
+        }
+
+        const badgeW = Math.min(availableW, Math.max(isVertical ? 560 : 440, textW + (padX * 2)));
+        const badgeX = leftLimit + Math.round((availableW - badgeW) / 2);
+        const centerX = badgeX + (badgeW / 2);
 
         ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
         ctx.shadowBlur = 14;
         ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
-        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, isVertical ? 18 : 14);
+        drawRoundRect(ctx, badgeX, creatorBadgeY, badgeW, badgeH, isVertical ? 18 : 14);
         ctx.fill();
 
         ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
         ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
         ctx.lineWidth = isVertical ? 2.5 : 2;
         ctx.stroke();
@@ -294,10 +321,10 @@
         ctx.fillStyle = '#ffd100';
         ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
+        ctx.textBaseline = 'middle';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
         ctx.shadowBlur = 8;
-        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
+        ctx.fillText(creatorText, centerX, creatorBadgeY + (badgeH / 2) + 1);
         ctx.restore();
     }
 
@@ -477,7 +504,7 @@
     // ── Tarjeta 6 (rediseño): panel con insignias numeradas, estilo suite ─────
     // Mismo lenguaje visual que mosaicobg / conceptox5bg: panel redondeado
     // translúcido, borde dorado, título con glow y filas con badge por pista.
-    function renderCluesPanelCard(ctx, canvasW, canvasH, gridData, headerH, footerY) {
+    function renderCluesPanelCard(ctx, canvasW, canvasH, gridData, headerH, footerY, contentBottomY = 0) {
         function getLines(text, maxWidth) {
             const words = String(text || '').split(' ');
             const lines = [];
@@ -502,7 +529,8 @@
         const panelX = 26;
         const panelY = headerH + 22;
         const panelW = canvasW - (panelX * 2);
-        const panelH = footerY - panelY - 22;
+        const panelBottomY = (contentBottomY && (contentBottomY - panelY) > 220) ? contentBottomY : footerY;
+        const panelH = panelBottomY - panelY - 22;
         const innerPad = 22;
         const colGap = 18;
         const colW = (panelW - (innerPad * 2) - colGap) / 2;
@@ -657,11 +685,18 @@
             { id: 'crucigrama_pistas', title: 'Tarjeta 6: Pistas', type: 'pistas', subtitle: 'Definiciones horizontales y verticales' }
         ];
 
-        // Espaciado tipo suite: categoría badge debajo del header
+        // Insignias apiladas sobre el pie: categoría ARRIBA y creador ABAJO
+        // (la zona superior queda libre para la cuadrícula de casillas)
         const categoryBadgeH = isVertical ? 50 : 38;
-        const categoryBadgeY = headerH + (isVertical ? 20 : 12);
-        // Más espacio entre categoría y grilla para que las casillas no pisen el badge
-        const topBoundary = categoryBadgeY + categoryBadgeH + (isVertical ? 35 : 25);
+        const creatorBadgeH = isVertical ? 62 : 46;
+        const footerGap = isVertical ? 30 : 14;
+        const stackGap = isVertical ? 16 : 10;
+        const creatorBadgeY = footerY - footerGap - creatorBadgeH;
+        const categoryBadgeY = creatorBadgeY - stackGap - categoryBadgeH;
+        // Borde superior del área de juego: justo debajo del header
+        const topBoundary = headerH + (isVertical ? 25 : 20);
+        // Borde inferior del área de juego: por encima de la insignia de categoría
+        const bottomBoundary = categoryBadgeY - (isVertical ? 24 : 18);
 
         const generatedCards = [];
 
@@ -690,27 +725,22 @@
             // Cabecera fija: "CRUCIGRAMA JUGÓN"
             drawHeader(ctx, canvasW, headerH, brandLogoImg, cfg.subtitle || '');
 
-            // Insignia de Categoría
+            // Insignia de Categoría (arriba del creador, ambas sobre el pie)
             if (category && category.trim()) {
                 drawCategoryBadge(ctx, canvasW, categoryBadgeY, category, isVertical);
             }
 
-            // Pie y Creador Badge
+            // Pie, logo y creador (la insignia queda debajo de la categoría)
             drawFooter(ctx, canvasW, canvasH, aspectRatio, brandQRImg, brandBlackLogoImg);
-            drawCreatorBadge(ctx, canvasW, footerY, creatorName, creatorIg, aspectRatio);
+            drawCreatorBadge(ctx, canvasW, creatorBadgeY, creatorName, creatorIg, aspectRatio);
 
             // Área central para cuadrícula o pistas
-            // Creator badge ahora está pegado al footer (footerY - badgeH - 25)
-            const creatorBadgeH = isVertical ? 62 : 46;
-            const creatorBadgeY = footerY - creatorBadgeH - 25;
-            const bottomBoundary = creatorBadgeY - 15;
-
             const maxGridW = canvasW - (isVertical ? 100 : 80);
             const maxGridH = Math.max(300, bottomBoundary - topBoundary);
 
             if (cfg.type === 'pistas') {
-                // Tarjeta 6: panel de pistas — renderCluesPanelCard recibe contentTop
-                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY, categoryBadgeY + categoryBadgeH);
+                // Tarjeta 6: panel de pistas, termina por encima de las insignias
+                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY, bottomBoundary);
             } else {
                 // Calcular tamaño de grilla centrada (rectangular)
                 const cols = engineResult.width || 1;
