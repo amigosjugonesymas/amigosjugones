@@ -2353,7 +2353,7 @@ const GAMES_CATALOG = [
     title: 'GeekStoriesBG',
     tagline: 'Historias Geek de la Comunidad',
     icon: '📖',
-    color: '#0ea5e9',
+    color: '#d946ef',
     badge: 'HISTORIAS',
     desc: 'Comparte tus anécdotas, relatos y experiencias geek con tarjetas visuales personalizadas en HD.',
     url: 'juegos/geekstoriesbg/index.html'

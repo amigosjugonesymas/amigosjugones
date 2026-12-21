@@ -1,21 +1,35 @@
-/* ==========================================================================
-   GeekStoriesBG AMIGOS JUGONES — Design System & Custom Styling
-   ========================================================================== */
+/* ═══════════════════════════════════════════════════════════
+   GEEKSTORIESBG — STYLESHEET
+   Arcade Cyberpunk Dark Theme · Suite Oficial Amigos Jugones
+   ═══════════════════════════════════════════════════════════ */
 
 :root {
-    --bg-dark: #0a1628;
-    --bg-card: rgba(15, 25, 50, 0.75);
-    --bg-card-hover: rgba(20, 35, 65, 0.85);
-    --bg-input: rgba(8, 14, 30, 0.7);
-    --accent-blue: #00b4d8;
-    --accent-cyan: #00c2a8;
+    /* Fondos oficiales Amigos Jugones */
+    --bg-deep: #0a0614;
+    --bg-dark: #120822;
+    --bg-surface: #190f30;
+    --bg-card: rgba(18, 8, 34, 0.78);
+    --bg-card-hover: rgba(28, 17, 54, 0.9);
+    --bg-input: rgba(10, 6, 20, 0.7);
+
+    /* Acentos Neón Corporativos */
+    --accent-fuchsia: #d946ef;
     --accent-purple: #7b3bc6;
-    --accent-magenta: #e85d9e;
+    --accent-pink: #ec4899;
     --accent-yellow: #ffd100;
+    --accent-cyan: #00c2a8;
+    --accent-teal: #38bdf8;
+
+    /* Textos */
     --text-main: #ffffff;
     --text-muted: rgba(255, 255, 255, 0.7);
-    --border-card: rgba(0, 180, 216, 0.3);
-    --border-focus: #00b4d8;
+    --text-dim: #cbd5e1;
+
+    /* Bordes y Brillos */
+    --border-card: rgba(217, 70, 239, 0.28);
+    --border-gold: rgba(255, 209, 0, 0.35);
+    --border-neon: rgba(0, 194, 168, 0.4);
+    --border-focus: #00c2a8;
     --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
     --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -28,10 +42,12 @@
 
 body {
     font-family: var(--font-family);
-    background-color: var(--bg-dark);
+    background-color: var(--bg-deep);
     background-image:
-        radial-gradient(circle at 15% 15%, rgba(123, 59, 198, 0.2) 0%, transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(0, 180, 216, 0.15) 0%, transparent 45%);
+        radial-gradient(ellipse at 15% 15%, rgba(123, 59, 198, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 75%, rgba(217, 70, 239, 0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 105%, rgba(255, 209, 0, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-dark) 100%);
     background-attachment: fixed;
     color: var(--text-main);
     min-height: 100vh;
@@ -68,7 +84,7 @@ body {
 .brand-logo {
     width: 140px;
     height: auto;
-    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 25px rgba(0, 180, 216, 0.3));
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 25px rgba(217, 70, 239, 0.3));
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -108,8 +124,8 @@ body {
 }
 
 .highlight-text {
-    color: var(--accent-blue);
-    text-shadow: 0 0 20px rgba(0, 180, 216, 0.5);
+    color: var(--accent-yellow);
+    text-shadow: 0 0 20px rgba(255, 209, 0, 0.5);
 }
 
 .app-subtitle {
@@ -163,7 +179,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    background: linear-gradient(135deg, var(--accent-fuchsia), var(--accent-purple));
     border-radius: 12px;
     color: #fff;
     flex-shrink: 0;
@@ -227,7 +243,7 @@ body {
 }
 
 .label-required {
-    color: var(--accent-blue);
+    color: var(--accent-pink);
 }
 
 .form-control {
@@ -278,29 +294,29 @@ body {
 }
 
 .btn-toggle-tags {
-    background: rgba(0, 180, 216, 0.1);
-    border-color: var(--accent-blue);
-    color: var(--accent-blue);
+    background: rgba(0, 194, 168, 0.1);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
 }
 
 .btn-toggle-tags:hover {
-    background: rgba(0, 180, 216, 0.2);
+    background: rgba(0, 194, 168, 0.2);
 }
 
 .options-container {
     margin-bottom: 22px;
-    background: rgba(8, 14, 30, 0.4);
+    background: rgba(10, 6, 20, 0.45);
     padding: 18px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .tags-container {
-    border-color: rgba(0, 180, 216, 0.3);
+    border-color: rgba(0, 194, 168, 0.3);
 }
 
 .mood-container {
-    border-color: rgba(232, 93, 158, 0.3);
+    border-color: rgba(236, 72, 153, 0.3);
 }
 
 .hidden {
@@ -350,7 +366,7 @@ select.form-control {
 
 .btn-primary {
     flex: 2;
-    background: linear-gradient(135deg, #00b4d8 0%, #7b3bc6 100%);
+    background: linear-gradient(135deg, #d946ef 0%, #7b3bc6 100%);
     color: #fff;
     border: none;
     padding: 16px 24px;
@@ -359,13 +375,13 @@ select.form-control {
     font-weight: 800;
     border-radius: 14px;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 180, 216, 0.4);
+    box-shadow: 0 6px 20px rgba(217, 70, 239, 0.4);
     transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(0, 180, 216, 0.6);
+    box-shadow: 0 10px 25px rgba(217, 70, 239, 0.6);
 }
 
 .btn-primary:disabled {
@@ -405,8 +421,8 @@ select.form-control {
 .spinner {
     width: 50px;
     height: 50px;
-    border: 5px solid rgba(0, 180, 216, 0.2);
-    border-top-color: var(--accent-blue);
+    border: 5px solid rgba(255, 209, 0, 0.2);
+    border-top-color: var(--accent-yellow);
     border-radius: 50%;
     animation: spin 0.9s linear infinite;
     margin: 0 auto 16px auto;
@@ -421,7 +437,7 @@ select.form-control {
 .loader-text {
     font-size: 1.1rem;
     font-weight: 600;
-    color: var(--accent-blue);
+    color: var(--accent-yellow);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -454,7 +470,7 @@ select.form-control {
 }
 
 .btn-download-all {
-    background: linear-gradient(135deg, #00c2a8 0%, #00b4d8 100%);
+    background: linear-gradient(135deg, #00c2a8 0%, #1e90ff 100%);
     color: #fff;
     border: none;
     padding: 14px 24px;
@@ -504,7 +520,7 @@ select.form-control {
     align-items: center;
     gap: 12px;
     padding: 13px 16px;
-    background: rgba(10, 8, 34, 0.65);
+    background: rgba(10, 6, 20, 0.65);
     border: 1.5px solid rgba(255, 255, 255, 0.15);
     border-radius: 12px;
     cursor: pointer;
@@ -513,8 +529,8 @@ select.form-control {
 }
 
 .format-option-card:hover {
-    border-color: var(--accent-blue);
-    background: rgba(15, 25, 50, 0.85);
+    border-color: var(--accent-pink);
+    background: rgba(28, 17, 54, 0.85);
     transform: translateY(-2px);
 }
 
@@ -548,7 +564,7 @@ select.form-control {
     position: relative;
     width: 100%;
     padding: 16px;
-    background: #060c18;
+    background: #0a0614;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -576,7 +592,7 @@ select.form-control {
 .card-title {
     font-size: 1.2rem;
     font-weight: 800;
-    color: var(--accent-blue);
+    color: var(--accent-yellow);
 }
 
 .card-filename {
@@ -608,8 +624,8 @@ select.form-control {
 /* -------------------------------------------------------------------------- */
 
 .app-footer.glass-footer {
-    background: rgba(6, 12, 24, 0.94);
-    border: 1px solid rgba(0, 180, 216, 0.25);
+    background: rgba(10, 4, 20, 0.94);
+    border: 1px solid rgba(217, 70, 239, 0.25);
     border-top: 2px solid rgba(255, 209, 0, 0.45);
     border-radius: 20px;
     padding: 16px 24px;

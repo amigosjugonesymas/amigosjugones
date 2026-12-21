@@ -751,8 +751,33 @@ body {
         padding: 16px;
     }
 
+    .app-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .app-title {
+        font-size: 1.75rem;
+    }
+
+    .app-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .steps-banner {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
     .step-card {
         padding: 12px;
+    }
+
+    .step-num {
+        width: 34px;
+        height: 34px;
+        font-size: 1.15rem;
     }
 
     .card-glass {
@@ -761,6 +786,31 @@ body {
 
     .format-options-grid {
         grid-template-columns: 1fr;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-download-all {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .app-title {
+        font-size: 1.5rem;
+    }
+
+    .card-glass {
+        padding: 16px 12px;
     }
 }
 

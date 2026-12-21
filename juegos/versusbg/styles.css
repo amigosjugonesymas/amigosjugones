@@ -30,7 +30,7 @@
 body {
   font-family: var(--font-family);
   background-color: var(--bg-dark);
-  background-image: 
+  background-image:
     radial-gradient(circle at 15% 15%, rgba(123, 59, 198, 0.25) 0%, transparent 40%),
     radial-gradient(circle at 85% 85%, rgba(255, 46, 76, 0.2) 0%, transparent 45%);
   background-attachment: fixed;
@@ -473,7 +473,8 @@ select.form-control option {
   transition: all 0.2s ease;
 }
 
-.evidence-drop-zone:hover, .evidence-drop-zone:focus {
+.evidence-drop-zone:hover,
+.evidence-drop-zone:focus {
   border-color: var(--accent-yellow);
   background: rgba(30, 13, 54, 0.9);
 }
@@ -841,7 +842,9 @@ select.form-control option {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loader-text {
@@ -1044,12 +1047,81 @@ select.form-control option {
 }
 
 @media (max-width: 600px) {
+  body {
+    padding: 12px 10px;
+  }
+
+  .app-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .app-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .steps-banner {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .step-card {
+    padding: 12px 14px;
+  }
+
+  .step-num {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+  }
+
+  .card-glass {
+    padding: 18px 14px;
+  }
+
+  .format-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-download-all {
+    width: 100%;
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
   .web-footer-content {
     flex-direction: column;
     text-align: center;
   }
 
-  .web-footer-left, .web-footer-right {
+  .web-footer-left,
+  .web-footer-right {
     justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-title {
+    font-size: 1.5rem;
+  }
+
+  .card-glass {
+    padding: 14px 12px;
   }
 }

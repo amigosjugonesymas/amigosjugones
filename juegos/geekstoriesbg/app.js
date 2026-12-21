@@ -217,29 +217,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Background gradient
         const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#0a1628');
-        grad.addColorStop(0.5, '#0f1932');
-        grad.addColorStop(1, '#0a1628');
+        grad.addColorStop(0, '#0a0614');
+        grad.addColorStop(0.5, '#120822');
+        grad.addColorStop(1, '#0a0614');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
         // Subtle radial glow
         const radGrad = ctx.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, w * 0.6);
-        radGrad.addColorStop(0, 'rgba(0, 180, 216, 0.08)');
+        radGrad.addColorStop(0, 'rgba(217, 70, 239, 0.1)');
         radGrad.addColorStop(1, 'transparent');
         ctx.fillStyle = radGrad;
         ctx.fillRect(0, 0, w, h);
 
         // Border
-        ctx.strokeStyle = 'rgba(0, 180, 216, 0.3)';
+        ctx.strokeStyle = 'rgba(217, 70, 239, 0.32)';
         ctx.lineWidth = 4;
         drawRoundedRect(ctx, 10, 10, w - 20, h - 20, 30);
         ctx.stroke();
 
         // Top accent bar
         const accentGrad = ctx.createLinearGradient(0, 0, w, 0);
-        accentGrad.addColorStop(0, '#00b4d8');
-        accentGrad.addColorStop(1, '#7b3bc6');
+        accentGrad.addColorStop(0, '#d946ef');
+        accentGrad.addColorStop(1, '#ffd100');
         ctx.fillStyle = accentGrad;
         drawRoundedRect(ctx, 30, 30, w - 60, 6, 3);
         ctx.fill();
@@ -265,14 +265,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const badgeY = yPos - 24;
             const badgeH = 40;
 
-            ctx.fillStyle = 'rgba(0, 180, 216, 0.15)';
-            ctx.strokeStyle = 'rgba(0, 180, 216, 0.4)';
+            ctx.fillStyle = 'rgba(255, 209, 0, 0.12)';
+            ctx.strokeStyle = 'rgba(255, 209, 0, 0.5)';
             ctx.lineWidth = 2;
             drawRoundedRect(ctx, (w - catWidth - badgePad * 2) / 2, badgeY, catWidth + badgePad * 2, badgeH, 20);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = '#00b4d8';
+            ctx.fillStyle = '#ffd100';
             ctx.textAlign = 'center';
             ctx.fillText(category, w / 2, yPos + 4);
             yPos += badgeH + 30;
@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Title
         ctx.font = '800 ' + (type === 'preview' ? 52 : 42) + 'px Outfit, sans-serif';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#ffd100';
         ctx.textAlign = 'left';
         const titleLines = wrapText(ctx, title, maxTextWidth, 60);
         titleLines.forEach(line => {
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Divider
         const divGrad = ctx.createLinearGradient(padding, 0, w - padding, 0);
-        divGrad.addColorStop(0, 'rgba(0, 180, 216, 0.5)');
+        divGrad.addColorStop(0, 'rgba(255, 209, 0, 0.55)');
         divGrad.addColorStop(1, 'transparent');
         ctx.strokeStyle = divGrad;
         ctx.lineWidth = 2;
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Footer divider
         const fDivGrad = ctx.createLinearGradient(padding, 0, w - padding, 0);
         fDivGrad.addColorStop(0, 'transparent');
-        fDivGrad.addColorStop(1, 'rgba(0, 180, 216, 0.3)');
+        fDivGrad.addColorStop(1, 'rgba(217, 70, 239, 0.35)');
         ctx.strokeStyle = fDivGrad;
         ctx.lineWidth = 2;
         ctx.beginPath();
