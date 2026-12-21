@@ -39,7 +39,7 @@ function renderCreaJuego(el, d) {
       <div class="games-appstore-scroll">
         <div class="games-appstore-grid">
           ${GAMES_CATALOG.map(game => `
-            <a href="${_safeHref(game.url, '#')}" target="_blank" rel="noopener noreferrer" class="game-appstore-card" style="--game-color: ${game.color};" title="Abrir ${game.title}">
+            <a href="${_safeHref(game.url, '#')}" target="_self" rel="noopener noreferrer" class="game-appstore-card" style="--game-color: ${game.color};" title="Abrir ${game.title}">
               <div class="game-card-glow"></div>
               <div class="game-card-header">
                 <div class="game-card-icon-wrap"><span class="game-card-icon">${game.icon}</span></div>

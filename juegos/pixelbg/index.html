@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pixel Jugón - Fondos Pixelados de Amigos Jugones. Pixela tus imágenes de juegos de mesa, películas y series para compartir en el grupo.">
+  <meta name="description"
+    content="Pixel Jugón - Fondos Pixelados de Amigos Jugones. Pixela tus imágenes de juegos de mesa, películas y series para compartir en el grupo.">
   <title>Pixel Jugón — Fondos Pixelados de Amigos Jugones</title>
-  
+
   <!-- Fonts Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/logo.png">
 
   <!-- CSS -->
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="app-container">
-    
+
     <!-- Header -->
     <header class="app-header">
       <div class="logo-container">
@@ -30,16 +35,17 @@
           <span>🎮 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
         </div>
         <h1 class="app-title">Pixel Jugón <span class="highlight-text">FONDOS PIXELADOS</span></h1>
-        <p class="app-subtitle">Genera fondos pixelados para adivinar tus juegos de mesa, películas y series favoritas y compartirlos con la comunidad.</p>
+        <p class="app-subtitle">Genera fondos pixelados para adivinar tus juegos de mesa, películas y series favoritas y
+          compartirlos con la comunidad.</p>
       </div>
     </header>
 
     <!-- Main Content -->
     <main class="main-content">
-      
+
       <!-- Card Formulario -->
       <section class="upload-section glass-panel">
-        
+
         <!-- Creator Identification -->
         <div class="form-row">
           <div class="form-group">
@@ -47,14 +53,16 @@
               <span>👤 Tu Nombre / Apodo</span>
               <span class="label-hint">(Requerido para generar)</span>
             </label>
-            <input type="text" id="creatorNameInput" class="form-input" placeholder="Ejemplo: Carlos / JuanJugon" autocomplete="off">
+            <input type="text" id="creatorNameInput" class="form-input" placeholder="Ejemplo: Carlos / JuanJugon"
+              autocomplete="off">
           </div>
           <div class="form-group">
             <label for="creatorIgInput" class="form-label">
               <span>📸 Tu Instagram</span>
               <span class="label-hint">(Opcional)</span>
             </label>
-            <input type="text" id="creatorIgInput" class="form-input" placeholder="Ejemplo: @carlos_jugon" autocomplete="off">
+            <input type="text" id="creatorIgInput" class="form-input" placeholder="Ejemplo: @carlos_jugon"
+              autocomplete="off">
           </div>
         </div>
 
@@ -90,7 +98,8 @@
               <span>🏷️ Categoría o Pista Opcional</span>
               <span class="label-hint">(Aparece en la imagen)</span>
             </label>
-            <input type="text" id="categoryInput" class="form-input" placeholder="Ejemplo: Juego de Mesa / Película / Serie" autocomplete="off" disabled>
+            <input type="text" id="categoryInput" class="form-input"
+              placeholder="Ejemplo: Juego de Mesa / Película / Serie" autocomplete="off" disabled>
           </div>
         </div>
 
@@ -134,11 +143,12 @@
 
       <!-- Results Gallery -->
       <section id="resultsSection" class="results-section hidden">
-        
+
         <div class="results-header">
           <div>
             <h2 class="section-title">🖼️ Resultados Generados</h2>
-            <p class="section-subtitle">Toca cualquier botón para guardar en la galería de tu teléfono o computadora.</p>
+            <p class="section-subtitle">Toca cualquier botón para guardar en la galería de tu teléfono o computadora.
+            </p>
           </div>
           <button type="button" id="downloadAllBtn" class="btn-success">
             <span>📥 Descargar las 5 Imágenes</span>
@@ -183,5 +193,7 @@
   <script src="assets/qrData.js"></script>
   <script src="assets/blackLogoData.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/back-home.js"></script>
 </body>
+
 </html>

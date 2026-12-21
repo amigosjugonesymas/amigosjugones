@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Silueta Jugona — Desafíos Visuales de Amigos Jugones</title>
-  <meta name="description" content="Crea tarjetas HD con desafíos visuales y siluetas estilo '¿Quién es este juego?' para compartir en tu grupo de WhatsApp de Amigos Jugones.">
-  
+  <meta name="description"
+    content="Crea tarjetas HD con desafíos visuales y siluetas estilo '¿Quién es este juego?' para compartir en tu grupo de WhatsApp de Amigos Jugones.">
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/logo.png">
 
   <!-- Google Fonts: Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="app-container">
     <!-- Header -->
@@ -28,7 +32,8 @@
           <span>🎮 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
         </div>
         <h1 class="app-title">Silueta Jugona <span class="highlight-text">DESAFÍOS VISUALES</span></h1>
-        <p class="app-subtitle">Genera automáticamente tarjetas HD estilo <em>"¿Cuál es este juego?"</em> para compartir en tu grupo de <strong>AMIGOS JUGONES</strong>.</p>
+        <p class="app-subtitle">Genera automáticamente tarjetas HD estilo <em>"¿Cuál es este juego?"</em> para compartir
+          en tu grupo de <strong>AMIGOS JUGONES</strong>.</p>
       </div>
     </header>
 
@@ -69,32 +74,21 @@
 
           <form id="siluetaForm" class="trivia-form" onsubmit="return false;">
             <!-- Creator Identification (Required) -->
-            <div class="form-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 18px;">
+            <div class="form-group"
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 18px;">
               <div>
                 <label for="creatorNameInput" class="form-label">
                   👤 Tu Nombre / Apodo <span class="label-required">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="creatorNameInput" 
-                  class="form-control" 
-                  placeholder="Ej. Carlos / JuanJugon"
-                  maxlength="35"
-                  autocomplete="off"
-                >
+                <input type="text" id="creatorNameInput" class="form-control" placeholder="Ej. Carlos / JuanJugon"
+                  maxlength="35" autocomplete="off">
               </div>
               <div>
                 <label for="creatorIgInput" class="form-label">
                   📸 Tu Instagram <span class="label-required">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="creatorIgInput" 
-                  class="form-control" 
-                  placeholder="Ej. @carlos_jugon"
-                  maxlength="35"
-                  autocomplete="off"
-                >
+                <input type="text" id="creatorIgInput" class="form-control" placeholder="Ej. @carlos_jugon"
+                  maxlength="35" autocomplete="off">
               </div>
             </div>
 
@@ -103,19 +97,18 @@
               <label for="challengeTitleInput" class="form-label">
                 ❓ Título o Pregunta del Desafío <span class="label-required">*</span>
               </label>
-              <input 
-                type="text" 
-                id="challengeTitleInput" 
-                class="form-control" 
-                value="¿CUÁL ES ESTE JUEGO?"
-                placeholder="Ej. ¿CUÁL ES ESTE JUEGO? o ¿QUIÉN ES ESTE PERSONAJE?"
-                maxlength="60"
-                required
-              >
+              <input type="text" id="challengeTitleInput" class="form-control" value="¿CUÁL ES ESTE JUEGO?"
+                placeholder="Ej. ¿CUÁL ES ESTE JUEGO? o ¿QUIÉN ES ESTE PERSONAJE?" maxlength="60" required>
               <div class="quick-title-tags">
-                <span class="quick-tag" onclick="document.getElementById('challengeTitleInput').value = '¿CUÁL ES ESTE JUEGO?';">🎲 ¿CUÁL ES ESTE JUEGO?</span>
-                <span class="quick-tag" onclick="document.getElementById('challengeTitleInput').value = '¿QUIÉN ES ESTE PERSONAJE?';">🥷 ¿QUIÉN ES ESTE PERSONAJE?</span>
-                <span class="quick-tag" onclick="document.getElementById('challengeTitleInput').value = '¿A QUÉ JUEGO PERTENECE?';">🧩 ¿A QUÉ JUEGO PERTENECE?</span>
+                <span class="quick-tag"
+                  onclick="document.getElementById('challengeTitleInput').value = '¿CUÁL ES ESTE JUEGO?';">🎲 ¿CUÁL ES
+                  ESTE JUEGO?</span>
+                <span class="quick-tag"
+                  onclick="document.getElementById('challengeTitleInput').value = '¿QUIÉN ES ESTE PERSONAJE?';">🥷
+                  ¿QUIÉN ES ESTE PERSONAJE?</span>
+                <span class="quick-tag"
+                  onclick="document.getElementById('challengeTitleInput').value = '¿A QUÉ JUEGO PERTENECE?';">🧩 ¿A QUÉ
+                  JUEGO PERTENECE?</span>
               </div>
             </div>
 
@@ -124,13 +117,8 @@
               <label for="categoryInput" class="form-label">
                 🏷️ Categoría o Pista Temática <span class="label-optional">(Opcional)</span>
               </label>
-              <input 
-                type="text" 
-                id="categoryInput" 
-                class="form-control" 
-                placeholder="Ej. Eurogame, Cartas, Clásicos, Miniaturas, Videojuego..."
-                maxlength="50"
-              >
+              <input type="text" id="categoryInput" class="form-control"
+                placeholder="Ej. Eurogame, Cartas, Clásicos, Miniaturas, Videojuego..." maxlength="50">
             </div>
 
             <!-- Main Challenge Image (Required) -->
@@ -138,7 +126,7 @@
               <label class="form-label">
                 🖼️ Imagen del Desafío a Adivinar <span class="label-required">*</span>
               </label>
-              
+
               <!-- Drop Zone -->
               <div id="imageDropZone" class="evidence-drop-zone" tabindex="0">
                 <input type="file" id="imageFileInput" accept="image/*" class="file-input-hidden">
@@ -152,12 +140,8 @@
               <!-- URL Input Fallback -->
               <div class="url-input-wrap">
                 <span class="url-icon">🔗</span>
-                <input 
-                  type="url" 
-                  id="imageUrlInput" 
-                  class="form-control input-url" 
-                  placeholder="o pega el enlace directo de una imagen (https://...)"
-                >
+                <input type="url" id="imageUrlInput" class="form-control input-url"
+                  placeholder="o pega el enlace directo de una imagen (https://...)">
               </div>
 
               <!-- Preview Wrap -->
@@ -212,14 +196,16 @@
                   <div>
                     <strong class="notice-title">Consejo para Silueta estilo Pokémon:</strong>
                     <p class="notice-subtitle">
-                      Para que la silueta trace el contorno del personaje u objeto (y no un recuadro cuadrado negro), se recomienda subir una imagen en <strong>PNG con fondo transparente</strong>.
+                      Para que la silueta trace el contorno del personaje u objeto (y no un recuadro cuadrado negro), se
+                      recomienda subir una imagen en <strong>PNG con fondo transparente</strong>.
                     </p>
                   </div>
                 </div>
 
                 <!-- Alerta dinámica si se detecta fondo sólido -->
                 <div id="solidBgWarning" class="solid-bg-warning hidden">
-                  ⚠️ <strong>Fondo opaco detectado:</strong> Tu imagen no tiene transparencia. Quedará como un bloque rectangular a menos que le quites el fondo o actives la auto-remoción abajo.
+                  ⚠️ <strong>Fondo opaco detectado:</strong> Tu imagen no tiene transparencia. Quedará como un bloque
+                  rectangular a menos que le quites el fondo o actives la auto-remoción abajo.
                 </div>
 
                 <div class="notice-tools-row">
@@ -249,15 +235,7 @@
                 </div>
                 <div class="slider-track-wrap">
                   <span class="slider-bound-label">Ligero</span>
-                  <input 
-                    type="range" 
-                    id="blurRangeInput" 
-                    min="4" 
-                    max="45" 
-                    value="16" 
-                    step="1" 
-                    class="blur-slider"
-                  >
+                  <input type="range" id="blurRangeInput" min="4" max="45" value="16" step="1" class="blur-slider">
                   <span class="slider-bound-label">Muy Oculto</span>
                 </div>
                 <p class="slider-hint">
@@ -299,14 +277,8 @@
               <label for="answerInput" class="form-label">
                 ✅ Respuesta Correcta / Nombre Real <span class="label-required">*</span>
               </label>
-              <input 
-                type="text" 
-                id="answerInput" 
-                class="form-control input-answer" 
-                placeholder="Ej. Catan / Scythe / Meeple Rojo / Pikachu"
-                maxlength="100"
-                required
-              >
+              <input type="text" id="answerInput" class="form-control input-answer"
+                placeholder="Ej. Catan / Scythe / Meeple Rojo / Pikachu" maxlength="100" required>
             </div>
 
             <!-- Fact / Explanation (Optional) -->
@@ -314,13 +286,9 @@
               <label for="explanationInput" class="form-label">
                 💡 Dato Curioso o Explicación para la Solución <span class="label-optional">(Opcional)</span>
               </label>
-              <input 
-                type="text" 
-                id="explanationInput" 
-                class="form-control" 
+              <input type="text" id="explanationInput" class="form-control"
                 placeholder="Ej. Diseñado por Klaus Teuber en 1995. Ha vendido más de 40 millones de copias."
-                maxlength="140"
-              >
+                maxlength="140">
             </div>
 
             <!-- Format / Aspect Ratio Selector -->
@@ -412,5 +380,7 @@
   <script src="assets/qrData.js"></script>
   <script src="assets/blackLogoData.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/back-home.js"></script>
 </body>
+
 </html>

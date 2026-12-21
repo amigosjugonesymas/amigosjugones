@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Versus Jugón — Desafíos de Versus y ¿Qué Prefieres?</title>
-  <meta name="description" content="Crea tarjetas HD de Versus y ¿Qué Prefieres? (Opción A vs Opción B) para votar y compartir en tu grupo de WhatsApp de Amigos Jugones.">
-  
+  <meta name="description"
+    content="Crea tarjetas HD de Versus y ¿Qué Prefieres? (Opción A vs Opción B) para votar y compartir en tu grupo de WhatsApp de Amigos Jugones.">
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/logo.png">
 
   <!-- Google Fonts: Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="app-container">
     <!-- Header -->
@@ -28,7 +32,9 @@
           <span>🎮 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
         </div>
         <h1 class="app-title">VERSUS JUGÓN <span class="highlight-text">DESAFÍOS DE VERSUS</span></h1>
-        <p class="app-subtitle">Genera automáticamente tarjetas de <strong>¿Qué Prefieres?</strong> o <strong>Versus (A vs B)</strong> en HD para votar y compartir los resultados en tu grupo de <strong>AMIGOS JUGONES</strong>.</p>
+        <p class="app-subtitle">Genera automáticamente tarjetas de <strong>¿Qué Prefieres?</strong> o <strong>Versus (A
+            vs B)</strong> en HD para votar y compartir los resultados en tu grupo de <strong>AMIGOS JUGONES</strong>.
+        </p>
       </div>
     </header>
 
@@ -101,27 +107,15 @@
                   <label for="creatorNameInput" class="form-label">
                     👤 Tu Nombre / Apodo <span class="label-required">*</span>
                   </label>
-                  <input 
-                    type="text" 
-                    id="creatorNameInput" 
-                    class="form-control" 
-                    placeholder="Ej. Carlos / JugónMaster"
-                    maxlength="35"
-                    autocomplete="off"
-                  >
+                  <input type="text" id="creatorNameInput" class="form-control" placeholder="Ej. Carlos / JugónMaster"
+                    maxlength="35" autocomplete="off">
                 </div>
                 <div>
                   <label for="creatorIgInput" class="form-label">
                     📸 Tu Instagram <span class="label-required">*</span>
                   </label>
-                  <input 
-                    type="text" 
-                    id="creatorIgInput" 
-                    class="form-control" 
-                    placeholder="Ej. @carlos_jugon"
-                    maxlength="35"
-                    autocomplete="off"
-                  >
+                  <input type="text" id="creatorIgInput" class="form-control" placeholder="Ej. @carlos_jugon"
+                    maxlength="35" autocomplete="off">
                 </div>
               </div>
 
@@ -130,13 +124,8 @@
                 <label for="categoryInput" class="form-label">
                   🏷️ Categoría o Tema <span class="label-optional">(Opcional)</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="categoryInput" 
-                  class="form-control" 
-                  placeholder="Ej. Cine, Comida, Videojuegos, Dilemas, Superhéroes..."
-                  maxlength="50"
-                >
+                <input type="text" id="categoryInput" class="form-control"
+                  placeholder="Ej. Cine, Comida, Videojuegos, Dilemas, Superhéroes..." maxlength="50">
               </div>
 
               <!-- Main Dilemma / Question Input -->
@@ -144,15 +133,8 @@
                 <label for="questionInput" class="form-label">
                   ❓ Pregunta / Dilema Principal <span class="label-required">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="questionInput" 
-                  class="form-control textarea-question" 
-                  placeholder="Ej. ¿Qué prefieres para toda la vida?"
-                  value="¿Qué prefieres?"
-                  maxlength="100"
-                  required
-                >
+                <input type="text" id="questionInput" class="form-control textarea-question"
+                  placeholder="Ej. ¿Qué prefieres para toda la vida?" value="¿Qué prefieres?" maxlength="100" required>
               </div>
 
               <!-- OPTION A BOX -->
@@ -161,19 +143,13 @@
                   <span class="option-badge-large badge-a">OPCIÓN A</span>
                   <span class="option-block-title">Primer Competidor</span>
                 </div>
-                
+
                 <div class="form-group">
                   <label for="optionATextInput" class="form-label">
                     🔴 Nombre / Descripción A <span class="label-required">*</span>
                   </label>
-                  <input 
-                    type="text" 
-                    id="optionATextInput" 
-                    class="form-control input-option-a" 
-                    placeholder="Ej. Volver al futuro 1"
-                    maxlength="80"
-                    required
-                  >
+                  <input type="text" id="optionATextInput" class="form-control input-option-a"
+                    placeholder="Ej. Volver al futuro 1" maxlength="80" required>
                 </div>
 
                 <!-- Dropzone Image A -->
@@ -189,12 +165,8 @@
                       <p class="drop-zone-sub">para Opción A</p>
                     </div>
                   </div>
-                  <input 
-                    type="url" 
-                    id="urlInputA" 
-                    class="form-control input-url margin-top-xs" 
-                    placeholder="o pega enlace URL de imagen A (https://...)"
-                  >
+                  <input type="url" id="urlInputA" class="form-control input-url margin-top-xs"
+                    placeholder="o pega enlace URL de imagen A (https://...)">
                   <div id="previewWrapA" class="evidence-preview-wrap hidden margin-top-xs">
                     <img id="previewImgA" src="" alt="Previsualización A" class="evidence-preview-img">
                     <button type="button" id="removeImgBtnA" class="btn-remove-evidence">❌ Quitar Foto A</button>
@@ -213,19 +185,13 @@
                   <span class="option-badge-large badge-b">OPCIÓN B</span>
                   <span class="option-block-title">Segundo Competidor</span>
                 </div>
-                
+
                 <div class="form-group">
                   <label for="optionBTextInput" class="form-label">
                     🔵 Nombre / Descripción B <span class="label-required">*</span>
                   </label>
-                  <input 
-                    type="text" 
-                    id="optionBTextInput" 
-                    class="form-control input-option-b" 
-                    placeholder="Ej. Volver al futuro 2"
-                    maxlength="80"
-                    required
-                  >
+                  <input type="text" id="optionBTextInput" class="form-control input-option-b"
+                    placeholder="Ej. Volver al futuro 2" maxlength="80" required>
                 </div>
 
                 <!-- Dropzone Image B -->
@@ -241,12 +207,8 @@
                       <p class="drop-zone-sub">para Opción B</p>
                     </div>
                   </div>
-                  <input 
-                    type="url" 
-                    id="urlInputB" 
-                    class="form-control input-url margin-top-xs" 
-                    placeholder="o pega enlace URL de imagen B (https://...)"
-                  >
+                  <input type="url" id="urlInputB" class="form-control input-url margin-top-xs"
+                    placeholder="o pega enlace URL de imagen B (https://...)">
                   <div id="previewWrapB" class="evidence-preview-wrap hidden margin-top-xs">
                     <img id="previewImgB" src="" alt="Previsualización B" class="evidence-preview-img">
                     <button type="button" id="removeImgBtnB" class="btn-remove-evidence">❌ Quitar Foto B</button>
@@ -267,27 +229,15 @@
                     <label for="votosAInput" class="form-label color-pink">
                       🔴 Votos Reales Opción A
                     </label>
-                    <input 
-                      type="number" 
-                      id="votosAInput" 
-                      class="form-control input-vote-num" 
-                      value="10"
-                      min="0"
-                      max="9999"
-                    >
+                    <input type="number" id="votosAInput" class="form-control input-vote-num" value="10" min="0"
+                      max="9999">
                   </div>
                   <div>
                     <label for="votosBInput" class="form-label color-cyan">
                       🔵 Votos Reales Opción B
                     </label>
-                    <input 
-                      type="number" 
-                      id="votosBInput" 
-                      class="form-control input-vote-num" 
-                      value="10"
-                      min="0"
-                      max="9999"
-                    >
+                    <input type="number" id="votosBInput" class="form-control input-vote-num" value="10" min="0"
+                      max="9999">
                   </div>
                 </div>
 
@@ -324,13 +274,8 @@
                 <label for="noteInput" class="form-label">
                   📝 Nota / Regla / Contexto <span class="label-optional">(Opcional)</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="noteInput" 
-                  class="form-control" 
-                  placeholder="Ej. ¡Votación oficial del grupo de WhatsApp!"
-                  maxlength="120"
-                >
+                <input type="text" id="noteInput" class="form-control"
+                  placeholder="Ej. ¡Votación oficial del grupo de WhatsApp!" maxlength="120">
               </div>
 
               <!-- Format / Aspect Ratio Selector -->
@@ -457,5 +402,7 @@
   <script src="assets/blackLogoData.js"></script>
   <script src="assets/imageNormalizer.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/back-home.js"></script>
 </body>
+
 </html>

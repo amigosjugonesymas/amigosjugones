@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trivia Jugona — Desafíos de Trivia de Amigos Jugones</title>
-  <meta name="description" content="Crea tarjetas HD de Preguntas y Respuestas para compartir trivias y desafíos en tu grupo de WhatsApp.">
-  
+  <meta name="description"
+    content="Crea tarjetas HD de Preguntas y Respuestas para compartir trivias y desafíos en tu grupo de WhatsApp.">
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/logo.png">
 
   <!-- Google Fonts: Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="app-container">
     <!-- Header -->
@@ -28,7 +32,8 @@
           <span>🎮 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
         </div>
         <h1 class="app-title">Trivia Jugona <span class="highlight-text">DESAFÍOS DE TRIVIA</span></h1>
-        <p class="app-subtitle">Genera automáticamente tarjetas de Pregunta y Respuesta en HD para compartir en tu grupo de <strong>AMIGOS JUGONES</strong>.</p>
+        <p class="app-subtitle">Genera automáticamente tarjetas de Pregunta y Respuesta en HD para compartir en tu grupo
+          de <strong>AMIGOS JUGONES</strong>.</p>
       </div>
     </header>
 
@@ -69,32 +74,21 @@
 
           <form id="triviaForm" class="trivia-form" onsubmit="return false;">
             <!-- Creator Identification (Required) -->
-            <div class="form-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 18px;">
+            <div class="form-group"
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 18px;">
               <div>
                 <label for="creatorNameInput" class="form-label">
                   👤 Tu Nombre / Apodo <span class="label-required">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="creatorNameInput" 
-                  class="form-control" 
-                  placeholder="Ej. Carlos / JuanJugon"
-                  maxlength="35"
-                  autocomplete="off"
-                >
+                <input type="text" id="creatorNameInput" class="form-control" placeholder="Ej. Carlos / JuanJugon"
+                  maxlength="35" autocomplete="off">
               </div>
               <div>
                 <label for="creatorIgInput" class="form-label">
                   📸 Tu Instagram <span class="label-required">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="creatorIgInput" 
-                  class="form-control" 
-                  placeholder="Ej. @carlos_jugon"
-                  maxlength="35"
-                  autocomplete="off"
-                >
+                <input type="text" id="creatorIgInput" class="form-control" placeholder="Ej. @carlos_jugon"
+                  maxlength="35" autocomplete="off">
               </div>
             </div>
 
@@ -103,13 +97,8 @@
               <label for="categoryInput" class="form-label">
                 🏷️ Categoría o Tema <span class="label-optional">(Opcional)</span>
               </label>
-              <input 
-                type="text" 
-                id="categoryInput" 
-                class="form-control" 
-                placeholder="Ej. Cine, Videojuegos, Geografía, Historia, Anime..."
-                maxlength="50"
-              >
+              <input type="text" id="categoryInput" class="form-control"
+                placeholder="Ej. Cine, Videojuegos, Geografía, Historia, Anime..." maxlength="50">
             </div>
 
             <!-- Question Input (Required) -->
@@ -117,13 +106,8 @@
               <label for="questionInput" class="form-label">
                 ❓ Pregunta o Desafío de Trivia <span class="label-required">*</span>
               </label>
-              <textarea 
-                id="questionInput" 
-                class="form-control textarea-question" 
-                placeholder="Ej. ¿En qué año se lanzó el primer videojuego de Mario Bros?"
-                rows="3" 
-                required
-              ></textarea>
+              <textarea id="questionInput" class="form-control textarea-question"
+                placeholder="Ej. ¿En qué año se lanzó el primer videojuego de Mario Bros?" rows="3" required></textarea>
             </div>
 
             <!-- Optional Multiple Choice Options -->
@@ -159,14 +143,8 @@
               <label for="answerInput" class="form-label">
                 ✅ Respuesta Correcta <span class="label-required">*</span>
               </label>
-              <input 
-                type="text" 
-                id="answerInput" 
-                class="form-control input-answer" 
-                placeholder="Ej. 1983 - Mario Bros Arcade"
-                maxlength="120"
-                required
-              >
+              <input type="text" id="answerInput" class="form-control input-answer"
+                placeholder="Ej. 1983 - Mario Bros Arcade" maxlength="120" required>
             </div>
 
             <!-- Optional Evidence Toggle / Section -->
@@ -181,20 +159,15 @@
                 <label for="evidenceTextInput" class="form-label">
                   📝 Nota de Evidencia, Fuente o Explicación <span class="label-optional">(Opcional)</span>
                 </label>
-                <input 
-                  type="text" 
-                  id="evidenceTextInput" 
-                  class="form-control" 
-                  placeholder="Ej. Fuente: IMDB / Wikipedia - Capítulo 4 de la saga oficial"
-                  maxlength="140"
-                >
+                <input type="text" id="evidenceTextInput" class="form-control"
+                  placeholder="Ej. Fuente: IMDB / Wikipedia - Capítulo 4 de la saga oficial" maxlength="140">
               </div>
 
               <div class="form-group">
                 <label class="form-label">
                   📷 Imagen, Captura o URL de Prueba <span class="label-optional">(Opcional)</span>
                 </label>
-                
+
                 <!-- Paste / Upload / Drag Drop Zone -->
                 <div id="evidenceDropZone" class="evidence-drop-zone" tabindex="0">
                   <input type="file" id="evidenceImageInput" accept="image/*" class="file-input-hidden">
@@ -208,12 +181,8 @@
                 <!-- URL Input Fallback -->
                 <div class="url-input-wrap">
                   <span class="url-icon">🔗</span>
-                  <input 
-                    type="url" 
-                    id="evidenceUrlInput" 
-                    class="form-control input-url" 
-                    placeholder="o pega el enlace / URL directa de una imagen (https://...)"
-                  >
+                  <input type="url" id="evidenceUrlInput" class="form-control input-url"
+                    placeholder="o pega el enlace / URL directa de una imagen (https://...)">
                 </div>
 
                 <div id="evidencePreviewWrap" class="evidence-preview-wrap hidden">
@@ -315,5 +284,7 @@
   <script src="assets/qrData.js"></script>
   <script src="assets/blackLogoData.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/back-home.js"></script>
 </body>
+
 </html>

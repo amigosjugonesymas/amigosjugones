@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Revoltijo Jugón - Acertijos Cifrados de Amigos Jugones. Generador de acertijos y criptogramas de palabras para la comunidad.">
+  <meta name="description"
+    content="Revoltijo Jugón - Acertijos Cifrados de Amigos Jugones. Generador de acertijos y criptogramas de palabras para la comunidad.">
   <title>Revoltijo Jugón — Acertijos Cifrados de Amigos Jugones</title>
-  
+
   <!-- Fonts Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/logo.png">
 
   <!-- CSS -->
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="app-container">
-    
+
     <!-- Header -->
     <header class="app-header">
       <div class="logo-container">
@@ -30,7 +35,8 @@
           <span>🔤 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
         </div>
         <h1 class="app-title">Revoltijo Jugón <span class="highlight-text">ACERTIJOS CIFRADOS</span></h1>
-        <p class="app-subtitle">Genera automáticamente 4 pistas codificadas para tu palabra o frase secreta + la solución para la comunidad de <strong>AMIGOS JUGONES</strong>.</p>
+        <p class="app-subtitle">Genera automáticamente 4 pistas codificadas para tu palabra o frase secreta + la
+          solución para la comunidad de <strong>AMIGOS JUGONES</strong>.</p>
       </div>
     </header>
 
@@ -61,23 +67,25 @@
 
     <!-- Main Content -->
     <main class="main-content">
-      
+
       <!-- Card Formulario -->
       <section class="upload-section glass-panel">
-        
+
         <!-- Creator Identification -->
         <div class="form-row">
           <div class="form-group">
             <label for="creatorNameInput" class="form-label">
               <span>👤 Tu Nombre / Apodo</span>
             </label>
-            <input type="text" id="creatorNameInput" class="form-input" placeholder="Ejemplo: Carlos / JuanJugon" autocomplete="off">
+            <input type="text" id="creatorNameInput" class="form-input" placeholder="Ejemplo: Carlos / JuanJugon"
+              autocomplete="off">
           </div>
           <div class="form-group">
             <label for="creatorIgInput" class="form-label">
               <span>📸 Tu Instagram</span>
             </label>
-            <input type="text" id="creatorIgInput" class="form-input" placeholder="Ejemplo: @carlos_jugon" autocomplete="off">
+            <input type="text" id="creatorIgInput" class="form-input" placeholder="Ejemplo: @carlos_jugon"
+              autocomplete="off">
           </div>
         </div>
 
@@ -87,7 +95,8 @@
             <span>🔤 Palabra o Frase Secreta</span>
             <span class="label-hint">(se generarán 4 pistas codificadas + la solución)</span>
           </label>
-          <input type="text" id="secretTextInput" class="form-input" placeholder="Ejemplo: El Señor de los Anillos" autocomplete="off">
+          <input type="text" id="secretTextInput" class="form-input" placeholder="Ejemplo: El Señor de los Anillos"
+            autocomplete="off">
         </div>
 
         <!-- Input Category/Theme -->
@@ -96,7 +105,8 @@
             <span>🏷️ Categoría o Pista Opcional</span>
             <span class="label-hint">(aparecerá en la cabecera de la tarjeta)</span>
           </label>
-          <input type="text" id="categoryInput" class="form-input" placeholder="Ejemplo: Juego de Mesa / Película / Videojuego" autocomplete="off">
+          <input type="text" id="categoryInput" class="form-input"
+            placeholder="Ejemplo: Juego de Mesa / Película / Videojuego" autocomplete="off">
         </div>
 
         <!-- Format / Aspect Ratio Selector -->
@@ -130,7 +140,8 @@
           <button type="button" id="generateBtn" class="btn-primary" disabled>
             <span>✨ Generar 5 Imágenes PNG (Revoltijo Codificado)</span>
           </button>
-          <button type="button" id="regenerateBtn" class="btn-secondary hidden" title="Generar de nuevo otras variaciones de codificación">
+          <button type="button" id="regenerateBtn" class="btn-secondary hidden"
+            title="Generar de nuevo otras variaciones de codificación">
             <span>🔄 Volver a Generar (Nuevas Variaciones)</span>
           </button>
         </div>
@@ -145,11 +156,12 @@
 
       <!-- Results Gallery -->
       <section id="resultsSection" class="results-section hidden">
-        
+
         <div class="results-header">
           <div>
             <h2 class="section-title">🖼️ Pistas Generadas — Elige cuál compartir</h2>
-            <p class="section-subtitle">Descarga las pistas y comparte con el grupo la que quieras, en el orden que quieras.</p>
+            <p class="section-subtitle">Descarga las pistas y comparte con el grupo la que quieras, en el orden que
+              quieras.</p>
           </div>
           <button type="button" id="downloadAllBtn" class="btn-success">
             <span>📥 Descargar las 5 Imágenes</span>
@@ -193,5 +205,7 @@
   <script src="assets/blackLogoData.js"></script>
   <script src="assets/qrData.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/back-home.js"></script>
 </body>
+
 </html>

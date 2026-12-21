@@ -43,7 +43,7 @@ class AJRequestHandler(GetRoutesMixin, PostRoutesMixin, http.server.SimpleHTTPRe
     })
     _STATIC_PREFIXES = (
         '/js/', '/css/', '/imagenes/', '/icons/',
-        '/uploads/temp_misiones/',
+        '/uploads/temp_misiones/', '/juegos/shared/',
     )
 
     def _is_static_allowed(self, path: str) -> bool:
