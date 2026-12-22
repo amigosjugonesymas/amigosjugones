@@ -818,7 +818,7 @@
         ctx.restore();
     }
 
-    // ── Función Principal Generadora de las 6 Tarjetas ────────────────────────
+    // ── Función Principal Generadora de las 5 Tarjetas ────────────────────────
     async function generateAllCards(engineResult, options = {}) {
         const {
             creatorName = 'Comunidad',
