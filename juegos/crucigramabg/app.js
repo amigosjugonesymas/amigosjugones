@@ -38,6 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentRaw = [];
 
     const MAX_WORDS = 7;
+    const MAX_WORD_LEN = 20;
+    const MAX_CLUE_LEN = 90;
 
     function escapeHtml(text) {
         return String(text == null ? '' : text)
@@ -186,6 +188,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (normalized.length < 2) {
             setHint('La palabra debe tener al menos 2 letras.', true);
             if (wordInput) wordInput.focus();
+            return;
+        }
+        if (normalized.length > MAX_WORD_LEN) {
+            setHint('La palabra "' + normalized + '" tiene ' + normalized.length + ' letras. Máximo ' + MAX_WORD_LEN + ' para que el tablero se vea bien.', true);
+            if (wordInput) wordInput.focus();
+            return;
+        }
+        if (clueRaw.length > MAX_CLUE_LEN) {
+            setHint('La pista es muy larga (' + clueRaw.length + ' caracteres). Máximo ' + MAX_CLUE_LEN + '. Acórtala para que se lea en la tarjeta.', true);
+            if (clueInput) clueInput.focus();
             return;
         }
         if (currentRaw.length >= MAX_WORDS) {

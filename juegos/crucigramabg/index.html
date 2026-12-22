@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CrucigramaBG — Generador Oficial de Crucigramas | Amigos Jugones</title>
     <meta name="description"
-        content="Crea y genera automáticamente 6 tarjetas de crucigramas con pistas progresivas y diseño oficial de Amigos Jugones.">
+        content="Crea y genera automáticamente 5 tarjetas de crucigramas con las pistas incluidas en cada tarjeta y diseño oficial de Amigos Jugones.">
 
     <!-- OpenGraph / Twitter Cards -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="CrucigramaBG — Desafío de Crucigramas de Amigos Jugones">
     <meta property="og:description"
-        content="Genera 6 tarjetas con crucigramas vacíos, retos con pistas de letras progresivas, solución completa y tarjeta de pistas.">
+        content="Genera 5 tarjetas con crucigrama vacío, retos con pistas de letras progresivas y solución completa. Las pistas viajan en cada tarjeta.">
     <meta property="og:image" content="assets/logo.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="CrucigramaBG — Amigos Jugones">
@@ -30,7 +30,7 @@
         rel="stylesheet">
 
     <!-- CSS (version en query para forzar recarga tras el pulido visual) -->
-    <link rel="stylesheet" href="styles.css?v=20261222a">
+    <link rel="stylesheet" href="styles.css?v=20261222b">
 </head>
 
 <body>
@@ -46,8 +46,8 @@
                     <span>🧩 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
                 </div>
                 <h1 class="app-title">Crucigrama<span class="highlight-text">BG</span></h1>
-                <p class="app-subtitle">Crea tu crucigrama personalizado y genera automáticamente el set de 6 tarjetas
-                    (Vacío, Retos 1-3 con letras pistas, Solución y Tarjeta de Pistas). Las pistas van incluidas en cada
+                <p class="app-subtitle">Crea tu crucigrama personalizado y genera automáticamente el set de 5 tarjetas
+                    (Vacío, Retos 1-3 con letras pistas y Solución). Las pistas van incluidas en cada
                     tarjeta: nadie tendrá que buscar la imagen anterior. Listas para compartir.</p>
             </div>
         </header>
@@ -71,7 +71,7 @@
             <div class="step-card">
                 <span class="step-num">3</span>
                 <div class="step-info">
-                    <h3>Descarga tus 6 tarjetas</h3>
+                    <h3>Descarga tus 5 tarjetas</h3>
                     <p>Obtén el set completo listo para Instagram o WhatsApp.</p>
                 </div>
             </div>
@@ -138,7 +138,7 @@
                                 <div class="input-wrap-clue">
                                     <input type="text" id="clueInput" class="form-control"
                                         placeholder="Pista o definición (ej. Famoso juego de colonos y ovejas)"
-                                        maxlength="140" aria-label="Pista">
+                                        maxlength="90" aria-label="Pista">
                                 </div>
                                 <button type="button" id="addWordBtn" class="btn-primary btn-add-word">
                                     <span>➕ Agregar</span>
@@ -146,7 +146,7 @@
                             </div>
 
                             <p class="editor-hint" id="editorHint">Escribe la palabra y su pista, luego pulsa "Agregar"
-                                o presiona Enter. Puedes agregar hasta 7 palabras.</p>
+                                o presiona Enter. Hasta 7 palabras (2 a 20 letras) y pistas de máximo 90 caracteres.</p>
 
                             <!-- Lista de palabras activas -->
                             <div class="active-words-container">
@@ -216,7 +216,7 @@
             <!-- Loader con Spinner Neón -->
             <div id="loader" class="loader-container hidden" aria-live="assertive">
                 <div class="pixel-spinner"></div>
-                <p id="loaderMessage">Cruzando palabras y renderizando las 6 tarjetas de CrucigramaBG...</p>
+                <p id="loaderMessage">Cruzando palabras y renderizando las 5 tarjetas de CrucigramaBG...</p>
             </div>
 
             <!-- Zona de Previsualización del Tablero en Vivo -->
@@ -349,10 +349,10 @@
     <script src="assets/logoData.js"></script>
     <script src="assets/blackLogoData.js"></script>
     <script src="assets/qrData.js"></script>
-    <script src="words.js?v=20261222a"></script>
-    <script src="engine.js?v=20261222a"></script>
-    <script src="canvas_cards.js?v=20261222a"></script>
-    <script src="app.js?v=20261222a"></script>
+    <script src="words.js?v=20261222b"></script>
+    <script src="engine.js?v=20261222b"></script>
+    <script src="canvas_cards.js?v=20261222b"></script>
+    <script src="app.js?v=20261222b"></script>
     <script src="../shared/back-home.js"></script>
 </body>
 

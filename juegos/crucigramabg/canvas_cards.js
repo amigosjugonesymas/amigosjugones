@@ -168,10 +168,12 @@
         ctx.fillRect(0, footerY, canvasW, 2);
 
         // 1. Tarjeta QR grande a la izquierda (solapada sobre el pie)
-        const qrCardW = isVertical ? 230 : 125;
-        const qrCardH = isVertical ? 230 : 125;
+        // Estilo suite oficial (igual que pistasbg): el QR flota anclado a la
+        // base del canvas y el logo BLACK comparte esa misma línea base.
+        const qrCardW = isVertical ? 230 : 150;
+        const qrCardH = isVertical ? 230 : 150;
         const qrCardX = isVertical ? 22 : 14;
-        const qrCardY = isVertical ? (footerY - 105) : (footerY + 2);
+        const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -217,7 +219,7 @@
         // 3. Logo BLACK grande a la derecha + "Sistema creado por"
         const blackLogoSize = isVertical ? 95 : 80;
         const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
-        const qrCardBaseY = isVertical ? (qrCardY + qrCardH) : (canvasH - 8);
+        const qrCardBaseY = qrCardY + qrCardH;
 
         if (blackLogoImg && blackLogoImg.complete && blackLogoImg.naturalWidth > 0) {
             const logoAspect = blackLogoImg.naturalWidth / blackLogoImg.naturalHeight;
@@ -667,7 +669,7 @@
         const titleH = isVertical ? 70 : 62;
         const colLabelH = isVertical ? 44 : 38;
         const rowGap = isVertical ? 12 : 10;
-        const maxLines = 2;
+        const maxLines = 3;
         const badgeW = 40;
 
         const across = (gridData && gridData.cluesAcross) || [];
@@ -703,7 +705,7 @@
         ctx.restore();
 
         const needed = titleH + colLabelH + contentH + 24;
-        const panelH = Math.max(isVertical ? 320 : 280, Math.min(needed, isVertical ? 470 : 420));
+        const panelH = Math.max(isVertical ? 340 : 300, Math.min(needed, isVertical ? 520 : 480));
         return {
             panelH: panelH, fontPx: fontPx, lineH: lineH, panelPadX: panelPadX,
             titleH: titleH, colLabelH: colLabelH, rowGap: rowGap, maxLines: maxLines,
@@ -810,7 +812,7 @@
                 ctx.fillStyle = 'rgba(230, 237, 247, 0.72)';
                 ctx.font = 'italic 600 ' + (pm.fontPx - 2) + 'px "Outfit", sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText('… más pistas en la Tarjeta 6', col.x, Math.min(y + 10, bottomLimit));
+                ctx.fillText('… pistas abreviadas', col.x, Math.min(y + 10, bottomLimit));
             }
         }
         ctx.restore();
@@ -821,14 +823,14 @@
         const {
             creatorName = 'Comunidad',
             creatorIg = 'amigosjugonesymas',
-            aspectRatio = '4:5', // '4:5' (1080x1350) o '9:16' (1080x1920)
+            aspectRatio = '4:5', // '4:5' (1080x1440, alargada) o '9:16' (1080x1920)
             category = '',
             subtitle = ''
         } = options;
 
         const isVertical = (aspectRatio === '9:16');
         const canvasW = 1080;
-        const canvasH = isVertical ? 1920 : 1350;
+        const canvasH = isVertical ? 1920 : 1440;
         const headerH = isVertical ? 160 : 140;
         const footerH = isVertical ? 260 : 120;
         const footerY = canvasH - footerH;
@@ -845,8 +847,7 @@
             { id: 'crucigrama_reto1', title: 'Tarjeta 2: Reto 1', type: 'reto1', subtitle: 'Pista Nivel 1 (1 letra por palabra)' },
             { id: 'crucigrama_reto2', title: 'Tarjeta 3: Reto 2', type: 'reto2', subtitle: 'Pista Nivel 2 (1 letra alternativa)' },
             { id: 'crucigrama_reto3', title: 'Tarjeta 4: Reto 3', type: 'reto3', subtitle: 'Pista Nivel 3 (1 letra avanzada)' },
-            { id: 'crucigrama_solucion', title: 'Tarjeta 5: Solución', type: 'resuelto', subtitle: 'Solución completa del crucigrama' },
-            { id: 'crucigrama_pistas', title: 'Tarjeta 6: Pistas', type: 'pistas', subtitle: 'Definiciones horizontales y verticales' }
+            { id: 'crucigrama_solucion', title: 'Tarjeta 5: Solución', type: 'resuelto', subtitle: 'Solución completa del crucigrama' }
         ];
 
         // Insignias apiladas sobre el pie: categoría ARRIBA y creador ABAJO
@@ -907,20 +908,18 @@
             drawFooter(ctx, canvasW, canvasH, aspectRatio, brandQRImg, brandBlackLogoImg);
             drawCreatorBadge(ctx, canvasW, creatorBadgeY, creatorName, creatorIg, aspectRatio);
 
-            // Área central para cuadrícula o pistas
+            // Área central para cuadrícula (el panel de pistas vive debajo)
             const maxGridW = canvasW - (isVertical ? 100 : 80);
-            const maxGridH = Math.max(300, (cfg.type === 'pistas' ? bottomBoundary : gridBottomY) - topBoundary);
-
-            if (cfg.type === 'pistas') {
-                // Tarjeta 6: panel de pistas, termina por encima de las insignias
-                renderCluesPanelCard(ctx, canvasW, canvasH, engineResult, headerH, footerY, bottomBoundary);
-            } else {
+            const maxGridH = Math.max(300, gridBottomY - topBoundary);
+            {
                 // Calcular tamaño de grilla centrada (rectangular)
+                // El gap se DESCUENTA del espacio útil: sin esto, la grilla
+                // desbordaba su zona y quedaba mascada por el panel de pistas.
                 const cols = engineResult.width || 1;
                 const rows = engineResult.height || 1;
                 const gap = 10;
-                const cellW = maxGridW / cols;
-                const cellH = maxGridH / rows;
+                const cellW = (maxGridW - (cols - 1) * gap) / cols;
+                const cellH = (maxGridH - (rows - 1) * gap) / rows;
                 const cellSize = Math.min(cellW, cellH);
                 const totalGridW = cols * cellSize + (cols - 1) * gap;
                 const totalGridH = rows * cellSize + (rows - 1) * gap;
@@ -929,7 +928,7 @@
 
                 renderCrosswordGrid(ctx, engineResult, gridStartX, gridTopY, totalGridW, totalGridH, cfg.type);
 
-                // Panel de pistas permanente: idéntico en las Tarjetas 1-5 (autocontenidas)
+                // Panel de pistas permanente: idéntico en todas las tarjetas (autocontenidas)
                 renderCluesZoneCard(ctx, canvasW, panelY, panelMetrics, engineResult, isVertical);
             }
 

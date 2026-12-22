@@ -181,6 +181,9 @@
 
     /**
      * Puntúa un candidato: más cruces mejor, más cerca del centro mejor.
+     * Equilibrio de direcciones: las palabras LARGAS prefieren ir horizontales
+     * (la zona útil de la tarjeta es ancha) y las CORTAS verticales, para que
+     * el tablero no sea siempre "1 horizontal + todo vertical".
      */
     function scoreCandidate(grid, word, direction, row, col) {
         const text = word.normalizedAnswer;
@@ -196,7 +199,13 @@
         const midRow = row + dr * (text.length - 1) / 2;
         const midCol = col + dc * (text.length - 1) / 2;
         const distance = Math.abs(midRow - centerRow) + Math.abs(midCol - centerCol);
-        return crossings * 10 - distance;
+        let dirBonus = 0;
+        if (text.length >= 7) {
+            dirBonus = direction === DIRECTIONS.ACROSS ? 8 : -8;
+        } else if (text.length <= 5) {
+            dirBonus = direction === DIRECTIONS.DOWN ? 6 : -6;
+        }
+        return crossings * 10 - distance + dirBonus;
     }
 
     /**
@@ -318,9 +327,10 @@
 
     /**
      * Intenta colocar todas las palabras con el orden dado (algoritmo voraz).
+     * seedDirection permite alternar la orientación de la palabra semilla.
      * Devuelve { grid, width, height, placedWords, unplacedWords, warnings, area }.
      */
-    function attemptOrder(sorted) {
+    function attemptOrder(sorted, seedDirection) {
         const maxLen = sorted[0].normalizedAnswer.length;
         const totalLetters = sorted.reduce(function (acc, w) {
             return acc + w.normalizedAnswer.length;
@@ -334,9 +344,14 @@
         const warnings = [];
 
         const first = sorted[0];
-        const firstRow = Math.floor(size / 2);
-        const firstCol = Math.floor((size - first.normalizedAnswer.length) / 2);
-        const firstRes = placeWord(grid, first, DIRECTIONS.ACROSS, firstRow, firstCol);
+        const firstDir = seedDirection === DIRECTIONS.DOWN ? DIRECTIONS.DOWN : DIRECTIONS.ACROSS;
+        const firstRow = firstDir === DIRECTIONS.DOWN
+            ? Math.floor((size - first.normalizedAnswer.length) / 2)
+            : Math.floor(size / 2);
+        const firstCol = firstDir === DIRECTIONS.DOWN
+            ? Math.floor(size / 2)
+            : Math.floor((size - first.normalizedAnswer.length) / 2);
+        const firstRes = placeWord(grid, first, firstDir, firstRow, firstCol);
         if (firstRes.ok) {
             placedWords.push(firstRes.placed);
         } else {
@@ -421,11 +436,20 @@
                 shuffledTail[i] = shuffledTail[j];
                 shuffledTail[j] = tmp;
             }
-            const candidate = attemptOrder([head].concat(shuffledTail));
+            // Semilla alternada: mitad de intentos arrancan horizontales y
+            // mitad verticales, para explorar tableros con más horizontales.
+            const seedDir = (attempt % 2 === 0) ? DIRECTIONS.ACROSS : DIRECTIONS.DOWN;
+            const candidate = attemptOrder([head].concat(shuffledTail), seedDir);
+            // Desempate: a igualdad de colocadas y área, preferir tablero más
+            // ancho que alto (la zona útil de la tarjeta 4:5 es apaisada).
+            const candCost = Math.abs(candidate.width / Math.max(1, candidate.height) - 1.6);
+            const bestCost = Math.abs(best.width / Math.max(1, best.height) - 1.6);
             const better = candidate.unplacedWords.length < best.unplacedWords.length ||
-                (candidate.unplacedWords.length === best.unplacedWords.length && candidate.area < best.area);
+                (candidate.unplacedWords.length === best.unplacedWords.length && candidate.area < best.area) ||
+                (candidate.unplacedWords.length === best.unplacedWords.length &&
+                    candidate.area === best.area && candCost < bestCost);
             if (better) best = candidate;
-            if (best.unplacedWords.length === 0) break;
+            if (best.unplacedWords.length === 0 && attempt >= MAX_ATTEMPTS / 2) break;
         }
 
         const finalGrid = best.grid;
