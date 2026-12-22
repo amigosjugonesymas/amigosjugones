@@ -75,7 +75,6 @@ function renderInicio(el, d) {
           ${renderTCGDailyWidget(ptsDelDia)}
           ${renderPersonalMissionCard()}
         </div>
-        ${renderArcadeLauncher()}
       </div>
 
       <!-- ── COLUMNA B: Tríptico de Rankings ── -->
