@@ -170,8 +170,8 @@
         // 1. Tarjeta QR grande a la izquierda (solapada sobre el pie)
         // Estilo suite oficial (igual que pistasbg): el QR flota anclado a la
         // base del canvas y el logo BLACK comparte esa misma línea base.
-        const qrCardW = isVertical ? 230 : 150;
-        const qrCardH = isVertical ? 230 : 150;
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardH = isVertical ? 230 : 190;
         const qrCardX = isVertical ? 22 : 14;
         const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
 
@@ -217,7 +217,7 @@
         ctx.restore();
 
         // 3. Logo BLACK grande a la derecha + "Sistema creado por"
-        const blackLogoSize = isVertical ? 95 : 80;
+        const blackLogoSize = isVertical ? 95 : 92;
         const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
         const qrCardBaseY = qrCardY + qrCardH;
 
