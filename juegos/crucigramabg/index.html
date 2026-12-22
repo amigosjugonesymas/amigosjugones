@@ -30,7 +30,7 @@
         rel="stylesheet">
 
     <!-- CSS (version en query para forzar recarga tras el pulido visual) -->
-    <link rel="stylesheet" href="styles.css?v=20261220e">
+    <link rel="stylesheet" href="styles.css?v=20261222a">
 </head>
 
 <body>
@@ -47,7 +47,8 @@
                 </div>
                 <h1 class="app-title">Crucigrama<span class="highlight-text">BG</span></h1>
                 <p class="app-subtitle">Crea tu crucigrama personalizado y genera automáticamente el set de 6 tarjetas
-                    (Vacío, Retos 1-3 con letras pistas, Solución y Tarjeta de Pistas) listas para compartir.</p>
+                    (Vacío, Retos 1-3 con letras pistas, Solución y Tarjeta de Pistas). Las pistas van incluidas en cada
+                    tarjeta: nadie tendrá que buscar la imagen anterior. Listas para compartir.</p>
             </div>
         </header>
 
@@ -64,7 +65,7 @@
                 <span class="step-num">2</span>
                 <div class="step-info">
                     <h3>Personaliza tu autoría</h3>
-                    <p>Indica tu nombre, Instagram y formato (1:1 o 9:16).</p>
+                    <p>Indica tu nombre, Instagram y formato (4:5 o 9:16).</p>
                 </div>
             </div>
             <div class="step-card">
@@ -125,7 +126,7 @@
                         <!-- Editor de Palabras y Pistas en Vivo -->
                         <div class="editor-subpanel">
                             <div class="editor-header-bar">
-                                <h3>📝 Palabras y Pistas del Desafío</h3>
+                                <h3>📝 Palabras y Pistas del Desafío (1 a 7)</h3>
                                 <span class="badge-counter" id="wordsCounterBadge">0 palabras</span>
                             </div>
 
@@ -145,7 +146,7 @@
                             </div>
 
                             <p class="editor-hint" id="editorHint">Escribe la palabra y su pista, luego pulsa "Agregar"
-                                o presiona Enter.</p>
+                                o presiona Enter. Puedes agregar hasta 7 palabras.</p>
 
                             <!-- Lista de palabras activas -->
                             <div class="active-words-container">
@@ -168,12 +169,12 @@
                                     tus redes sociales)</span>
                             </div>
                             <div class="format-options-grid">
-                                <label class="format-option-card active" id="cardOptionSquare">
-                                    <input type="radio" name="aspectRatio" value="1:1" checked style="display:none;">
-                                    <span class="format-icon">🟦</span>
+                                <label class="format-option-card active" id="cardOptionTall">
+                                    <input type="radio" name="aspectRatio" value="4:5" checked style="display:none;">
+                                    <span class="format-icon">📐</span>
                                     <div class="format-details">
-                                        <strong>1:1 Cuadrado</strong>
-                                        <span>Feed / WhatsApp (1000x1000)</span>
+                                        <strong>4:5 Vertical</strong>
+                                        <span>Feed / WhatsApp (1080x1350)</span>
                                     </div>
                                 </label>
                                 <label class="format-option-card" id="cardOptionStory">
@@ -348,10 +349,10 @@
     <script src="assets/logoData.js"></script>
     <script src="assets/blackLogoData.js"></script>
     <script src="assets/qrData.js"></script>
-    <script src="words.js?v=20261220f"></script>
-    <script src="engine.js?v=20261220f"></script>
-    <script src="canvas_cards.js?v=20261220j"></script>
-    <script src="app.js?v=20261220i"></script>
+    <script src="words.js?v=20261222a"></script>
+    <script src="engine.js?v=20261222a"></script>
+    <script src="canvas_cards.js?v=20261222a"></script>
+    <script src="app.js?v=20261222a"></script>
     <script src="../shared/back-home.js"></script>
 </body>
 

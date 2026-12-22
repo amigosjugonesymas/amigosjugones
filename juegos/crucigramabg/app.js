@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Estado en vivo del editor: el juego nace limpio, sin datos de ejemplo.
     let currentRaw = [];
 
-    const MAX_WORDS = 40;
+    const MAX_WORDS = 7;
 
     function escapeHtml(text) {
         return String(text == null ? '' : text)
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderWordList() {
         const counterBadge = document.getElementById('wordsCounterBadge');
         if (counterBadge) {
-            counterBadge.textContent = currentRaw.length + (currentRaw.length === 1 ? ' palabra' : ' palabras');
+            counterBadge.textContent = currentRaw.length + ' / ' + MAX_WORDS + (currentRaw.length === 1 ? ' palabra' : ' palabras');
         }
         if (!wordList) return;
         if (!currentRaw.length) {
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (currentRaw.length >= MAX_WORDS) {
-            setHint('Límite alcanzado: ' + MAX_WORDS + ' palabras en esta etapa.', true);
+            setHint('Máximo ' + MAX_WORDS + ' palabras por crucigrama. Quita alguna para agregar otra.', true);
             return;
         }
         const exists = currentRaw.some((w) => data.normalizeAnswer(w.answer) === normalized);
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-            currentRaw = (data.rawWords || []).map((w) => ({
+            currentRaw = (data.rawWords || []).slice(0, MAX_WORDS).map((w) => ({
                 id: w.id,
                 answer: w.answer,
                 clue: w.clue
@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 creatorName: creatorNameInput ? creatorNameInput.value.trim() || 'Comunidad' : 'Comunidad',
                 creatorIg: creatorIgInput ? creatorIgInput.value.trim().replace(/^@+/, '') : '',
                 category: categoryValue,
-                aspectRatio: formatRadio ? formatRadio.value : '1:1'
+                aspectRatio: formatRadio ? formatRadio.value : '4:5'
             };
 
             const cards = await window.CrucigramaBGCanvas.generateAllCards(engineResult, options);
@@ -462,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = 1; i <= totalWords; i++) {
                     templateText += `${i}:\n`;
                 }
+                templateText += `\n📌 Las pistas están incluidas en cada tarjeta del reto.\n`;
                 templateText += `\n💡 ¿Cómo responder?\n\n` +
                     `Revisa las pistas y en cada numero debes agregar la palabra que crees que es y tu nick. Copia y pega este mensaje y agrega tu respuesta.`;
                 instagramTemplateBox.value = templateText;

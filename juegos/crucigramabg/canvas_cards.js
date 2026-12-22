@@ -154,7 +154,7 @@
     // ── Pie Corporativo ──────────────────────────────────────────────────────
     function drawFooter(ctx, canvasW, canvasH, aspectRatio, qrImg = null, blackLogoImg = null) {
         const isVertical = (aspectRatio === '9:16');
-        const footerH = isVertical ? 260 : 95;
+        const footerH = isVertical ? 260 : 140;
         const footerY = canvasH - footerH;
 
         ctx.save();
@@ -168,10 +168,10 @@
         ctx.fillRect(0, footerY, canvasW, 2);
 
         // 1. Tarjeta QR grande a la izquierda (solapada sobre el pie)
-        const qrCardW = isVertical ? 230 : 190;
-        const qrCardH = isVertical ? 230 : 190;
+        const qrCardW = isVertical ? 230 : 125;
+        const qrCardH = isVertical ? 230 : 125;
         const qrCardX = isVertical ? 22 : 14;
-        const qrCardY = isVertical ? (footerY - 105) : (canvasH - qrCardH - 8);
+        const qrCardY = isVertical ? (footerY - 105) : (footerY + 2);
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -217,7 +217,7 @@
         // 3. Logo BLACK grande a la derecha + "Sistema creado por"
         const blackLogoSize = isVertical ? 95 : 80;
         const rightCenterX = isVertical ? (canvasW - 110) : (canvasW - 115);
-        const qrCardBaseY = qrCardY + qrCardH;
+        const qrCardBaseY = isVertical ? (qrCardY + qrCardH) : (canvasH - 8);
 
         if (blackLogoImg && blackLogoImg.complete && blackLogoImg.naturalWidth > 0) {
             const logoAspect = blackLogoImg.naturalWidth / blackLogoImg.naturalHeight;
@@ -519,12 +519,17 @@
                 }
             }
             if (line.trim() !== '') lines.push(line.trim());
+            // Tope de 3 lineas por pista en la tarjeta ampliada (con elipsis)
+            if (lines.length > 3) {
+                lines.length = 3;
+                lines[2] = lines[2].trim() + '…';
+            }
             return lines.length ? lines : [''];
         }
 
         const GOLD = '#ffd100';
         const CYAN = '#00c2a8';
-        const LINE_H = 19;
+        const LINE_H = 22;
 
         const panelX = 26;
         const panelY = headerH + 22;
@@ -598,7 +603,7 @@
 
             const textX = col.x + 46;
             const textW = colW - 52;
-            ctx.font = '600 15px "Outfit", sans-serif';
+            ctx.font = '600 18px "Outfit", sans-serif';
             const altoTotal = col.list.reduce(function (acc, clue) {
                 return acc + Math.max(24, getLines(clue.clue || '(sin pista)', textW).length * LINE_H);
             }, 0);
@@ -607,7 +612,7 @@
             let idx = 0;
 
             for (const clue of col.list) {
-                ctx.font = '600 15px "Outfit", sans-serif';
+                ctx.font = '600 18px "Outfit", sans-serif';
                 const lines = getLines(clue.clue || '(sin pista)', textW);
                 const rowH = Math.max(24, lines.length * LINE_H);
 
@@ -630,13 +635,13 @@
                 ctx.fillStyle = GOLD;
                 ctx.fill();
                 ctx.textAlign = 'center';
-                ctx.font = '900 12px "Outfit", sans-serif';
+                ctx.font = '900 14px "Outfit", sans-serif';
                 ctx.fillStyle = '#0a0614';
                 ctx.fillText(String(clue.number != null ? clue.number : '•'), col.x + 23, y + 1);
                 ctx.textAlign = 'left';
 
                 // Texto de la pista
-                ctx.font = '600 15px "Outfit", sans-serif';
+                ctx.font = '600 18px "Outfit", sans-serif';
                 ctx.fillStyle = '#e6edf7';
                 let lineY = y;
                 for (const ln of lines) {
@@ -652,21 +657,180 @@
         ctx.restore();
     }
 
+    // ── Medición del Panel de Pistas Permanente (Tarjetas 1-5) ────────────────
+    // Calcula el alto reservado del panel ANTES de dimensionar la cuadrícula,
+    // para que las pistas nunca le roben legibilidad a las casillas.
+    function measureCluesPanel(ctx, gridData, canvasW, isVertical) {
+        const fontPx = isVertical ? 22 : 20;
+        const lineH = Math.round(fontPx * 1.3);
+        const panelPadX = 34;
+        const titleH = isVertical ? 70 : 62;
+        const colLabelH = isVertical ? 44 : 38;
+        const rowGap = isVertical ? 12 : 10;
+        const maxLines = 2;
+        const badgeW = 40;
+
+        const across = (gridData && gridData.cluesAcross) || [];
+        const down = (gridData && gridData.cluesDown) || [];
+        const twoCols = across.length > 0 && down.length > 0;
+        const innerW = canvasW - (panelPadX * 2);
+        const colGap = twoCols ? 26 : 0;
+        const colW = twoCols ? (innerW - colGap) / 2 : innerW;
+        const textW = colW - badgeW - 12;
+
+        ctx.save();
+        ctx.font = '600 ' + fontPx + 'px "Outfit", sans-serif';
+        const countLines = function (list) {
+            let total = 0;
+            for (const clue of list) {
+                const words = String((clue && clue.clue) || '(sin pista)').split(' ');
+                let lines = 1;
+                let line = '';
+                for (const word of words) {
+                    const test = line + word + ' ';
+                    if (ctx.measureText(test).width > textW && line) {
+                        lines++;
+                        line = word + ' ';
+                    } else {
+                        line = test;
+                    }
+                }
+                total += Math.min(lines, maxLines) * lineH + rowGap;
+            }
+            return total;
+        };
+        const contentH = Math.max(countLines(across), countLines(down));
+        ctx.restore();
+
+        const needed = titleH + colLabelH + contentH + 24;
+        const panelH = Math.max(isVertical ? 320 : 280, Math.min(needed, isVertical ? 470 : 420));
+        return {
+            panelH: panelH, fontPx: fontPx, lineH: lineH, panelPadX: panelPadX,
+            titleH: titleH, colLabelH: colLabelH, rowGap: rowGap, maxLines: maxLines,
+            badgeW: badgeW, twoCols: twoCols, colGap: colGap, colW: colW,
+            textW: textW, innerW: innerW
+        };
+    }
+
+    // ── Renderizado del Panel de Pistas Permanente (Tarjetas 1-5) ──────────────
+    // Dibuja el panel enmarcado dentro de la zona reservada por measureCluesPanel.
+    function renderCluesZoneCard(ctx, canvasW, panelY, pm, gridData, isVertical) {
+        const panelX = pm.panelPadX;
+        const panelW = pm.innerW;
+        const panelH = pm.panelH;
+
+        ctx.save();
+        // Marco exclusivo: fondo oscuro translúcido + borde dorado redondeado
+        drawRoundRect(ctx, panelX, panelY, panelW, panelH, 18);
+        ctx.fillStyle = 'rgba(18, 8, 34, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = '#ffd100';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Título del panel con glow dorado
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.5)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ffd100';
+        ctx.font = '800 ' + (isVertical ? 27 : 24) + 'px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('📋 PISTAS DEL CRUCIGRAMA', canvasW / 2, panelY + pm.titleH / 2 + 6);
+        ctx.shadowBlur = 0;
+
+        const across = (gridData && gridData.cluesAcross) || [];
+        const down = (gridData && gridData.cluesDown) || [];
+        const columns = pm.twoCols
+            ? [
+                { label: '▶ HORIZONTALES', list: across, x: panelX + 18 },
+                { label: '▶ VERTICALES', list: down, x: panelX + 18 + pm.colW + pm.colGap }
+            ]
+            : [{
+                label: across.length > 0 ? '▶ HORIZONTALES' : '▶ VERTICALES',
+                list: across.length > 0 ? across : down,
+                x: panelX + 18
+            }];
+
+        const bottomLimit = panelY + panelH - 14;
+
+        for (const col of columns) {
+            // Etiqueta de columna en cian
+            ctx.fillStyle = '#00c2a8';
+            ctx.font = '800 ' + (isVertical ? 21 : 19) + 'px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(col.label, col.x, panelY + pm.titleH + pm.colLabelH / 2 + 2);
+
+            let y = panelY + pm.titleH + pm.colLabelH;
+            let truncated = false;
+            for (const clue of col.list) {
+                const num = String((clue && clue.number) || '');
+                const text = String((clue && clue.clue) || '(sin pista)');
+                ctx.font = '600 ' + pm.fontPx + 'px "Outfit", sans-serif';
+                // Envolver en palabras reales, tope de pm.maxLines líneas
+                const words = text.split(' ');
+                const lines = [];
+                let line = '';
+                for (const word of words) {
+                    const test = line + word + ' ';
+                    if (ctx.measureText(test).width > pm.textW && line) {
+                        lines.push(line.trim());
+                        line = word + ' ';
+                    } else {
+                        line = test;
+                    }
+                }
+                lines.push(line.trim());
+                const shown = lines.slice(0, pm.maxLines);
+                const rowH = shown.length * pm.lineH;
+                if (y + rowH > bottomLimit) { truncated = true; break; }
+
+                // Badge morado idéntico al color de los números de casilla (D3)
+                const badgeW = pm.badgeW - 10;
+                const badgeH = pm.lineH;
+                drawRoundRect(ctx, col.x, y, badgeW, badgeH, 8);
+                ctx.fillStyle = '#7b3bc6';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 ' + (pm.fontPx - 2) + 'px "Outfit", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(num, col.x + badgeW / 2, y + badgeH / 2 + 1);
+
+                // Texto de la pista (máx. 2 líneas con elipsis)
+                ctx.fillStyle = '#e6edf7';
+                ctx.font = '600 ' + pm.fontPx + 'px "Outfit", sans-serif';
+                ctx.textAlign = 'left';
+                for (let i = 0; i < shown.length; i++) {
+                    let txt = shown[i];
+                    if (i === shown.length - 1 && lines.length > pm.maxLines) txt += '…';
+                    ctx.fillText(txt, col.x + pm.badgeW, y + pm.lineH / 2 + i * pm.lineH);
+                }
+                y += rowH + pm.rowGap;
+            }
+            if (truncated) {
+                ctx.fillStyle = 'rgba(230, 237, 247, 0.72)';
+                ctx.font = 'italic 600 ' + (pm.fontPx - 2) + 'px "Outfit", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('… más pistas en la Tarjeta 6', col.x, Math.min(y + 10, bottomLimit));
+            }
+        }
+        ctx.restore();
+    }
+
     // ── Función Principal Generadora de las 6 Tarjetas ────────────────────────
     async function generateAllCards(engineResult, options = {}) {
         const {
             creatorName = 'Comunidad',
             creatorIg = 'amigosjugonesymas',
-            aspectRatio = '1:1', // '1:1' o '9:16'
+            aspectRatio = '4:5', // '4:5' (1080x1350) o '9:16' (1080x1920)
             category = '',
             subtitle = ''
         } = options;
 
         const isVertical = (aspectRatio === '9:16');
-        const canvasW = isVertical ? 1080 : 1000;
-        const canvasH = isVertical ? 1920 : 1000;
-        const headerH = isVertical ? 160 : 120;
-        const footerH = isVertical ? 260 : 95;
+        const canvasW = 1080;
+        const canvasH = isVertical ? 1920 : 1350;
+        const headerH = isVertical ? 160 : 140;
+        const footerH = isVertical ? 260 : 120;
         const footerY = canvasH - footerH;
 
         // Cargar assets de marca
@@ -697,6 +861,15 @@
         const topBoundary = headerH + (isVertical ? 25 : 20);
         // Borde inferior del área de juego: por encima de la insignia de categoría
         const bottomBoundary = categoryBadgeY - (isVertical ? 24 : 18);
+
+        // Panel de pistas permanentes (Tarjetas 1-5): se mide UNA sola vez antes
+        // del loop para que el panel no "baile" entre tarjetas y la cuadrícula
+        // reciba siempre exactamente el espacio restante.
+        const ctxMedida = document.createElement('canvas').getContext('2d');
+        const panelMetrics = measureCluesPanel(ctxMedida, engineResult, canvasW, isVertical);
+        const panelGap = isVertical ? 18 : 14;
+        const panelY = bottomBoundary - panelMetrics.panelH;
+        const gridBottomY = panelY - panelGap;
 
         const generatedCards = [];
 
@@ -736,7 +909,7 @@
 
             // Área central para cuadrícula o pistas
             const maxGridW = canvasW - (isVertical ? 100 : 80);
-            const maxGridH = Math.max(300, bottomBoundary - topBoundary);
+            const maxGridH = Math.max(300, (cfg.type === 'pistas' ? bottomBoundary : gridBottomY) - topBoundary);
 
             if (cfg.type === 'pistas') {
                 // Tarjeta 6: panel de pistas, termina por encima de las insignias
@@ -755,6 +928,9 @@
                 const gridTopY = topBoundary + Math.round((maxGridH - totalGridH) / 2);
 
                 renderCrosswordGrid(ctx, engineResult, gridStartX, gridTopY, totalGridW, totalGridH, cfg.type);
+
+                // Panel de pistas permanente: idéntico en las Tarjetas 1-5 (autocontenidas)
+                renderCluesZoneCard(ctx, canvasW, panelY, panelMetrics, engineResult, isVertical);
             }
 
             const dataUrl = canvas.toDataURL('image/png');
