@@ -185,7 +185,7 @@
      * (la zona útil de la tarjeta es ancha) y las CORTAS verticales, para que
      * el tablero no sea siempre "1 horizontal + todo vertical".
      */
-    function scoreCandidate(grid, word, direction, row, col) {
+    function scoreCandidate(grid, word, direction, row, col, balanceBonus) {
         const text = word.normalizedAnswer;
         const dr = direction === DIRECTIONS.DOWN ? 1 : 0;
         const dc = direction === DIRECTIONS.ACROSS ? 1 : 0;
@@ -201,11 +201,12 @@
         const distance = Math.abs(midRow - centerRow) + Math.abs(midCol - centerCol);
         let dirBonus = 0;
         if (text.length >= 7) {
-            dirBonus = direction === DIRECTIONS.ACROSS ? 8 : -8;
+            dirBonus = direction === DIRECTIONS.ACROSS ? 4 : -4;
         } else if (text.length <= 5) {
-            dirBonus = direction === DIRECTIONS.DOWN ? 6 : -6;
+            dirBonus = direction === DIRECTIONS.DOWN ? 4 : -4;
         }
-        return crossings * 10 - distance + dirBonus;
+        const bonus = (typeof balanceBonus === 'number') ? balanceBonus : 0;
+        return crossings * 10 - distance + dirBonus + bonus;
     }
 
     /**
@@ -215,6 +216,16 @@
         const text = word.normalizedAnswer;
         const candidates = [];
         const placed = Array.isArray(placedWords) ? placedWords : [];
+        // Incentivo de equilibrio: premia la dirección que va en minoría
+        // (máx ±6) para que el tablero no se incline todo a un eje.
+        let nAcross = 0;
+        let nDown = 0;
+        for (let q = 0; q < placed.length; q++) {
+            if (placed[q].direction === DIRECTIONS.ACROSS) nAcross += 1;
+            else nDown += 1;
+        }
+        const balanceAcross = Math.max(-6, Math.min(6, (nDown - nAcross) * 3));
+        const balanceDown = -balanceAcross;
 
         for (let p = 0; p < placed.length; p++) {
             const pw = placed[p];
@@ -237,7 +248,8 @@
                         direction: dir,
                         row: startRow,
                         col: startCol,
-                        score: scoreCandidate(grid, word, dir, startRow, startCol)
+                        score: scoreCandidate(grid, word, dir, startRow, startCol,
+                            dir === DIRECTIONS.ACROSS ? balanceAcross : balanceDown)
                     });
                 }
             }
@@ -442,8 +454,8 @@
             const candidate = attemptOrder([head].concat(shuffledTail), seedDir);
             // Desempate: a igualdad de colocadas y área, preferir tablero más
             // ancho que alto (la zona útil de la tarjeta 4:5 es apaisada).
-            const candCost = Math.abs(candidate.width / Math.max(1, candidate.height) - 1.6);
-            const bestCost = Math.abs(best.width / Math.max(1, best.height) - 1.6);
+            const candCost = Math.abs(candidate.width / Math.max(1, candidate.height) - 1.35);
+            const bestCost = Math.abs(best.width / Math.max(1, best.height) - 1.35);
             const better = candidate.unplacedWords.length < best.unplacedWords.length ||
                 (candidate.unplacedWords.length === best.unplacedWords.length && candidate.area < best.area) ||
                 (candidate.unplacedWords.length === best.unplacedWords.length &&
