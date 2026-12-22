@@ -4,18 +4,46 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // DOM Elements
-    const storyTitleInput = document.getElementById('storyTitleInput');
-    const storyContentInput = document.getElementById('storyContentInput');
-    const categoryInput = document.getElementById('categoryInput');
+    // DOM Elements - Identificación y Datos Globales
     const creatorNameInput = document.getElementById('creatorNameInput');
     const creatorIgInput = document.getElementById('creatorIgInput');
-    const tagsInput = document.getElementById('tagsInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const storyTitleInput = document.getElementById('storyTitleInput'); // Respuesta / Título Oficial
+    const storyContentInput = document.getElementById('storyContentInput'); // Texto Críptico
+    const explanationInput = document.getElementById('explanationInput');
+    const revealTimeInput = document.getElementById('revealTimeInput');
 
-    // Mood Controls
-    const toggleMoodBtn = document.getElementById('toggleMoodBtn');
-    const moodContainer = document.getElementById('moodContainer');
-    const moodSelectInput = document.getElementById('moodSelectInput');
+    // Modo Visual & Escena
+    const visualModeRadios = document.querySelectorAll('input[name="visualMode"]');
+    const visualModeOptions = document.querySelectorAll('#visualModeGroup .mode-option');
+    const showSceneGroup = document.getElementById('showSceneGroup');
+    const showSceneRadios = document.querySelectorAll('input[name="showScene"]');
+    const showSceneOptions = showSceneGroup ? showSceneGroup.querySelectorAll('.mode-option') : [];
+
+    // Ventana de Cierre
+    const revealWindowOptions = document.querySelectorAll('input[name="revealWindow"]');
+
+    // Dropzones e Imágenes
+    const cycleImageInput = document.getElementById('cycleImageInput');
+    const cycleImagePreview = document.getElementById('cycleImagePreview');
+    const cycleDropzoneEmpty = document.getElementById('cycleDropzoneEmpty');
+    const cycleImageClear = document.getElementById('cycleImageClear');
+
+    const solutionImageInput = document.getElementById('solutionImageInput');
+    const solutionImagePreview = document.getElementById('solutionImagePreview');
+    const solutionDropzoneEmpty = document.getElementById('solutionDropzoneEmpty');
+    const solutionImageClear = document.getElementById('solutionImageClear');
+
+    // Editor de Rondas
+    const roundsList = document.getElementById('roundsList');
+    const addRoundBtn = document.getElementById('addRoundBtn');
+    const roundTemplate = document.getElementById('roundTemplate');
+    const longCycleWarning = document.getElementById('longCycleWarning');
+
+    // Popover Emoji Picker
+    const emojiPicker = document.getElementById('emojiPicker');
+    const emojiPickerGrid = document.getElementById('emojiPickerGrid');
+    const emojiTabs = document.querySelectorAll('.emoji-tab');
 
     // Format Controls
     const cardOptionSquare = document.getElementById('cardOptionSquare');
@@ -29,12 +57,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardsGrid = document.getElementById('cardsGrid');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
 
+    // Kit de Emojis Curado (4 grupos cerrados para evitar glifos rotos en canvas)
+    const EMOJI_KIT = {
+        medios: ['🎬', '🎥', '📺', '🎮', '🕹️', '📚', '📖', '🎭', '🎵', '🎲', '🧩'],
+        roles: ['🕵️', '👮', '🧬', '👤', '👥', '🧠', '👁️', '🗣️', '👑', '🛡️'],
+        misterio: ['🤖', '⚙️', '💾', '📡', '🔦', '🗝️', '🔒', '⏳', '⚡', '💣'],
+        reacciones: ['👍', '👎', '❤️', '🔥', '💯', '✅', '❌', '🤔', '❓', '⚠️']
+    };
+
     // State
     let generatedResults = [];
-    let isMoodVisible = false;
+    let cycleImageLoaded = null; // HTMLImageElement
+    let solutionImageLoaded = null; // HTMLImageElement
     let brandLogoImg = null;
     let brandQRImg = null;
     let brandBlackLogoImg = null;
+    let avatarGenericoImg = null; // Silueta/avatar genérico para modo avatar_oculto
+
+    // Estado de rondas: array de objetos
+    let roundsData = [
+        {
+            question: '',
+            optA: { emoji: '🎬', label: '' },
+            optB: { emoji: '🎮', label: '' },
+            correct: 'A',
+            note: ''
+        }
+    ];
+
+    // Picker state
+    let activeEmojiTarget = null; // { roundIndex, slot: 'A' | 'B', buttonEl }
+    let currentEmojiGroup = 'medios';
 
     // --------------------------------------------------------------------------
     // Asset Loading
@@ -54,6 +107,18 @@ document.addEventListener('DOMContentLoaded', () => {
             brandLogoImg = await loadAsset('assets/logo.png');
             brandQRImg = await loadAsset('assets/amigosjugonesymas_qr.png');
             brandBlackLogoImg = await loadAsset('assets/logo_black.png');
+            // Avatar genérico para modo avatar_oculto (silueta detective)
+            if (window.GEEK_AVATAR_DATA_URL) {
+                avatarGenericoImg = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = reject;
+                    img.src = window.GEEK_AVATAR_DATA_URL;
+                });
+                console.log('[GeekStoriesBG] Avatar genérico cargado desde DATA_URL.');
+            } else {
+                console.warn('[GeekStoriesBG] GEEK_AVATAR_DATA_URL no definido — se usará silueta canvas fallback.');
+            }
             console.log('[GeekStoriesBG] Assets cargados correctamente.');
         } catch (e) {
             console.warn('[GeekStoriesBG] Error cargando assets:', e);
@@ -63,21 +128,57 @@ document.addEventListener('DOMContentLoaded', () => {
     initAssets();
 
     // --------------------------------------------------------------------------
-    // Toggle Mood Section
+    // Modo Visual & Segmented Controls
     // --------------------------------------------------------------------------
 
-    if (toggleMoodBtn) {
-        toggleMoodBtn.addEventListener('click', () => {
-            isMoodVisible = !isMoodVisible;
-            moodContainer.classList.toggle('hidden', !isMoodVisible);
-            toggleMoodBtn.textContent = isMoodVisible
-                ? '❌ Ocultar Estado de Ánimo / Mood'
-                : '😊 Agregar Estado de Ánimo / Mood (Opcional)';
+    function initSegmentedControls() {
+        // Visual Mode (avatar_oculto vs escena_opcional)
+        visualModeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                visualModeOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                const radio = opt.querySelector('input');
+                if (radio) radio.checked = true;
+
+                const isEscena = radio && radio.value === 'escena_opcional';
+                if (showSceneGroup) {
+                    showSceneGroup.style.display = isEscena ? 'block' : 'none';
+                }
+                updateGenerateButton();
+            });
+        });
+
+        // Toggle Mostrar/No mostrar escena
+        showSceneOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                showSceneOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                const radio = opt.querySelector('input');
+                if (radio) radio.checked = true;
+                updateGenerateButton();
+            });
+        });
+
+        // Ventana de Cierre (30 min vs 1 hora)
+        document.querySelectorAll('input[name="revealWindow"]').forEach(radio => {
+            const parent = radio.closest('.mode-option');
+            if (parent) {
+                parent.addEventListener('click', () => {
+                    document.querySelectorAll('input[name="revealWindow"]').forEach(r => {
+                        const p = r.closest('.mode-option');
+                        if (p) p.classList.remove('active');
+                    });
+                    parent.classList.add('active');
+                    radio.checked = true;
+                });
+            }
         });
     }
 
+    initSegmentedControls();
+
     // --------------------------------------------------------------------------
-    // Format Selection
+    // Format Selection (1:1 vs 9:16)
     // --------------------------------------------------------------------------
 
     if (cardOptionSquare) {
@@ -97,26 +198,338 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --------------------------------------------------------------------------
-    // Form Validation
+    // Image Upload Helpers (FileReader)
+    // --------------------------------------------------------------------------
+
+    function handleImageFile(file, onLoaded, onError) {
+        if (!file || !file.type.startsWith('image/')) {
+            if (onError) onError('Archivo no válido');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => onLoaded(img, e.target.result);
+            img.onerror = () => { if (onError) onError('Error al procesar imagen'); };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    if (cycleImageInput) {
+        cycleImageInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            handleImageFile(file, (img, dataUrl) => {
+                cycleImageLoaded = img;
+                cycleImagePreview.src = dataUrl;
+                cycleImagePreview.classList.remove('hidden');
+                cycleDropzoneEmpty.classList.add('hidden');
+                cycleImageClear.classList.remove('hidden');
+                updateGenerateButton();
+            });
+        });
+    }
+
+    if (cycleImageClear) {
+        cycleImageClear.addEventListener('click', e => {
+            e.stopPropagation();
+            cycleImageLoaded = null;
+            cycleImageInput.value = '';
+            cycleImagePreview.src = '';
+            cycleImagePreview.classList.add('hidden');
+            cycleDropzoneEmpty.classList.remove('hidden');
+            cycleImageClear.classList.add('hidden');
+            updateGenerateButton();
+        });
+    }
+
+    if (solutionImageInput) {
+        solutionImageInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            handleImageFile(file, (img, dataUrl) => {
+                solutionImageLoaded = img;
+                solutionImagePreview.src = dataUrl;
+                solutionImagePreview.classList.remove('hidden');
+                solutionDropzoneEmpty.classList.add('hidden');
+                solutionImageClear.classList.remove('hidden');
+                updateGenerateButton();
+            });
+        });
+    }
+
+    if (solutionImageClear) {
+        solutionImageClear.addEventListener('click', e => {
+            e.stopPropagation();
+            solutionImageLoaded = null;
+            solutionImageInput.value = '';
+            solutionImagePreview.src = '';
+            solutionImagePreview.classList.add('hidden');
+            solutionDropzoneEmpty.classList.remove('hidden');
+            solutionImageClear.classList.add('hidden');
+            updateGenerateButton();
+        });
+    }
+
+    // --------------------------------------------------------------------------
+    // Kit de Emojis: Render Popover y Eventos
+    // --------------------------------------------------------------------------
+
+    function renderEmojiGrid(groupName) {
+        if (!emojiPickerGrid) return;
+        currentEmojiGroup = groupName;
+        const list = EMOJI_KIT[groupName] || [];
+        emojiPickerGrid.innerHTML = list.map(em => `
+            <button type="button" class="emoji-item" data-emoji="${em}">${em}</button>
+        `).join('');
+
+        emojiPickerGrid.querySelectorAll('.emoji-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const selected = btn.dataset.emoji;
+                if (activeEmojiTarget) {
+                    const { roundIndex, slot, buttonEl } = activeEmojiTarget;
+                    if (roundsData[roundIndex]) {
+                        roundsData[roundIndex][slot === 'A' ? 'optA' : 'optB'].emoji = selected;
+                    }
+                    if (buttonEl) buttonEl.textContent = selected;
+                }
+                closeEmojiPicker();
+                updateGenerateButton();
+            });
+        });
+    }
+
+    function openEmojiPicker(anchorBtn, roundIndex, slot) {
+        activeEmojiTarget = { roundIndex, slot, buttonEl: anchorBtn };
+        renderEmojiGrid(currentEmojiGroup);
+
+        // Posicionar popover relativo al botón
+        const rect = anchorBtn.getBoundingClientRect();
+        const popW = 290;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 10) {
+            left = window.innerWidth - popW - 10;
+        }
+        if (left < 10) left = 10;
+
+        let top = rect.bottom + 6;
+        if (top + 240 > window.innerHeight) {
+            top = Math.max(10, rect.top - 250);
+        }
+
+        emojiPicker.style.left = `${left}px`;
+        emojiPicker.style.top = `${top}px`;
+        emojiPicker.classList.remove('hidden');
+    }
+
+    function closeEmojiPicker() {
+        if (emojiPicker) emojiPicker.classList.add('hidden');
+        activeEmojiTarget = null;
+    }
+
+    // Tabs del popover de emojis
+    emojiTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            emojiTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderEmojiGrid(tab.dataset.group);
+        });
+    });
+
+    // Cerrar picker al hacer clic afuera
+    document.addEventListener('click', e => {
+        if (!emojiPicker || emojiPicker.classList.contains('hidden')) return;
+        if (!emojiPicker.contains(e.target) && !e.target.classList.contains('emoji-btn')) {
+            closeEmojiPicker();
+        }
+    });
+
+    // --------------------------------------------------------------------------
+    // Editor de Rondas: CRUD y Re-render
+    // --------------------------------------------------------------------------
+
+    function renderRounds() {
+        if (!roundsList || !roundTemplate) return;
+        roundsList.innerHTML = '';
+
+        roundsData.forEach((rData, index) => {
+            const clone = roundTemplate.content.cloneNode(true);
+            const cardEl = clone.querySelector('.round-card');
+
+            // Número de ronda
+            const numEl = cardEl.querySelector('[data-role="num"]');
+            if (numEl) numEl.textContent = (index + 1);
+
+            // Botones de acción
+            const upBtn = cardEl.querySelector('[data-action="up"]');
+            const downBtn = cardEl.querySelector('[data-action="down"]');
+            const delBtn = cardEl.querySelector('[data-action="delete"]');
+
+            if (upBtn) {
+                upBtn.disabled = (index === 0);
+                upBtn.style.opacity = index === 0 ? '0.35' : '1';
+                upBtn.addEventListener('click', () => moveRound(index, -1));
+            }
+            if (downBtn) {
+                downBtn.disabled = (index === roundsData.length - 1);
+                downBtn.style.opacity = index === roundsData.length - 1 ? '0.35' : '1';
+                downBtn.addEventListener('click', () => moveRound(index, 1));
+            }
+            if (delBtn) {
+                delBtn.disabled = (roundsData.length <= 1);
+                delBtn.style.opacity = roundsData.length <= 1 ? '0.35' : '1';
+                delBtn.addEventListener('click', () => deleteRound(index));
+            }
+
+            // Input Pregunta
+            const qInput = cardEl.querySelector('.round-question');
+            if (qInput) {
+                qInput.value = rData.question;
+                qInput.addEventListener('input', e => {
+                    rData.question = e.target.value;
+                    updateGenerateButton();
+                });
+            }
+
+            // Opciones A y B
+            const btnA = cardEl.querySelector('.emoji-btn[data-slot="A"]');
+            const lblA = cardEl.querySelector('.option-label[data-slot="A"]');
+            const btnB = cardEl.querySelector('.emoji-btn[data-slot="B"]');
+            const lblB = cardEl.querySelector('.option-label[data-slot="B"]');
+
+            if (btnA) {
+                btnA.textContent = rData.optA.emoji;
+                btnA.addEventListener('click', () => openEmojiPicker(btnA, index, 'A'));
+            }
+            if (lblA) {
+                lblA.value = rData.optA.label;
+                lblA.addEventListener('input', e => {
+                    rData.optA.label = e.target.value;
+                    updateGenerateButton();
+                });
+            }
+
+            if (btnB) {
+                btnB.textContent = rData.optB.emoji;
+                btnB.addEventListener('click', () => openEmojiPicker(btnB, index, 'B'));
+            }
+            if (lblB) {
+                lblB.value = rData.optB.label;
+                lblB.addEventListener('input', e => {
+                    rData.optB.label = e.target.value;
+                    updateGenerateButton();
+                });
+            }
+
+            // Selector Correcta (A o B) con name único por ronda
+            const radioGroupName = `correct_round_${index}`;
+            const radios = cardEl.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                radio.name = radioGroupName;
+                if (radio.value === rData.correct) radio.checked = true;
+                radio.addEventListener('change', () => {
+                    rData.correct = radio.value;
+                    updateGenerateButton();
+                });
+            });
+
+            // Input Nota de Veredicto
+            const noteInput = cardEl.querySelector('.round-note');
+            if (noteInput) {
+                noteInput.value = rData.note;
+                noteInput.addEventListener('input', e => {
+                    rData.note = e.target.value;
+                });
+            }
+
+            roundsList.appendChild(cardEl);
+        });
+
+        // Advertencia si hay más de 5 rondas
+        if (longCycleWarning) {
+            longCycleWarning.classList.toggle('hidden', roundsData.length <= 5);
+        }
+
+        updateGenerateButton();
+    }
+
+    function addRound() {
+        roundsData.push({
+            question: '',
+            optA: { emoji: '🎬', label: '' },
+            optB: { emoji: '🎮', label: '' },
+            correct: 'A',
+            note: ''
+        });
+        renderRounds();
+    }
+
+    function deleteRound(index) {
+        if (roundsData.length <= 1) return;
+        roundsData.splice(index, 1);
+        renderRounds();
+    }
+
+    function moveRound(index, dir) {
+        const target = index + dir;
+        if (target < 0 || target >= roundsData.length) return;
+        const temp = roundsData[index];
+        roundsData[index] = roundsData[target];
+        roundsData[target] = temp;
+        renderRounds();
+    }
+
+    if (addRoundBtn) {
+        addRoundBtn.addEventListener('click', addRound);
+    }
+
+    // Inicializar con 1 ronda por defecto
+    renderRounds();
+
+    // --------------------------------------------------------------------------
+    // Form Validation (Específica del Ciclo de Rondas)
     // --------------------------------------------------------------------------
 
     function validateForm() {
-        const title = storyTitleInput.value.trim();
-        const content = storyContentInput.value.trim();
-        const name = creatorNameInput.value.trim();
-        const ig = creatorIgInput.value.trim();
-        return title.length > 0 && content.length > 0 && name.length > 0 && ig.length > 0;
+        const name = (creatorNameInput?.value || '').trim();
+        const ig = (creatorIgInput?.value || '').trim();
+        const title = (storyTitleInput?.value || '').trim(); // Respuesta oficial
+        const content = (storyContentInput?.value || '').trim(); // Texto críptico
+        const expl = (explanationInput?.value || '').trim();
+        const time = (revealTimeInput?.value || '').trim();
+
+        // Campos obligatorios base
+        if (!name || !ig || !title || !content || !expl || !time) {
+            return false;
+        }
+
+        // Modo visual: si avatar_oculto, se exige solutionImageLoaded
+        const visualMode = document.querySelector('input[name="visualMode"]:checked')?.value || 'avatar_oculto';
+        if (visualMode === 'avatar_oculto' && !solutionImageLoaded) {
+            return false;
+        }
+
+        // Al menos 1 ronda y cada ronda debe tener pregunta y ambas etiquetas
+        if (!roundsData || roundsData.length === 0) return false;
+        for (const r of roundsData) {
+            if (!r.question.trim() || !r.optA.label.trim() || !r.optB.label.trim()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     function updateGenerateButton() {
         const valid = validateForm();
-        generateBtn.disabled = !valid;
+        if (generateBtn) generateBtn.disabled = !valid;
         if (regenerateBtn && !regenerateBtn.classList.contains('hidden')) {
             regenerateBtn.disabled = !valid;
         }
     }
 
-    [storyTitleInput, storyContentInput, creatorNameInput, creatorIgInput].forEach(input => {
+    [creatorNameInput, creatorIgInput, categoryInput, storyTitleInput, storyContentInput, explanationInput, revealTimeInput].forEach(input => {
         if (input) {
             input.addEventListener('input', updateGenerateButton);
         }
@@ -166,228 +579,183 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --------------------------------------------------------------------------
-    // Card Generation
+    // Generación del Pack N+2 de Tarjetas
     // --------------------------------------------------------------------------
 
     function generateCards() {
-        const title = storyTitleInput.value.trim();
-        const content = storyContentInput.value.trim();
-        const category = categoryInput.value.trim();
-        const name = creatorNameInput.value.trim();
-        const ig = creatorIgInput.value.trim();
-        const tags = tagsInput.value.trim();
-        const mood = moodSelectInput ? moodSelectInput.value : '';
-        const aspectRatio = document.querySelector('input[name="aspectRatio"]:checked')?.value || '1:1';
+        if (!validateForm()) {
+            loader.classList.add('hidden');
+            return;
+        }
 
+        const answer = (storyTitleInput?.value || '').trim();
+        const riddle = (storyContentInput?.value || '').trim();
+        const category = (categoryInput?.value || '').trim();
+        const explanation = (explanationInput?.value || '').trim();
+        const creatorName = (creatorNameInput?.value || 'BLACK').trim();
+        const creatorIg = (creatorIgInput?.value || '@amigosjugonesymas').trim();
+        const revealTime = (revealTimeInput?.value || '18:00').trim();
+
+        const revealWindowVal = document.querySelector('input[name="revealWindow"]:checked')?.value;
+        const revealWindow = revealWindowVal === '30' ? 30 : 60;
+
+        const visualMode = document.querySelector('input[name="visualMode"]:checked')?.value || 'avatar_oculto';
+        const showScene = document.querySelector('input[name="showScene"]:checked')?.value !== 'no';
+
+        // Determinar imagen para el ciclo y para la solución
+        let cycleImg = null;
+        let solutionImg = null;
+
+        if (visualMode === 'avatar_oculto') {
+            cycleImg = null; // renderFramedImage dibujará la silueta genérica
+            solutionImg = solutionImageLoaded;
+        } else {
+            // escena_opcional
+            cycleImg = showScene ? (cycleImageLoaded || null) : null;
+            solutionImg = solutionImageLoaded || cycleImg;
+        }
+
+        const aspectRatio = document.querySelector('input[name="aspectRatio"]:checked')?.value || '1:1';
         const configs = {
             '1:1': { width: 1000, height: 1000, label: 'Cuadrado 1:1' },
             '9:16': { width: 1080, height: 1920, label: 'Vertical 9:16' }
         };
+        const config = configs[aspectRatio] || configs['1:1'];
 
-        const config = configs[aspectRatio];
+        const sharedData = {
+            answer,
+            riddle,
+            category,
+            explanation,
+            revealTime,
+            revealWindow,
+            creator: { name: creatorName, ig: creatorIg },
+            images: { cycle: cycleImg, solution: solutionImg },
+            assets: {
+                logo: brandLogoImg,
+                brandQR: brandQRImg,
+                brandBlackLogo: brandBlackLogoImg,
+                avatarGenerico: avatarGenericoImg // Silueta para modo avatar_oculto
+            },
+            rounds: roundsData
+        };
+
+        const G = window.GEEK_CARDS;
+        if (!G) {
+            console.error('[GeekStoriesBG] GEEK_CARDS no está cargado');
+            loader.classList.add('hidden');
+            return;
+        }
+
         generatedResults = [];
+        let hasOverflow = false;
+        const N = roundsData.length;
 
-        // Card 1: Question/Preview Card
-        const canvas1 = createCanvas(config.width, config.height);
-        const ctx1 = canvas1.getContext('2d');
-        drawStoryCard(ctx1, config.width, config.height, {
-            type: 'preview',
-            title, content, category, name, ig, tags, mood
-        }, config);
+        // 1..N: Tarjetas de Ronda (Apertura es la Ronda 1)
+        for (let r = 1; r <= N; r++) {
+            const canvas = G.renderRoundCard(config, sharedData, r);
+            if (canvas._geekOverflow) hasOverflow = true;
+            const label = r === 1 ? 'Apertura · Ronda 1' : `Ronda ${r} de ${N}`;
+            generatedResults.push({
+                canvas,
+                filename: `geekstoriesbg_ronda_${r}.png`,
+                label,
+                stage: 'round',
+                roundNum: r
+            });
+        }
+
+        // N+1: Tarjeta de Cierre de Teorías
+        const closingCanvas = G.renderClosingCard(config, sharedData);
+        if (closingCanvas._geekOverflow) hasOverflow = true;
         generatedResults.push({
-            canvas: canvas1,
-            filename: `GeekStories_${slugify(title)}.png`,
-            label: 'Tarjeta de Historia'
+            canvas: closingCanvas,
+            filename: 'geekstoriesbg_cierre.png',
+            label: 'Cierre de Teorías',
+            stage: 'closing'
         });
 
-        showResults();
-    }
-
-    function slugify(text) {
-        return text
-            .toLowerCase()
-            .replace(/[^\w\s-]/g, '')
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-')
-            .substring(0, 30);
-    }
-
-    function drawStoryCard(ctx, w, h, data, config) {
-        const { title, content, category, name, ig, tags, mood, type } = data;
-
-        // Background gradient
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#0a0614');
-        grad.addColorStop(0.5, '#120822');
-        grad.addColorStop(1, '#0a0614');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle radial glow
-        const radGrad = ctx.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, w * 0.6);
-        radGrad.addColorStop(0, 'rgba(217, 70, 239, 0.1)');
-        radGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = radGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Border
-        ctx.strokeStyle = 'rgba(217, 70, 239, 0.32)';
-        ctx.lineWidth = 4;
-        drawRoundedRect(ctx, 10, 10, w - 20, h - 20, 30);
-        ctx.stroke();
-
-        // Top accent bar
-        const accentGrad = ctx.createLinearGradient(0, 0, w, 0);
-        accentGrad.addColorStop(0, '#d946ef');
-        accentGrad.addColorStop(1, '#ffd100');
-        ctx.fillStyle = accentGrad;
-        drawRoundedRect(ctx, 30, 30, w - 60, 6, 3);
-        ctx.fill();
-
-        let yPos = 80;
-        const padding = 60;
-        const maxTextWidth = w - padding * 2;
-
-        // Logo
-        if (brandLogoImg && brandLogoImg.naturalWidth > 0) {
-            const logoH = type === 'preview' ? 60 : 50;
-            const logoW = logoH * (brandLogoImg.naturalWidth / brandLogoImg.naturalHeight);
-            const logoX = (w - logoW) / 2;
-            ctx.drawImage(brandLogoImg, logoX, yPos, logoW, logoH);
-            yPos += logoH + 20;
-        }
-
-        // Category badge
-        if (category) {
-            ctx.font = '600 24px Outfit, sans-serif';
-            const catWidth = ctx.measureText(category).width;
-            const badgePad = 20;
-            const badgeY = yPos - 24;
-            const badgeH = 40;
-
-            ctx.fillStyle = 'rgba(255, 209, 0, 0.12)';
-            ctx.strokeStyle = 'rgba(255, 209, 0, 0.5)';
-            ctx.lineWidth = 2;
-            drawRoundedRect(ctx, (w - catWidth - badgePad * 2) / 2, badgeY, catWidth + badgePad * 2, badgeH, 20);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffd100';
-            ctx.textAlign = 'center';
-            ctx.fillText(category, w / 2, yPos + 4);
-            yPos += badgeH + 30;
-        }
-
-        // Title
-        ctx.font = '800 ' + (type === 'preview' ? 52 : 42) + 'px Outfit, sans-serif';
-        ctx.fillStyle = '#ffd100';
-        ctx.textAlign = 'left';
-        const titleLines = wrapText(ctx, title, maxTextWidth, 60);
-        titleLines.forEach(line => {
-            ctx.fillText(line, padding, yPos);
-            yPos += 60;
+        // N+2: Tarjeta de Solución
+        const solutionCanvas = G.renderSolutionCard(config, sharedData);
+        if (solutionCanvas._geekOverflow) hasOverflow = true;
+        generatedResults.push({
+            canvas: solutionCanvas,
+            filename: 'geekstoriesbg_solucion.png',
+            label: 'Solución Revelada',
+            stage: 'solution'
         });
-        yPos += 30;
 
-        // Divider
-        const divGrad = ctx.createLinearGradient(padding, 0, w - padding, 0);
-        divGrad.addColorStop(0, 'rgba(255, 209, 0, 0.55)');
-        divGrad.addColorStop(1, 'transparent');
-        ctx.strokeStyle = divGrad;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padding, yPos);
-        ctx.lineTo(w - padding, yPos);
-        ctx.stroke();
-        yPos += 40;
-
-        // Content
-        ctx.font = '400 32px Outfit, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        const contentLines = wrapText(ctx, content, maxTextWidth, 42);
-        contentLines.forEach(line => {
-            ctx.fillText(line, padding, yPos);
-            yPos += 42;
-        });
-        yPos += 30;
-
-        // Tags
-        if (tags) {
-            const tagList = tags.split(',').map(t => t.trim()).filter(t => t);
-            if (tagList.length > 0) {
-                ctx.font = '600 24px Outfit, sans-serif';
-                tagList.forEach(tag => {
-                    const tagText = '#' + tag;
-                    const tagW = ctx.measureText(tagText).width;
-                    const tagPad = 14;
-
-                    ctx.fillStyle = 'rgba(123, 59, 198, 0.2)';
-                    ctx.strokeStyle = 'rgba(123, 59, 198, 0.5)';
-                    ctx.lineWidth = 1.5;
-                    drawRoundedRect(ctx, padding, yPos - 22, tagW + tagPad * 2, 34, 17);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#c084fc';
-                    ctx.fillText(tagText, padding + tagPad, yPos + 4);
-                    yPos += 44;
-                });
-                yPos += 10;
-            }
-        }
-
-        // Footer area
-        const footerY = h - 140;
-
-        // Footer divider
-        const fDivGrad = ctx.createLinearGradient(padding, 0, w - padding, 0);
-        fDivGrad.addColorStop(0, 'transparent');
-        fDivGrad.addColorStop(1, 'rgba(217, 70, 239, 0.35)');
-        ctx.strokeStyle = fDivGrad;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padding, footerY);
-        ctx.lineTo(w - padding, footerY);
-        ctx.stroke();
-
-        // Creator info
-        ctx.font = '700 26px Outfit, sans-serif';
-        ctx.fillStyle = '#ffd100';
-        ctx.textAlign = 'left';
-        ctx.fillText('👤 ' + name, padding, footerY + 40);
-
-        // Instagram
-        ctx.font = '500 24px Outfit, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.fillText('📸 ' + ig, padding, footerY + 75);
-
-        // QR Code (bottom right)
-        if (brandQRImg && brandQRImg.naturalWidth > 0) {
-            const qrSize = 80;
-            const qrX = w - padding - qrSize;
-            const qrY = footerY + 10;
-            ctx.fillStyle = '#ffffff';
-            drawRoundedRect(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 10);
-            ctx.fill();
-            ctx.drawImage(brandQRImg, qrX, qrY, qrSize, qrSize);
-        }
-
-        // Bottom branding
-        ctx.textAlign = 'center';
-        ctx.font = '500 20px Outfit, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.fillText('GeekStoriesBG — Amigos Jugones', w / 2, h - 30);
+        showResults(hasOverflow, aspectRatio);
     }
 
     // --------------------------------------------------------------------------
     // Results Display
     // --------------------------------------------------------------------------
 
-    function showResults() {
+    function buildScheduleText() {
+        const N = roundsData.length;
+        const lines = [];
+        lines.push('📋 PLAN DE PUBLICACIÓN — GEEKSTORIES (ciclo asíncrono)');
+        lines.push('');
+
+        // Repartir el día: apertura a las 09:00, luego cada 2h, cierre 1h antes de la revelación
+        const revealTime = (revealTimeInput?.value || '18:00').trim();
+        const [rh, rm] = revealTime.split(':').map(Number);
+        const revealMinutes = (rh || 18) * 60 + (rm || 0);
+        const windowMin = document.querySelector('input[name="revealWindow"]:checked')?.value === '30' ? 30 : 60;
+
+        const startMinutes = 9 * 60; // 09:00
+        const stepMinutes = 120; // cada 2 horas
+        const fmt = (mins) => {
+            const h = Math.floor(mins / 60) % 24;
+            const m = mins % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        };
+
+        for (let r = 1; r <= N; r++) {
+            const round = roundsData[r - 1];
+            const time = fmt(startMinutes + (r - 1) * stepMinutes);
+            const optA = round.optA;
+            const optB = round.optB;
+            const correct = round.correct === 'B' ? optB : optA;
+            const wrong = round.correct === 'B' ? optA : optB;
+            lines.push(`🕐 ${time} — ${r === 1 ? 'APERTURA · RONDA 1' : `RONDA ${r} DE ${N}`}`);
+            lines.push(`   ¿${round.question}?`);
+            lines.push(`   👍 ${optA.emoji} ${optA.label}  |  ❤️ ${optB.emoji} ${optB.label}`);
+            if (r > 1) {
+                lines.push(`   ✅ Veredicto ronda ${r - 1}: acertaron ${correct.emoji} ${correct.label}`);
+            }
+            lines.push('');
+        }
+
+        const closingTime = fmt(revealMinutes - windowMin);
+        lines.push(`🕐 ${closingTime} — CIERRE DE TEORÍAS`);
+        lines.push(`   Deja tu ÚNICA teoría antes de las ${revealTime}`);
+        lines.push('');
+
+        lines.push(`🕐 ${revealTime} — SOLUCIÓN REVELADA`);
+        lines.push(`   💡 MISTERIO RESUELTO: ${(storyTitleInput?.value || '').trim().toUpperCase()}`);
+        lines.push('');
+
+        return lines.join('\n');
+    }
+
+    function showResults(hasOverflow, aspectRatio) {
         loader.classList.add('hidden');
         resultsSection.classList.remove('hidden');
         regenerateBtn.classList.remove('hidden');
         regenerateBtn.disabled = false;
+
+        // Aviso no bloqueante si el contenido excede el alto en 1:1
+        const existingNotice = document.getElementById('geekOverflowNotice');
+        if (existingNotice) existingNotice.remove();
+        if (hasOverflow && aspectRatio === '1:1') {
+            const notice = document.createElement('div');
+            notice.id = 'geekOverflowNotice';
+            notice.className = 'geek-overflow-notice';
+            notice.innerHTML = '⚠️ El contenido de algunas tarjetas es muy alto para formato 1:1. Prueba con <strong>9:16 Vertical</strong> para más aire.';
+            resultsSection.insertBefore(notice, resultsSection.firstChild);
+        }
 
         cardsGrid.innerHTML = generatedResults.map((result, index) => `
       <div class="result-card" data-index="${index}">
@@ -414,6 +782,46 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.click();
             });
         };
+
+        // Bloque "copy para programar" (se crea dinámicamente)
+        const existingCopy = document.getElementById('geekScheduleBlock');
+        if (existingCopy) existingCopy.remove();
+
+        const copyBlock = document.createElement('div');
+        copyBlock.id = 'geekScheduleBlock';
+        copyBlock.className = 'geek-schedule-block';
+        copyBlock.innerHTML = `
+      <div class="geek-schedule-head">
+        <h3>📋 Copia el plan para programar el día</h3>
+        <p class="section-subtitle">Texto listo para pegar en tu app de programación (WhatsApp Business, Buffer, etc.).</p>
+      </div>
+      <textarea id="geekScheduleText" class="geek-schedule-text" rows="8" readonly></textarea>
+      <button id="geekCopyBtn" class="btn-primary" type="button">📋 Copiar plan</button>
+    `;
+        resultsSection.appendChild(copyBlock);
+
+        const scheduleText = document.getElementById('geekScheduleText');
+        if (scheduleText) scheduleText.value = buildScheduleText();
+
+        const copyBtn = document.getElementById('geekCopyBtn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                if (scheduleText) {
+                    scheduleText.select();
+                    scheduleText.setSelectionRange(0, 99999);
+                    try {
+                        navigator.clipboard.writeText(scheduleText.value).then(() => {
+                            copyBtn.textContent = '✅ ¡Copiado!';
+                            setTimeout(() => { copyBtn.textContent = '📋 Copiar plan'; }, 2000);
+                        });
+                    } catch (e) {
+                        document.execCommand('copy');
+                        copyBtn.textContent = '✅ ¡Copiado!';
+                        setTimeout(() => { copyBtn.textContent = '📋 Copiar plan'; }, 2000);
+                    }
+                }
+            });
+        }
     }
 
     // --------------------------------------------------------------------------

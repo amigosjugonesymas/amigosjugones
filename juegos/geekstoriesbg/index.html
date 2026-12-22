@@ -31,8 +31,8 @@
                     <span>🎮 COMUNIDAD DE JUEGOS DE MESA Y MÁS</span>
                 </div>
                 <h1 class="app-title">GeekStoriesBG <span class="highlight-text">HISTORIAS GEEK</span></h1>
-                <p class="app-subtitle">Genera automáticamente tarjetas de historias geek en HD para compartir en tu
-                    grupo de <strong>AMIGOS JUGONES</strong>.</p>
+                <p class="app-subtitle">Historias de deducción por hitos: arma el ciclo con preguntas y reacciones,
+                    listo para programar en tu grupo de <strong>AMIGOS JUGONES</strong>.</p>
             </div>
         </header>
 
@@ -43,22 +43,22 @@
                 <div class="step-card">
                     <span class="step-num">1</span>
                     <div class="step-info">
-                        <h3>Ingresa tu Historia Geek</h3>
-                        <p>Escribe la historia, anécdota o relato geek que quieras compartir.</p>
+                        <h3>Escribe el Enigma</h3>
+                        <p>Texto críptico, respuesta oficial e imágenes del ciclo.</p>
                     </div>
                 </div>
                 <div class="step-card">
                     <span class="step-num">2</span>
                     <div class="step-info">
-                        <h3>Genera las Tarjetas PNG</h3>
-                        <p>Obtén tarjetas con tu historia formateada y lista para compartir.</p>
+                        <h3>Arma las Rondas</h3>
+                        <p>Preguntas A/B con emojis; los veredictos se generan solos.</p>
                     </div>
                 </div>
                 <div class="step-card">
                     <span class="step-num">3</span>
                     <div class="step-info">
-                        <h3>¡Comparte en el Grupo!</h3>
-                        <p>Publica tus historias geek y entretén a todo el grupo.</p>
+                        <h3>Descarga el Pack N+2</h3>
+                        <p>Programa las tarjetas del día y la gente vota con reacciones.</p>
                     </div>
                 </div>
             </section>
@@ -67,8 +67,8 @@
             <section class="form-section">
                 <div class="card-glass form-card">
                     <div class="form-header">
-                        <h2>📖 Crear Nueva Historia Geek</h2>
-                        <p>Rellena los campos para generar automáticamente tus tarjetas</p>
+                        <h2>🕵️ Crear Ciclo de GeekStory</h2>
+                        <p>Enigma + rondas con reacciones + solución: genera el pack completo de tarjetas</p>
                     </div>
 
                     <form id="geekstoriesForm" class="geekstories-form" onsubmit="return false;">
@@ -103,23 +103,25 @@
                         <!-- Story Title Input (Required) -->
                         <div class="form-group">
                             <label for="storyTitleInput" class="form-label">
-                                📝 Título de la Historia <span class="label-required">*</span>
+                                🏆 Respuesta / Título Oficial <span class="label-required">*</span>
                             </label>
                             <input type="text" id="storyTitleInput" class="form-control"
-                                placeholder="Ej. La Noche que Gané el Torneo" maxlength="100" required>
+                                placeholder="Ej. YO, ROBOT (2004)" maxlength="60" required>
                         </div>
 
                         <!-- Story Content Input (Required) -->
                         <div class="form-group">
                             <label for="storyContentInput" class="form-label">
-                                📖 Historia o Relato <span class="label-required">*</span>
+                                🕵️ Texto Críptico (persiste en todas las tarjetas) <span
+                                    class="label-required">*</span>
                             </label>
                             <textarea id="storyContentInput" class="form-control textarea-story"
-                                placeholder="Escribe aquí tu historia geek completa..." rows="6" required></textarea>
+                                placeholder="El hombre sabía que iba a morir, mas se había preparado desde hace mucho tiempo..."
+                                rows="5" required></textarea>
                         </div>
 
-                        <!-- Optional Tags Input -->
-                        <div class="form-group">
+                        <!-- Optional Tags Input (oculto: fuera del nuevo formato de ciclo) -->
+                        <div class="form-group" style="display:none;">
                             <label for="tagsInput" class="form-label">
                                 🏷️ Etiquetas <span class="label-optional">(Opcional)</span>
                             </label>
@@ -127,8 +129,8 @@
                                 placeholder="Ej. videojuegos, torneo, nostalgia, retro" maxlength="100">
                         </div>
 
-                        <!-- Optional Mood Selector -->
-                        <div class="options-toggle-group">
+                        <!-- Optional Mood Selector (oculto: fuera del nuevo formato de ciclo) -->
+                        <div class="options-toggle-group" style="display:none;">
                             <button type="button" id="toggleMoodBtn" class="btn-toggle-options">
                                 😊 Agregar Estado de Ánimo / Mood (Opcional)
                             </button>
@@ -152,6 +154,177 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Visual Mode: avatar oculto vs escena opcional -->
+                        <div class="form-group">
+                            <label class="form-label">🎭 Modo Visual de las Tarjetas</label>
+                            <div class="mode-segmented" id="visualModeGroup">
+                                <label class="mode-option active">
+                                    <input type="radio" name="visualMode" value="avatar_oculto" checked
+                                        style="display:none;">
+                                    <span class="mode-title">👤 Avatar Oculto</span>
+                                    <small>Silueta genérica en el ciclo · imagen real solo en la Solución</small>
+                                </label>
+                                <label class="mode-option">
+                                    <input type="radio" name="visualMode" value="escena_opcional" style="display:none;">
+                                    <span class="mode-title">🖼️ Escena Opcional</span>
+                                    <small>Imagen atmosférica que no revela el misterio</small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Toggle Mostrar/No mostrar imagen (solo escena_opcional) -->
+                        <div class="form-group" id="showSceneGroup" style="display:none;">
+                            <label class="form-label">🖼️ Mostrar imagen durante el ciclo</label>
+                            <div class="mode-segmented">
+                                <label class="mode-option active">
+                                    <input type="radio" name="showScene" value="si" checked style="display:none;">
+                                    <span class="mode-title">Mostrar imagen</span>
+                                </label>
+                                <label class="mode-option">
+                                    <input type="radio" name="showScene" value="no" style="display:none;">
+                                    <span class="mode-title">No mostrar imagen</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Image Uploads -->
+                        <div class="form-group image-uploads-grid">
+                            <div>
+                                <label for="cycleImageInput" class="form-label">
+                                    🖼️ Imagen del Ciclo <span class="label-optional">(Opcional)</span>
+                                </label>
+                                <div class="dropzone" id="cycleDropzone">
+                                    <input type="file" id="cycleImageInput" accept="image/png,image/jpeg,image/webp"
+                                        class="dropzone-input">
+                                    <div class="dropzone-empty" id="cycleDropzoneEmpty">
+                                        <span>📁</span>
+                                        <p>Sube avatar/escena o usa la silueta genérica</p>
+                                    </div>
+                                    <img id="cycleImagePreview" class="dropzone-preview hidden" alt="Preview ciclo">
+                                    <button type="button" id="cycleImageClear" class="dropzone-clear hidden">✕</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="solutionImageInput" class="form-label">
+                                    🏆 Imagen de Solución <span class="label-required">*</span>
+                                </label>
+                                <div class="dropzone" id="solutionDropzone">
+                                    <input type="file" id="solutionImageInput" accept="image/png,image/jpeg,image/webp"
+                                        class="dropzone-input">
+                                    <div class="dropzone-empty" id="solutionDropzoneEmpty">
+                                        <span>📁</span>
+                                        <p>Imagen real que se revela en la tarjeta final</p>
+                                    </div>
+                                    <img id="solutionImagePreview" class="dropzone-preview hidden"
+                                        alt="Preview solución">
+                                    <button type="button" id="solutionImageClear"
+                                        class="dropzone-clear hidden">✕</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rounds Editor -->
+                        <div class="form-group rounds-section">
+                            <label class="form-label">❓ Rondas de Preguntas con Reacciones</label>
+                            <p class="rounds-hint">Cada ronda genera una tarjeta; su veredicto aparece en la siguiente.
+                                Mínimo 1, sin tope rígido.</p>
+                            <div id="roundsList"></div>
+                            <button type="button" id="addRoundBtn" class="btn-secondary btn-add-round">
+                                ➕ Agregar Pregunta
+                            </button>
+                            <p id="longCycleWarning" class="long-cycle-warning hidden">
+                                ⚠️ Más de 5 rondas: ciclo largo para un solo día.
+                            </p>
+                        </div>
+
+                        <!-- Cierre de teorías: hora de revelación + ventana -->
+                        <div class="form-group reveal-row">
+                            <div class="reveal-time-col">
+                                <label for="revealTimeInput" class="form-label">
+                                    ⏰ Hora de la Respuesta <span class="label-required">*</span>
+                                </label>
+                                <input type="time" id="revealTimeInput" class="form-control" value="18:30" required>
+                            </div>
+                            <div>
+                                <label class="form-label">⏳ Ventana para Teorías</label>
+                                <div class="mode-segmented">
+                                    <label class="mode-option">
+                                        <input type="radio" name="revealWindow" value="30" style="display:none;">
+                                        <span class="mode-title">30 min</span>
+                                    </label>
+                                    <label class="mode-option active">
+                                        <input type="radio" name="revealWindow" value="60" checked
+                                            style="display:none;">
+                                        <span class="mode-title">1 hora</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explicación final (tarjeta de solución) -->
+                        <div class="form-group">
+                            <label for="explanationInput" class="form-label">
+                                🧩 Explicación de la Solución <span class="label-required">*</span>
+                            </label>
+                            <textarea id="explanationInput" class="form-control" rows="3" maxlength="320"
+                                placeholder="2–3 líneas conectando las pistas con la respuesta..."></textarea>
+                        </div>
+
+                        <!-- Emoji Picker (kit curado; el grid se rellena desde app.js) -->
+                        <div id="emojiPicker" class="emoji-popover hidden" role="dialog" aria-label="Kit de emojis">
+                            <div class="emoji-popover-tabs">
+                                <button type="button" class="emoji-tab active" data-group="medios">🎬 Medios</button>
+                                <button type="button" class="emoji-tab" data-group="roles">🕵️ Roles</button>
+                                <button type="button" class="emoji-tab" data-group="misterio">🤖 Misterio</button>
+                                <button type="button" class="emoji-tab" data-group="reacciones">👍 Reacciones</button>
+                            </div>
+                            <div class="emoji-popover-grid" id="emojiPickerGrid"></div>
+                        </div>
+
+                        <!-- Template clonado por app.js por cada ronda (los name="correct" se renombran al clonar) -->
+                        <template id="roundTemplate">
+                            <div class="round-card">
+                                <div class="round-card-head">
+                                    <span class="round-badge">RONDA <span data-role="num">1</span></span>
+                                    <div class="round-actions">
+                                        <button type="button" class="round-move-btn" data-action="up"
+                                            title="Subir ronda">⬆️</button>
+                                        <button type="button" class="round-move-btn" data-action="down"
+                                            title="Bajar ronda">⬇️</button>
+                                        <button type="button" class="round-del-btn" data-action="delete"
+                                            title="Eliminar ronda">🗑️</button>
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control round-question"
+                                    placeholder="Ej. ¿De qué medio viene esta historia?" maxlength="120">
+                                <div class="option-row">
+                                    <div class="option-side">
+                                        <button type="button" class="emoji-btn" data-slot="A"
+                                            title="Elegir emoji A">😀</button>
+                                        <input type="text" class="form-control option-label" data-slot="A"
+                                            placeholder="Ej. Película" maxlength="30">
+                                    </div>
+                                    <div class="option-side">
+                                        <button type="button" class="emoji-btn" data-slot="B"
+                                            title="Elegir emoji B">😀</button>
+                                        <input type="text" class="form-control option-label" data-slot="B"
+                                            placeholder="Ej. Videojuego" maxlength="30">
+                                    </div>
+                                </div>
+                                <div class="option-row correct-row">
+                                    <span class="correct-label">✅ Correcta:</span>
+                                    <label class="correct-option">
+                                        <input type="radio" name="correct" value="A"> Opción A
+                                    </label>
+                                    <label class="correct-option">
+                                        <input type="radio" name="correct" value="B"> Opción B
+                                    </label>
+                                </div>
+                                <input type="text" class="form-control round-note"
+                                    placeholder="Nota de veredicto (opcional)" maxlength="140">
+                            </div>
+                        </template>
 
                         <!-- Format / Aspect Ratio Selector -->
                         <div class="form-group">
@@ -181,7 +354,7 @@
                         <!-- Form Actions -->
                         <div class="form-actions">
                             <button type="button" id="generateBtn" class="btn-primary" disabled>
-                                💡 Generar Tarjetas de Historia
+                                💡 Generar Pack de Tarjetas (N+2)
                             </button>
                             <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled>
                                 🔄 Volver a Generar
@@ -241,6 +414,8 @@
     <script src="assets/logoData.js"></script>
     <script src="assets/qrData.js"></script>
     <script src="assets/blackLogoData.js"></script>
+    <script src="assets/avatarData.js"></script>
+    <script src="canvas_cards.js"></script>
     <script src="app.js"></script>
     <script src="../shared/back-home.js"></script>
 </body>
