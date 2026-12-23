@@ -56,7 +56,7 @@ function renderInicio(el, d) {
     </div>
 
     <!-- Racha Global Widget -->
-    <div id="racha-global-widget" style="margin-bottom:14px;"></div>
+    <div id="racha-global-widget" style="margin-bottom:14px;min-height:82px;"><div style="padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(18,12,32,0.6),rgba(10,8,20,0.6));border:1px solid rgba(249,115,22,0.2);min-height:82px;display:flex;align-items:center;gap:12px;animation:rachaPulse 1.5s infinite ease-in-out;"><span style="font-size:1.35rem;opacity:0.5;">🔥</span><div style="flex:1;"><div style="height:16px;width:180px;background:rgba(255,255,255,0.08);border-radius:4px;margin-bottom:8px;"></div><div style="height:12px;width:240px;background:rgba(255,255,255,0.05);border-radius:4px;"></div></div></div></div>
 
     <!-- Ticker eliminado: novedades ahora en Columna C -->
 

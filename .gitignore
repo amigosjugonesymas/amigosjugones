@@ -35,6 +35,9 @@ __pycache__/
 *.pem
 *.key
 
+# Carpeta de configuración interna y reglas del agente
+config_agente/
+
 # Documentación interna de desarrollo y bitácoras de sesión
 documentos/
 documentacion/

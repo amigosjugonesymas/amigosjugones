@@ -110,91 +110,106 @@
             return;
         }
 
+        const cacheKey = 'racha_global_data_' + nick;
+        const renderRachaUI = (data) => {
+            if (!data || !data.ok) {
+                widget.innerHTML = '';
+                return;
+            }
+            const dias = Number(data.racha_actual || 0);
+            const maxDias = Number(data.racha_maxima || 0);
+            const hoy = data.hoy || {};
+            const activos = (Array.isArray(data.juegos_activos) && data.juegos_activos.length)
+                ? data.juegos_activos
+                : ['criptico', 'trivia', 'darkpool'];
+            const catalogoJuegos = [
+                { id: 'criptico', ok: !!hoy.criptico, href: 'criptico.html', label: 'Críptico' },
+                { id: 'trivia', ok: !!hoy.trivia, href: 'trivia.html', label: 'Trivia' },
+                { id: 'darkpool', ok: !!hoy.darkpool, href: 'darkpool.html', label: 'Darkpool' }
+            ].filter(j => activos.includes(j.id));
+            const hechos = catalogoJuegos.filter(j => j.ok).length;
+            const totalReq = catalogoJuegos.length || 1;
+
+            if (containerId === 'racha-sidebar-badge') {
+                const miniLinks = catalogoJuegos.map(j =>
+                    `<a href="${j.href}" title="${j.label}" style="text-decoration:none;">${j.ok ? '✅' : '⬜'}</a>`
+                ).join('');
+                widget.innerHTML = `
+                    <div style="padding:7px 9px;border-radius:8px;background:rgba(249,115,22,0.12);border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <div style="display:flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:800;color:#fed7aa;">
+                            <span>🔥</span>
+                            <span>${dias}d</span>
+                            <span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">(${hechos}/${totalReq} hoy)</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:3px;font-size:0.68rem;">
+                            ${miniLinks}
+                            <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" title="Descargar imagen WhatsApp" style="background:none;border:none;cursor:pointer;padding:0 0 0 3px;font-size:0.75rem;">📸</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+            const hitos = Array.isArray(data.hitos) ? data.hitos : [];
+            const prox = data.proximo_hito || null;
+
+            let pct = 100;
+            let metaTexto = '¡Todos los hitos desbloqueados!';
+            if (prox && prox.meta_valor > 0) {
+                pct = Math.min(100, Math.round((dias / prox.meta_valor) * 100));
+                metaTexto = `Próximo logro: ${esc(prox.emoji || '🏆')} ${esc(prox.nombre)} (${dias}/${prox.meta_valor} días · +${prox.bonus_puntos} PTS)`;
+            }
+
+            const juegosHtml = catalogoJuegos.map(j => `
+                <a href="${j.href}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;text-decoration:none;border:1px solid ${j.ok ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.28)'};background:${j.ok ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.55)'};color:${j.ok ? '#86efac' : '#cbd5e1'};">
+                    <span>${j.ok ? '✅' : '⬜'}</span><span>${j.label}</span>
+                </a>`).join('');
+
+            const hitosHtml = hitos.map(h => `
+                <span title="${esc(h.nombre)} (+${Number(h.bonus_puntos || 0)} PTS)" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;font-size:0.72rem;font-weight:700;border:1px solid ${h.desbloqueada ? 'rgba(250,204,21,0.55)' : 'rgba(148,163,184,0.2)'};background:${h.desbloqueada ? 'rgba(250,204,21,0.14)' : 'rgba(15,23,42,0.5)'};color:${h.desbloqueada ? '#fde047' : '#64748b'};">
+                    ${esc(h.emoji || '🏅')} ${Number(h.meta_valor)}d
+                </span>`).join('');
+
+            widget.innerHTML = `
+                <div style="padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(18,12,32,0.92),rgba(10,8,20,0.95));border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};box-shadow:0 4px 18px rgba(0,0,0,0.35);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <span style="font-size:1.35rem;">🔥</span>
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <span style="font-weight:800;font-size:0.98rem;color:#fff;">${dias} ${dias === 1 ? 'día' : 'días'} de Racha Global</span>
+                                    <span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;">Hoy: ${hechos}/${totalReq}</span>
+                                    <span style="font-size:0.72rem;color:#94a3b8;">Récord: ${maxDias}d</span>
+                                </div>
+                                <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">${metaTexto}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            ${juegosHtml}
+                            <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(250,204,21,0.45);background:rgba(250,204,21,0.12);color:#fde047;font-size:0.74rem;font-weight:700;cursor:pointer;">📸 Imagen WhatsApp</button>
+                        </div>
+                    </div>
+                    <div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:140px;height:6px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden;">
+                            <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#f97316,#facc15);border-radius:999px;"></div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${hitosHtml}</div>
+                    </div>
+                </div>`;
+        };
+
+        try {
+            const cached = localStorage.getItem(cacheKey);
+            if (cached) {
+                renderRachaUI(JSON.parse(cached));
+            }
+        } catch (e) { }
+
         fetch(apiUrl(`/api/racha_global?nick=${encodeURIComponent(nick)}`))
             .then(res => res.json())
             .then(data => {
-                if (!data || !data.ok) {
-                    widget.innerHTML = '';
-                    return;
+                if (data && data.ok) {
+                    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) { }
+                    renderRachaUI(data);
                 }
-                const dias = Number(data.racha_actual || 0);
-                const maxDias = Number(data.racha_maxima || 0);
-                const hoy = data.hoy || {};
-                const activos = (Array.isArray(data.juegos_activos) && data.juegos_activos.length)
-                    ? data.juegos_activos
-                    : ['criptico', 'trivia', 'darkpool'];
-                const catalogoJuegos = [
-                    { id: 'criptico', ok: !!hoy.criptico, href: 'criptico.html', label: 'Críptico' },
-                    { id: 'trivia', ok: !!hoy.trivia, href: 'trivia.html', label: 'Trivia' },
-                    { id: 'darkpool', ok: !!hoy.darkpool, href: 'darkpool.html', label: 'Darkpool' }
-                ].filter(j => activos.includes(j.id));
-                const hechos = catalogoJuegos.filter(j => j.ok).length;
-                const totalReq = catalogoJuegos.length || 1;
-
-                if (containerId === 'racha-sidebar-badge') {
-                    const miniLinks = catalogoJuegos.map(j =>
-                        `<a href="${j.href}" title="${j.label}" style="text-decoration:none;">${j.ok ? '✅' : '⬜'}</a>`
-                    ).join('');
-                    widget.innerHTML = `
-                        <div style="padding:7px 9px;border-radius:8px;background:rgba(249,115,22,0.12);border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                            <div style="display:flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:800;color:#fed7aa;">
-                                <span>🔥</span>
-                                <span>${dias}d</span>
-                                <span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">(${hechos}/${totalReq} hoy)</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:3px;font-size:0.68rem;">
-                                ${miniLinks}
-                                <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" title="Descargar imagen WhatsApp" style="background:none;border:none;cursor:pointer;padding:0 0 0 3px;font-size:0.75rem;">📸</button>
-                            </div>
-                        </div>`;
-                    return;
-                }
-                const hitos = Array.isArray(data.hitos) ? data.hitos : [];
-                const prox = data.proximo_hito || null;
-
-                let pct = 100;
-                let metaTexto = '¡Todos los hitos desbloqueados!';
-                if (prox && prox.meta_valor > 0) {
-                    pct = Math.min(100, Math.round((dias / prox.meta_valor) * 100));
-                    metaTexto = `Próximo logro: ${esc(prox.emoji || '🏆')} ${esc(prox.nombre)} (${dias}/${prox.meta_valor} días · +${prox.bonus_puntos} PTS)`;
-                }
-
-                const juegosHtml = catalogoJuegos.map(j => `
-                    <a href="${j.href}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;text-decoration:none;border:1px solid ${j.ok ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.28)'};background:${j.ok ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.55)'};color:${j.ok ? '#86efac' : '#cbd5e1'};">
-                        <span>${j.ok ? '✅' : '⬜'}</span><span>${j.label}</span>
-                    </a>`).join('');
-
-                const hitosHtml = hitos.map(h => `
-                    <span title="${esc(h.nombre)} (+${Number(h.bonus_puntos || 0)} PTS)" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;font-size:0.72rem;font-weight:700;border:1px solid ${h.desbloqueada ? 'rgba(250,204,21,0.55)' : 'rgba(148,163,184,0.2)'};background:${h.desbloqueada ? 'rgba(250,204,21,0.14)' : 'rgba(15,23,42,0.5)'};color:${h.desbloqueada ? '#fde047' : '#64748b'};">
-                        ${esc(h.emoji || '🏅')} ${Number(h.meta_valor)}d
-                    </span>`).join('');
-
-                widget.innerHTML = `
-                    <div style="padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(18,12,32,0.92),rgba(10,8,20,0.95));border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};box-shadow:0 4px 18px rgba(0,0,0,0.35);">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                                <span style="font-size:1.35rem;">🔥</span>
-                                <div>
-                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                        <span style="font-weight:800;font-size:0.98rem;color:#fff;">${dias} ${dias === 1 ? 'día' : 'días'} de Racha Global</span>
-                                        <span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;">Hoy: ${hechos}/${totalReq}</span>
-                                        <span style="font-size:0.72rem;color:#94a3b8;">Récord: ${maxDias}d</span>
-                                    </div>
-                                    <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">${metaTexto}</div>
-                                </div>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                ${juegosHtml}
-                                <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(250,204,21,0.45);background:rgba(250,204,21,0.12);color:#fde047;font-size:0.74rem;font-weight:700;cursor:pointer;">📸 Imagen WhatsApp</button>
-                            </div>
-                        </div>
-                        <div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <div style="flex:1;min-width:140px;height:6px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden;">
-                                <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#f97316,#facc15);border-radius:999px;"></div>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${hitosHtml}</div>
-                        </div>
-                    </div>`;
             })
             .catch(err => console.warn('[RachaGlobal] Error cargando widget:', err));
     };
