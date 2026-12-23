@@ -304,6 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeEmojiTarget = { roundIndex, slot, buttonEl: anchorBtn };
         renderEmojiGrid(currentEmojiGroup);
 
+        if (emojiPicker && emojiPicker.parentElement !== document.body) document.body.appendChild(emojiPicker);
         // Posicionar popover relativo al botón
         const rect = anchorBtn.getBoundingClientRect();
         const popW = 290;
@@ -344,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
             closeEmojiPicker();
         }
     });
+    window.addEventListener('scroll', closeEmojiPicker, { passive: true });
 
     // --------------------------------------------------------------------------
     // Editor de Rondas: CRUD y Re-render
