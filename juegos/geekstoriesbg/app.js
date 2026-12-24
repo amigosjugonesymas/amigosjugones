@@ -308,15 +308,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Posicionar popover relativo al botón
         const rect = anchorBtn.getBoundingClientRect();
         const popW = 290;
-        let left = rect.left + window.scrollX;
-        if (left + popW > window.innerWidth + window.scrollX - 10) {
-            left = window.innerWidth + window.scrollX - popW - 10;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 10) {
+            left = window.innerWidth - popW - 10;
         }
-        if (left < window.scrollX + 10) left = window.scrollX + 10;
+        if (left < 10) left = 10;
 
-        let top = rect.bottom + window.scrollY + 6;
+        let top = rect.bottom + 6;
         if (rect.bottom + 240 > window.innerHeight) {
-            top = Math.max(window.scrollY + 10, rect.top + window.scrollY - 250);
+            top = Math.max(10, rect.top - 250);
         }
 
         emojiPicker.style.left = `${left}px`;
