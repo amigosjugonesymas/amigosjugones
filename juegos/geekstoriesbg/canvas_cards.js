@@ -296,82 +296,103 @@
         const { name, ig } = creatorData || {};
         const { brandQR, brandBlackLogo } = assets || {};
 
-        const padX = 54;
-        const bottomLineY = h - 90;
+        const isVertical = h > w;
+        const footerH = isVertical ? 260 : 140;
+        const footerY = h - footerH;
 
-        // Píldora de Autoría centrada encima del footer
-        const creatorText = `👤 Desafío creado por ${name || 'BLACK'} (@${ig ? ig.replace(/^@/, '') : 'amigosjugonesymas'})`;
-        ctx.font = '700 16px Outfit, sans-serif';
-        const ctw = ctx.measureText(creatorText).width;
-        const pillW = ctw + 34;
-        const pillH = 34;
-        const pillX = (w - pillW) / 2;
-        const pillY = bottomLineY - 48;
+        ctx.save();
 
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = COLOR_GOLD_BORDER;
-        ctx.stroke();
+        // Fondo del pie
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.96)';
+        ctx.fillRect(0, footerY, w, footerH);
 
-        ctx.fillStyle = COLOR_GOLD;
-        ctx.textAlign = 'center';
-        ctx.fillText(creatorText, w / 2, pillY + 23);
+        // Línea superior dorada
+        ctx.fillStyle = 'rgba(255, 209, 0, 0.45)';
+        ctx.fillRect(0, footerY, w, 2);
 
-        // Línea divisoria del footer
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(padX, bottomLineY);
-        ctx.lineTo(w - padX, bottomLineY);
-        ctx.stroke();
+        // 1. Tarjeta QR grande a la izquierda (estilo suite oficial)
+        const qrCardW = isVertical ? 230 : 190;
+        const qrCardH = isVertical ? 230 : 190;
+        const qrCardX = isVertical ? 22 : 14;
+        const qrCardY = isVertical ? (footerY - 105) : (h - qrCardH - 8);
 
-        // Bloque QR abajo-izquierda (con tarjeta blanca)
-        const qrSize = 64;
-        const qrCardW = qrSize + 12;
-        const qrCardH = qrSize + 12;
-        const qrX = padX;
-        const qrY = bottomLineY + 8;
-
-        drawRoundedRect(ctx, qrX, qrY, qrCardW, qrCardH, 8);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
         ctx.fillStyle = '#ffffff';
+        drawRoundedRect(ctx, qrCardX, qrCardY, qrCardW, qrCardH, isVertical ? 20 : 16);
         ctx.fill();
+        ctx.restore();
 
         if (brandQR && brandQR.naturalWidth > 0) {
-            ctx.drawImage(brandQR, qrX + 6, qrY + 6, qrSize, qrSize);
+            const qrMargin = isVertical ? 8 : 6;
+            const maxW = qrCardW - (qrMargin * 2);
+            const maxH = qrCardH - (qrMargin * 2);
+            const qrAspect = brandQR.naturalWidth / brandQR.naturalHeight;
+            let dW = maxW, dH = maxW / qrAspect;
+            if (dH > maxH) { dH = maxH; dW = maxH * qrAspect; }
+            const dX = qrCardX + qrMargin + (maxW - dW) / 2;
+            const dY = qrCardY + qrMargin + (maxH - dH) / 2;
+            ctx.drawImage(brandQR, dX, dY, dW, dH);
         }
 
         // Subtítulo del QR
-        ctx.font = '800 11px Outfit, sans-serif';
+        ctx.save();
         ctx.fillStyle = '#ffffff';
+        ctx.font = isVertical ? '800 13px "Outfit", sans-serif' : '800 11px "Outfit", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('AMIGOSJUGONESYMAS', qrX + qrCardW / 2, qrY + qrCardH + 11);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('AMIGOSJUGONESYMAS', qrCardX + (qrCardW / 2), qrCardY + qrCardH + (isVertical ? 18 : 14));
+        ctx.restore();
 
-        // Bloque central del footer: Llamado a Instagram
-        const centerX = w / 2;
-        const textCenterY = bottomLineY + 28;
-        ctx.font = '900 16px Outfit, sans-serif';
+        // 2. Texto central tipo suite
+        const centerCenterX = isVertical ? Math.round(w / 2) : Math.round(w / 2 + (qrCardW / 4) + 10);
+
+        ctx.save();
         ctx.fillStyle = '#ffffff';
+        ctx.font = isVertical ? '900 28px "Outfit", sans-serif' : '900 22px "Outfit", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('📸 ¡SIGUENOS en INSTAGRAM!', centerX, textCenterY);
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText('📸 ¡SÍGUENOS en INSTAGRAM!', centerCenterX, footerY + (isVertical ? 48 : 38));
+        ctx.restore();
 
-        ctx.font = '600 13px Outfit, sans-serif';
-        ctx.fillStyle = '#e879f9'; // fucsia suave
-        ctx.fillText('🧠 Juego creado en Geekstories — ¡Crea los tuyos!', centerX, textCenterY + 22);
+        ctx.save();
+        ctx.fillStyle = '#e879f9';
+        ctx.font = isVertical ? '700 16px "Outfit", sans-serif' : '700 14px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧠 Juego creado en Geekstories — ¡Crea los tuyos!', centerCenterX, footerY + (isVertical ? 92 : 66));
+        ctx.restore();
 
-        // Bloque derecha: "Sistema creado por" + Logo BLACK
-        const rightX = w - padX;
-        ctx.font = '600 12px Outfit, sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        ctx.textAlign = 'right';
-        ctx.fillText('Sistema creado por', rightX, bottomLineY + 24);
+        // 3. Logo BLACK grande a la derecha + "Sistema creado por"
+        const blackLogoSize = isVertical ? 95 : 92;
+        const rightCenterX = isVertical ? (w - 110) : (w - 115);
+        const qrCardBaseY = qrCardY + qrCardH;
 
         if (brandBlackLogo && brandBlackLogo.naturalWidth > 0) {
-            const blW = 100;
-            const blH = 34;
-            ctx.drawImage(brandBlackLogo, rightX - blW, bottomLineY + 30, blW, blH);
+            const actualAspect = brandBlackLogo.naturalWidth / brandBlackLogo.naturalHeight;
+            const logoW = Math.round(blackLogoSize * actualAspect);
+            const logoH = blackLogoSize;
+            const logoX = rightCenterX - Math.round(logoW / 2);
+            const logoDrawY = qrCardBaseY - logoH;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+            ctx.shadowBlur = 12;
+            ctx.drawImage(brandBlackLogo, logoX, logoDrawY, logoW, logoH);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = isVertical ? '600 14px "Outfit", sans-serif' : '600 12px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Sistema creado por', rightCenterX, logoDrawY - 6);
+            ctx.restore();
         }
+
+        ctx.restore();
     }
 
     // -------------------------------------------------------------------------
