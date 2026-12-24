@@ -819,9 +819,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const wrong = round.correct === 'B' ? optA : optB;
             lines.push(`🕐 ${time} — ${r === 1 ? 'APERTURA · RONDA 1' : `RONDA ${r} DE ${N}`}`);
             lines.push(`   ¿${round.question}?`);
-            lines.push(`   👍 ${optA.emoji} ${optA.label}  |  ❤️ ${optB.emoji} ${optB.label}`);
+            lines.push(`   👍 ${optA.label}  |  ❤️ ${optB.label}`);
             if (r > 1) {
-                lines.push(`   ✅ Veredicto ronda ${r - 1}: acertaron ${correct.emoji} ${correct.label}`);
+                const prevRound = roundsData[r - 2];
+                const prevCorrect = prevRound.correct === 'B' ? prevRound.optB : prevRound.optA;
+                const prevEmoji = prevRound.correct === 'B' ? '❤️' : '👍';
+                lines.push(`   ✅ Veredicto ronda ${r - 1}: acertaron ${prevEmoji} ${prevCorrect.label}`);
             }
             lines.push('');
         }

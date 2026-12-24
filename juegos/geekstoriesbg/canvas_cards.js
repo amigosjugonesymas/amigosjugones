@@ -421,7 +421,9 @@
         const correct = verdict.correct === 'B' ? optB : optA;
         const wrong = verdict.correct === 'B' ? optA : optB;
 
-        const line1 = `✅ VEREDICTO RONDA ${verdict.r}: ¡Acertaron los que votaron ${correct.emoji || ''} ${(correct.label || '').toUpperCase()}! Los que eligieron ${wrong.emoji || ''} ${(wrong.label || '').toUpperCase()} no le atinaron.`;
+        const correctReaction = verdict.correct === 'B' ? '❤️' : '👍';
+        const wrongReaction = verdict.correct === 'B' ? '👍' : '❤️';
+        const line1 = `✅ VEREDICTO RONDA ${verdict.r}: ¡Acertaron los que votaron ${correctReaction} ${(correct.label || '').toUpperCase()}! Los que eligieron ${wrongReaction} ${(wrong.label || '').toUpperCase()} no le atinaron.`;
 
         ctx.font = '600 16px Outfit, sans-serif';
         const lines = wrapText(ctx, line1, textMaxW);
@@ -473,21 +475,17 @@
         ctx.strokeStyle = COLOR_GOLD_BORDER;
         ctx.stroke();
 
-        // Emoji grande
-        ctx.font = '42px Outfit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(opt.emoji || '❓', x + w / 2, y + 46);
-
         // Etiqueta blanca bold (1 línea, truncada si es muy larga)
-        ctx.font = '800 18px Outfit, sans-serif';
+        ctx.font = '800 22px Outfit, sans-serif';
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
         const label = truncateToWidth(ctx, (opt.label || '').toUpperCase(), w - 20);
-        ctx.fillText(label, x + w / 2, y + 74);
+        ctx.fillText(label, x + w / 2, y + 46);
 
-        // Reacciona
-        ctx.font = '600 13px Outfit, sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`Reacciona ${reaction}`, x + w / 2, y + h - 14);
+        // Reacciona con mejor tamaño y separación visible
+        ctx.font = '700 16px Outfit, sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`Reacciona ${reaction}`, x + w / 2, y + h - 16);
     }
 
     function drawQuestionBlock(ctx, w, y, round, r, N) {
@@ -664,13 +662,10 @@
         let y = drawHeader(ctx, w, h, 'round', data.assets && data.assets.logo);
         y = drawCategoryPill(ctx, w, y, data.category);
 
-        // Solo la ronda 1 muestra la imagen del ciclo (persistencia visual del enigma)
-        // En modo avatar_oculto, data.images.cycle es null → se usa avatarGenerico o silueta canvas
-        if (r === 1) {
-            const imgH = isStory ? 640 : 250;
-            const cycleDisplay = data.images.cycle || (data.assets && data.assets.avatarGenerico) || null;
-            y = drawFramedImage(ctx, cycleDisplay, { x: 54, y, w: w - 108, h: imgH }, { revealed: false });
-        }
+        // La imagen con la explicación se mantiene siempre en todas las tarjetas excepto en la respuesta
+        const imgH = isStory ? 640 : 250;
+        const cycleDisplay = data.images.cycle || (data.assets && data.assets.avatarGenerico) || null;
+        y = drawFramedImage(ctx, cycleDisplay, { x: 54, y, w: w - 108, h: imgH }, { revealed: false });
 
         y = drawRiddleBox(ctx, w, y, data.riddle, { maxH: isStory ? 260 : 150 });
 
@@ -705,6 +700,11 @@
 
         let y = drawHeader(ctx, w, h, 'closing', data.assets && data.assets.logo);
         y = drawCategoryPill(ctx, w, y, data.category);
+
+        // La imagen con la explicación se mantiene también en la tarjeta de cierre
+        const imgH = isStory ? 640 : 250;
+        const cycleDisplay = data.images.cycle || (data.assets && data.assets.avatarGenerico) || null;
+        y = drawFramedImage(ctx, cycleDisplay, { x: 54, y, w: w - 108, h: imgH }, { revealed: false });
 
         y = drawRiddleBox(ctx, w, y, data.riddle, { maxH: isStory ? 260 : 150 });
 
