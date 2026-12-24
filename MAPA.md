@@ -7,7 +7,7 @@
   - `index.html`: Interfaz del generador incluyendo botones de acción y control de rondas.
   - `styles.css`: Estilos visuales adaptados con soporte para `.btn-danger-ghost`.
   - `app.js`: Lógica de la aplicación, manejo de popover de emojis y función `clearAll`.
-  - `canvas_cards.js`: Renderizador Canvas de tarjetas de rondas y cierre de misterios.
+  - `canvas_cards.js`: Renderizador Canvas de tarjetas con footer corporativo unificado (tarjeta QR blanca e isotipo BLACK).
 - **crucigramabg/**: Generador de crucigramas temáticos.
 - **mosaicobg/**, **pistasbg/**, **puzzlebg/**, **revoltijobg/**, **siluetabg/**, **triviabg/**, **versusbg/**: Demás mini-juegos de la suite.
 
