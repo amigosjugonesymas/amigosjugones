@@ -647,8 +647,60 @@
     // Composición de Tarjetas (N+2)
     // -------------------------------------------------------------------------
 
+    function drawCreatorBadge(ctx, canvasW, canvasH, aspectRatio = '1:1', creatorData) {
+        const isVertical = aspectRatio === '9:16';
+        const footerH = isVertical ? 260 : 140;
+        const footerY = canvasH - footerH;
+
+        const { name, ig } = creatorData || {};
+        const cleanIg = (ig || '').replace(/^@+/, '').trim();
+        const creatorName = (name || '').trim();
+
+        let creatorText = '';
+        if (cleanIg && creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName} (@${cleanIg})`;
+        } else if (cleanIg) {
+            creatorText = `👤 Desafío creado por @${cleanIg}`;
+        } else if (creatorName) {
+            creatorText = `👤 Desafío creado por ${creatorName}`;
+        }
+
+        if (!creatorText) return;
+
+        const fontSize = isVertical ? 22 : 16;
+        const badgeH = isVertical ? 46 : 36;
+
+        ctx.save();
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        const textMetrics = ctx.measureText(creatorText);
+        const badgeW = Math.min(canvasW - 108, Math.max(400, textMetrics.width + 48));
+        const badgeX = (canvasW - badgeW) / 2;
+
+        const qrCardY = isVertical ? (footerY - 105) : (canvasH - 190 - 8);
+        const badgeY = qrCardY - badgeH - 14;
+
+        ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
+        drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 14);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd100';
+        ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 6;
+        ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + Math.round(fontSize * 0.35));
+        ctx.restore();
+    }
+
     function getContentBottom(h) {
-        return h - 90 - 60; // footerTop - margen de la píldora de autoría
+        return h - 140 - 55; // footerTop - margen de la píldora de autoría
     }
 
     function renderRoundCard(cfg, data, r) {
@@ -684,6 +736,7 @@
 
         y = drawQuestionBlock(ctx, w, y, data.rounds[r - 1], r, data.rounds.length);
 
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
 
         canvas._geekOverflow = y > getContentBottom(h);
@@ -724,6 +777,7 @@
             window: data.revealWindow
         });
 
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
 
         canvas._geekOverflow = y > getContentBottom(h);
@@ -753,6 +807,7 @@
             explanation: data.explanation
         });
 
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
 
         canvas._geekOverflow = y > getContentBottom(h);
