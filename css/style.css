@@ -1,8 +1,8 @@
 /* Amigos Jugones — CSS Aggregator */
 @import url('base.css?v=19.4');
-@import url('animations.css?v=19.4');
+@import url('animations.css?v=19.6');
 @import url('components.css?v=19.4');
-@import url('sections.css?v=19.5');
+@import url('sections.css?v=19.6');
 @import url('sec-eventos-ig.css?v=1.0');
 @import url('sec-juegos-arcade.css?v=1.0');
 @import url('sec-encuestas.css?v=1.0');

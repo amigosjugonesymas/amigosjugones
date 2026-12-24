@@ -55,8 +55,7 @@ function renderInicio(el, d) {
       </div>
     </div>
 
-    <!-- Racha Global Widget -->
-    <div id="racha-global-widget" style="margin-bottom:14px;min-height:82px;"><div style="padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(18,12,32,0.6),rgba(10,8,20,0.6));border:1px solid rgba(249,115,22,0.2);min-height:82px;display:flex;align-items:center;gap:12px;animation:rachaPulse 1.5s infinite ease-in-out;"><span style="font-size:1.35rem;opacity:0.5;">🔥</span><div style="flex:1;"><div style="height:16px;width:180px;background:rgba(255,255,255,0.08);border-radius:4px;margin-bottom:8px;"></div><div style="height:12px;width:240px;background:rgba(255,255,255,0.05);border-radius:4px;"></div></div></div></div>
+    <!-- Racha Global Widget: movido dentro de la Columna A, justo encima de las tarjetas de misiones -->
 
     <!-- Ticker eliminado: novedades ahora en Columna C -->
 
@@ -70,6 +69,8 @@ function renderInicio(el, d) {
           <div style="font-size:0.92rem;font-weight:800;text-transform:uppercase;color:var(--primary-light);letter-spacing:.5px;" title="${getFechaMisionHoy('largo')}">🎯 Misiones del Día</div>
           <span class="badge" title="${getFechaMisionHoy('largo')}" style="font-size:0.72rem;background:rgba(124,58,237,0.22);border-color:rgba(124,58,237,0.5);color:#ddd6fe;padding:2px 8px;font-weight:700;letter-spacing:0.3px;">${getFechaMisionHoy()}</span>
         </div>
+        <!-- Racha Global Widget (compacto, encima de las tarjetas) -->
+        <div id="racha-global-widget" class="racha-widget-compact" style="min-height:104px;"><div class="racha-skeleton"><span class="racha-skeleton-fire">🔥</span><div class="racha-skeleton-lines"><span class="racha-skeleton-bar racha-skeleton-bar-title"></span><span class="racha-skeleton-bar racha-skeleton-bar-sub"></span></div></div></div>
         <!-- Grid 2 tarjetas lado a lado -->
         <div class="home-missions-card-grid">
           ${renderTCGDailyWidget(ptsDelDia)}

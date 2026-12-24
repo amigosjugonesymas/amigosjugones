@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Amigos Jugones 🎲 — DARKPOOL 🃏</title>
-    <meta name="description" content="DARKPOOL: Pujas silenciosas en 5 rondas sobre 5 nodos de la red. El tablero oculto de Amigos Jugones.">
+    <meta name="description"
+        content="DARKPOOL: Pujas silenciosas en 5 rondas sobre 5 nodos de la red. El tablero oculto de Amigos Jugones.">
     <meta name="theme-color" content="#080814">
     <link rel="manifest" href="manifest.json">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css?v=19.3">
     <link rel="stylesheet" href="css/skins.css?v=1.3">
@@ -25,7 +29,11 @@
             --dp-red: #f43f5e;
             --dp-amber: #f59e0b;
         }
-        * { box-sizing: border-box; }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body.page-darkpool {
             background-color: #06070d;
             background-image:
@@ -39,6 +47,7 @@
             min-height: 100vh;
             padding-bottom: 44px;
         }
+
         .dp-wrap {
             width: 100%;
             max-width: 980px;
@@ -48,9 +57,14 @@
             flex-direction: column;
             gap: 14px;
         }
+
         @media (min-width: 640px) {
-            .dp-wrap { padding: 18px; gap: 16px; }
+            .dp-wrap {
+                padding: 18px;
+                gap: 16px;
+            }
         }
+
         .dp-header {
             display: flex;
             align-items: center;
@@ -61,17 +75,20 @@
             border-radius: 14px;
             padding: 12px 16px;
         }
+
         .dp-header h1 {
             margin: 0;
             font-size: 1.2rem;
             font-weight: 900;
             letter-spacing: 0.06em;
         }
+
         .dp-header-sub {
             font-size: 0.78rem;
             color: #94a3b8;
             margin-top: 2px;
         }
+
         .dp-back {
             display: inline-flex;
             align-items: center;
@@ -99,15 +116,20 @@
             padding: 14px 12px 16px;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(125, 211, 252, 0.16);
         }
+
         @media (min-width: 640px) {
-            .dp-board-frame { padding: 18px 18px 22px; }
+            .dp-board-frame {
+                padding: 18px 18px 22px;
+            }
         }
+
         .dp-board-hud {
             text-align: center;
             margin-bottom: 14px;
             padding-bottom: 12px;
             border-bottom: 1px solid rgba(56, 189, 248, 0.16);
         }
+
         .dp-hud-title-row {
             display: flex;
             flex-wrap: wrap;
@@ -115,6 +137,7 @@
             justify-content: center;
             gap: 8px;
         }
+
         .dp-hud-ronda {
             font-family: 'JetBrains Mono', monospace;
             font-size: 1.05rem;
@@ -124,9 +147,13 @@
             text-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
             text-transform: uppercase;
         }
+
         @media (min-width: 640px) {
-            .dp-hud-ronda { font-size: 1.25rem; }
+            .dp-hud-ronda {
+                font-size: 1.25rem;
+            }
         }
+
         .dp-hud-sub {
             margin-top: 4px;
             font-family: 'JetBrains Mono', monospace;
@@ -136,6 +163,7 @@
             color: #cbd5e1;
             text-transform: uppercase;
         }
+
         .dp-pill {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
@@ -144,8 +172,19 @@
             border-radius: 999px;
             letter-spacing: 0.05em;
         }
-        .dp-pill-open { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
-        .dp-pill-closed { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+
+        .dp-pill-open {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .dp-pill-closed {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+        }
+
         .dp-gear-scale {
             width: 100%;
             max-width: 560px;
@@ -154,6 +193,7 @@
             grid-template-columns: repeat(5, 1fr);
             gap: 6px;
         }
+
         .dp-gear-step {
             text-align: center;
             font-family: 'JetBrains Mono', monospace;
@@ -164,6 +204,7 @@
             color: #64748b;
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+
         .dp-gear-step.active {
             background: rgba(34, 211, 238, 0.16);
             color: #ecfeff;
@@ -171,6 +212,7 @@
             font-weight: 800;
             box-shadow: 0 0 12px -2px rgba(34, 211, 238, 0.45);
         }
+
         .dp-gear-step.done {
             color: #64748b;
             background: rgba(255, 255, 255, 0.03);
@@ -184,17 +226,30 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
+
         .dp-nodo-negro {
             grid-column: 1 / -1;
             width: calc(50% - 5px);
             justify-self: center;
         }
+
         @media (min-width: 560px) {
-            .dp-nodos-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-            .dp-nodo-negro { grid-column: auto; width: 100%; }
+            .dp-nodos-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .dp-nodo-negro {
+                grid-column: auto;
+                width: 100%;
+            }
         }
+
         @media (min-width: 860px) {
-            .dp-nodos-grid { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+            .dp-nodos-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 12px;
+            }
         }
 
         /* ── CARTA VERTICAL ESTILO CYBERPUNK / TRADING CARD ── */
@@ -221,9 +276,14 @@
                 inset 0 0 24px -10px var(--nodo-glow, rgba(56, 189, 248, 0.25));
             transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
         }
+
         @media (min-width: 860px) {
-            .dp-nodo-card { min-height: 250px; padding: 12px 10px 14px; }
+            .dp-nodo-card {
+                min-height: 250px;
+                padding: 12px 10px 14px;
+            }
         }
+
         .dp-nodo-card:hover {
             transform: translateY(-3px);
             box-shadow:
@@ -231,7 +291,10 @@
                 0 0 24px -3px var(--nodo-glow, rgba(56, 189, 248, 0.55)),
                 inset 0 0 26px -8px var(--nodo-glow, rgba(56, 189, 248, 0.35));
         }
-        .dp-nodo-card:active { transform: scale(0.98); }
+
+        .dp-nodo-card:active {
+            transform: scale(0.98);
+        }
 
         /* Patrón de circuito interno por carta */
         .dp-nodo-card::before {
@@ -243,12 +306,14 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 0v20l10 10h20M70 0v15l-12 12v25l12 12v16M0 50h18l10-10v-10M40 80V58l12-12' fill='none' stroke='%23ffffff' stroke-width='1' stroke-opacity='0.55'/%3E%3Ccircle cx='40' cy='30' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='50' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='52' cy='46' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E");
             background-size: 90px 90px;
         }
+
         /* Textura agrietada para Nodo Ámbar */
         .dp-nodo-card[data-nodo="ambar"]::before {
             opacity: 0.34;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 0l8 22-14 18 10 24-6 36M55 0l-10 18 15 20-18 16 14 26-8 20M88 0l-12 28 10 22-16 20 8 30M0 32l24 8 20-12 26 14 30-6M0 74l28-10 22 14 24-12 26 10' fill='none' stroke='%23000000' stroke-width='1.3' stroke-opacity='0.85'/%3E%3C/svg%3E");
             background-size: 110px 110px;
         }
+
         /* Aura eléctrica para Nodo Negro */
         .dp-nodo-negro {
             border-style: dashed;
@@ -275,6 +340,7 @@
             opacity: 0.68;
             filter: saturate(0.82);
         }
+
         .dp-nodos-grid.dp-has-selection .dp-nodo-card:not(.dp-nodo-selected):hover {
             opacity: 0.92;
             filter: saturate(1);
@@ -293,6 +359,7 @@
                 0 0 32px 0 var(--nodo-color, #38bdf8),
                 inset 0 0 34px -4px var(--nodo-glow, rgba(56, 189, 248, 0.55)) !important;
         }
+
         .dp-selected-badge {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.64rem;
@@ -315,6 +382,7 @@
             align-items: center;
             min-height: 20px;
         }
+
         .dp-nodo-pos {
             font-family: 'JetBrains Mono', monospace;
             font-weight: 800;
@@ -325,6 +393,7 @@
             border-radius: 6px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
+
         .dp-nodo-mio-pill {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.66rem;
@@ -348,9 +417,14 @@
             margin: 6px 0 4px;
             filter: drop-shadow(0 0 12px var(--nodo-glow, rgba(56, 189, 248, 0.6)));
         }
+
         @media (min-width: 860px) {
-            .dp-card-icon { width: 64px; height: 64px; }
+            .dp-card-icon {
+                width: 64px;
+                height: 64px;
+            }
         }
+
         .dp-card-icon svg {
             width: 100%;
             height: 100%;
@@ -367,6 +441,7 @@
             line-height: 1.05;
             margin: 4px 0 8px;
         }
+
         .dp-card-kicker {
             font-size: 0.68rem;
             font-weight: 800;
@@ -375,6 +450,7 @@
             opacity: 0.82;
             text-transform: uppercase;
         }
+
         .dp-card-name-main {
             font-size: 1.05rem;
             font-weight: 900;
@@ -383,8 +459,11 @@
             text-shadow: 0 0 14px var(--nodo-glow, rgba(56, 189, 248, 0.5));
             text-transform: uppercase;
         }
+
         @media (min-width: 860px) {
-            .dp-card-name-main { font-size: 1.15rem; }
+            .dp-card-name-main {
+                font-size: 1.15rem;
+            }
         }
 
         /* Footer de tendencia */
@@ -398,6 +477,7 @@
             padding-top: 8px;
             border-top: 1px solid rgba(255, 255, 255, 0.09);
         }
+
         .dp-trend {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
@@ -407,9 +487,25 @@
             padding: 3px 9px;
             border-radius: 6px;
         }
-        .dp-up { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
-        .dp-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
-        .dp-flat { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.25); }
+
+        .dp-up {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .dp-down {
+            background: rgba(244, 63, 94, 0.18);
+            color: #fb7185;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+        }
+
+        .dp-flat {
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
         .dp-corner-arrow {
             position: absolute;
             right: 2px;
@@ -418,8 +514,16 @@
             font-weight: 900;
             line-height: 1;
         }
-        .dp-corner-arrow.up { color: #34d399; text-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
-        .dp-corner-arrow.down { color: #fb7185; text-shadow: 0 0 8px rgba(251, 113, 133, 0.7); }
+
+        .dp-corner-arrow.up {
+            color: #34d399;
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+        }
+
+        .dp-corner-arrow.down {
+            color: #fb7185;
+            text-shadow: 0 0 8px rgba(251, 113, 133, 0.7);
+        }
 
         .dp-secondary-col {
             width: 100%;
@@ -436,11 +540,13 @@
             border-radius: 16px;
             padding: 16px;
         }
+
         .dp-card-title {
             font-size: 1rem;
             font-weight: 800;
             margin-bottom: 12px;
         }
+
         .dp-selected-row {
             display: flex;
             justify-content: space-between;
@@ -451,12 +557,14 @@
             margin-bottom: 10px;
             font-size: 0.92rem;
         }
+
         .dp-quick-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-bottom: 12px;
         }
+
         .dp-qbtn {
             min-height: 44px;
             border-radius: 10px;
@@ -467,21 +575,25 @@
             font-family: 'JetBrains Mono', monospace;
             cursor: pointer;
         }
+
         .dp-qbtn.active {
             border-color: var(--dp-cyan);
             background: rgba(56, 189, 248, 0.2);
             color: #ffffff;
         }
+
         .dp-input-row {
             display: flex;
             flex-direction: column;
             gap: 6px;
             margin-bottom: 12px;
         }
+
         .dp-input-row label {
             font-size: 0.82rem;
             color: #94a3b8;
         }
+
         .dp-input-row input {
             width: 100%;
             min-height: 44px;
@@ -494,6 +606,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
         }
+
         .dp-cost-summary {
             display: flex;
             justify-content: space-between;
@@ -503,9 +616,26 @@
             border-radius: 10px;
             background: rgba(15, 23, 42, 0.7);
         }
-        .dp-muted { font-size: 0.8rem; color: #94a3b8; }
-        .dp-total-pts { font-size: 1.2rem; font-weight: 900; color: var(--dp-amber); font-family: 'JetBrains Mono', monospace; }
-        .dp-saldo-pts { font-size: 1.05rem; font-weight: 800; color: #34d399; font-family: 'JetBrains Mono', monospace; }
+
+        .dp-muted {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .dp-total-pts {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--dp-amber);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .dp-saldo-pts {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #34d399;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
         .dp-btn-primary {
             width: 100%;
             min-height: 48px;
@@ -518,10 +648,12 @@
             cursor: pointer;
             font-family: inherit;
         }
+
         .dp-btn-primary:disabled {
             opacity: 0.45;
             cursor: not-allowed;
         }
+
         .dp-toast {
             display: none;
             padding: 12px 14px;
@@ -529,17 +661,32 @@
             font-weight: 700;
             font-size: 0.9rem;
         }
-        .dp-toast-ok { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #a7f3d0; }
-        .dp-toast-err { background: rgba(244, 63, 94, 0.2); border: 1px solid #f43f5e; color: #fecdd3; }
+
+        .dp-toast-ok {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #a7f3d0;
+        }
+
+        .dp-toast-err {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid #f43f5e;
+            color: #fecdd3;
+        }
+
         /* ── Cartas Épicas de Eventos Globales ── */
         .dp-ev-grid {
             display: grid;
             grid-template-columns: 1fr;
             gap: 12px;
         }
+
         @media (min-width: 560px) {
-            .dp-ev-grid { grid-template-columns: repeat(2, 1fr); }
+            .dp-ev-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
+
         .dp-ev-card {
             position: relative;
             display: flex;
@@ -555,6 +702,7 @@
                 0 0 18px -6px var(--ev-glow, rgba(168, 85, 247, 0.4)),
                 inset 0 0 22px -10px var(--ev-glow, rgba(168, 85, 247, 0.25));
         }
+
         .dp-ev-card::before {
             content: "";
             position: absolute;
@@ -564,6 +712,7 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 0v20l10 10h20M70 0v15l-12 12v25l12 12v16M0 50h18l10-10v-10M40 80V58l12-12' fill='none' stroke='%23ffffff' stroke-width='1' stroke-opacity='0.55'/%3E%3Ccircle cx='40' cy='30' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='50' r='2' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E");
             background-size: 85px 85px;
         }
+
         .dp-ev-card::after {
             content: "";
             position: absolute;
@@ -573,6 +722,7 @@
             opacity: 0.42;
             pointer-events: none;
         }
+
         .dp-ev-top {
             position: relative;
             z-index: 1;
@@ -581,6 +731,7 @@
             justify-content: space-between;
             gap: 8px;
         }
+
         .dp-ev-ronda {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.7rem;
@@ -593,6 +744,7 @@
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
+
         .dp-ev-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.64rem;
@@ -601,6 +753,7 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
         }
+
         .dp-ev-main {
             position: relative;
             z-index: 1;
@@ -608,6 +761,7 @@
             align-items: center;
             gap: 12px;
         }
+
         .dp-ev-icon {
             width: 44px;
             height: 44px;
@@ -620,7 +774,13 @@
             border: 1px solid var(--ev-border, rgba(168, 85, 247, 0.4));
             filter: drop-shadow(0 0 10px var(--ev-glow, rgba(168, 85, 247, 0.55)));
         }
-        .dp-ev-icon svg { width: 28px; height: 28px; display: block; }
+
+        .dp-ev-icon svg {
+            width: 28px;
+            height: 28px;
+            display: block;
+        }
+
         .dp-ev-title {
             font-size: 1rem;
             font-weight: 900;
@@ -630,6 +790,7 @@
             text-shadow: 0 0 12px var(--ev-glow, rgba(168, 85, 247, 0.55));
             line-height: 1.15;
         }
+
         .dp-ev-desc {
             position: relative;
             z-index: 1;
@@ -640,6 +801,7 @@
             padding-top: 8px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
+
         .dp-ev-effects {
             position: relative;
             z-index: 1;
@@ -648,6 +810,7 @@
             gap: 6px;
             padding-top: 4px;
         }
+
         .dp-ev-chip {
             display: inline-flex;
             align-items: center;
@@ -661,15 +824,26 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             color: #e2e8f0;
         }
+
         .dp-ev-chip-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
             flex-shrink: 0;
         }
-        .dp-ev-chip-up { color: #34d399; }
-        .dp-ev-chip-down { color: #fb7185; }
-        .dp-ev-chip-flat { color: #94a3b8; }
+
+        .dp-ev-chip-up {
+            color: #34d399;
+        }
+
+        .dp-ev-chip-down {
+            color: #fb7185;
+        }
+
+        .dp-ev-chip-flat {
+            color: #94a3b8;
+        }
+
         .dp-reglas-btn {
             width: 100%;
             min-height: 44px;
@@ -681,6 +855,7 @@
             cursor: pointer;
             font-family: inherit;
         }
+
         .dp-reglas-body {
             display: none;
             margin-top: 12px;
@@ -688,7 +863,12 @@
             line-height: 1.5;
             color: #cbd5e1;
         }
-        .dp-reglas-body ul { padding-left: 18px; margin: 6px 0; }
+
+        .dp-reglas-body ul {
+            padding-left: 18px;
+            margin: 6px 0;
+        }
+
         .dp-win-row {
             display: flex;
             justify-content: space-between;
@@ -697,6 +877,7 @@
             background: rgba(16, 185, 129, 0.12);
             margin-top: 6px;
         }
+
         .dp-liq-banner {
             padding: 10px 12px;
             border-radius: 10px;
@@ -706,6 +887,7 @@
         }
     </style>
 </head>
+
 <body class="page-darkpool">
     <main class="dp-wrap">
         <header class="dp-header">
@@ -742,12 +924,18 @@
             <section class="dp-box">
                 <button type="button" id="dp-reglas-toggle" class="dp-reglas-btn">📖 Cómo se juega DARKPOOL ▾</button>
                 <div id="dp-reglas-body" class="dp-reglas-body">
-                    <p>Cada día compiten <strong>5 Nodos</strong> (cuatro de colores y el Nodo Negro). Son como caballos de carrera, pero nadie ve cuántos puntos tiene cada uno.</p>
+                    <p>Cada día compiten <strong>5 Nodos</strong> (cuatro de colores y el Nodo Negro). Son como caballos
+                        de carrera, pero nadie ve cuántos puntos tiene cada uno.</p>
                     <ul>
-                        <li><strong>5 Rondas:</strong> puedes apostar en cualquier ronda abierta. El costo mínimo sube en cada ronda.</li>
-                        <li><strong>Lo único que sabes:</strong> qué nodos subieron o bajaron en el tablero tras cada ronda.</li>
-                        <li><strong>Evento Global:</strong> al cierre de cada ronda sacude a los 5 nodos de forma aleatoria.</li>
-                        <li><strong>Liquidación:</strong> solo ganan quienes apostaron al nodo que terminó primero; el premio es aleatorio y proporcional a tu aporte. Los puntos de nodos perdedores van al DARKPOOL para siempre.</li>
+                        <li><strong>5 Rondas:</strong> puedes apostar en cualquier ronda abierta. El costo mínimo sube
+                            en cada ronda.</li>
+                        <li><strong>Lo único que sabes:</strong> qué nodos subieron o bajaron en el tablero tras cada
+                            ronda.</li>
+                        <li><strong>Evento Global:</strong> al cierre de cada ronda sacude a los 5 nodos de forma
+                            aleatoria.</li>
+                        <li><strong>Liquidación:</strong> solo ganan quienes apostaron al nodo que terminó primero; el
+                            premio es aleatorio y proporcional a tu aporte. Los puntos de nodos perdedores van al
+                            DARKPOOL para siempre.</li>
                     </ul>
                 </div>
             </section>
@@ -760,6 +948,7 @@
     <script src="js/auth.js?v=2.3"></script>
     <script src="js/auth-modals.js?v=1.0"></script>
     <script src="js/darkpool.js?v=1.0"></script>
-<script src="js/racha-global.js?v=1.4"></script>
+    <script src="js/racha-global.js?v=1.5"></script>
 </body>
+
 </html>

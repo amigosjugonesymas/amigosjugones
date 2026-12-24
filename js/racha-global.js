@@ -79,12 +79,12 @@
 
         if (!nick) {
             widget.innerHTML = `
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(15,12,28,0.85);border:1px solid rgba(249,115,22,0.35);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(15,12,28,0.85);border:1px solid rgba(249,115,22,0.35);">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <span style="font-size:1.35rem;">🔥</span>
                             <div>
                                 <div style="font-weight:800;font-size:0.92rem;color:#fed7aa;">Racha Global Diaria</div>
-                                <div style="font-size:0.78rem;color:#94a3b8;">Inicia sesión y completa Críptico, Trivia y Darkpool cada día para ganar medallas y puntos.</div>
+                                <div style="font-size:0.72rem;color:#94a3b8;">Inicia sesión y completa los juegos diarios para ganar medallas y puntos.</div>
                             </div>
                         </div>
                         <button type="button" onclick="window.AuthManager && AuthManager.showModal && AuthManager.showModal()" style="padding:7px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-weight:700;font-size:0.8rem;cursor:pointer;">Iniciar sesión</button>
@@ -148,6 +148,38 @@
                     </div>`;
                 return;
             }
+
+            // ── Render COMPACTO para la Columna A del Inicio (justo encima de las tarjetas) ──
+            if (containerId === 'racha-global-widget') {
+                const hitosC = Array.isArray(data.hitos) ? data.hitos : [];
+                const proxC = data.proximo_hito || null;
+                let pctC = 100;
+                let metaC = '¡Hitos completos!';
+                if (proxC && proxC.meta_valor > 0) {
+                    pctC = Math.min(100, Math.round((dias / proxC.meta_valor) * 100));
+                    metaC = `${esc(proxC.emoji || '🏆')} ${esc(proxC.nombre)} (${dias}/${proxC.meta_valor}d · +${Number(proxC.bonus_puntos || 0)} PTS)`;
+                }
+                const chipsC = catalogoJuegos.map(j => `<a href="${j.href}" title="${j.label}" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:0.68rem;font-weight:700;text-decoration:none;border:1px solid ${j.ok ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.28)'};background:${j.ok ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.55)'};color:${j.ok ? '#86efac' : '#cbd5e1'};"><span>${j.ok ? '✅' : '⬜'}</span><span>${j.label}</span></a>`).join('');
+                const hitosChipsC = hitosC.map(h => `<span title="${esc(h.nombre)} (+${Number(h.bonus_puntos || 0)} PTS)" style="display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:6px;font-size:0.63rem;font-weight:700;border:1px solid ${h.desbloqueada ? 'rgba(250,204,21,0.55)' : 'rgba(148,163,184,0.2)'};background:${h.desbloqueada ? 'rgba(250,204,21,0.14)' : 'rgba(15,23,42,0.5)'};color:${h.desbloqueada ? '#fde047' : '#64748b'};">${esc(h.emoji || '🏅')}${Number(h.meta_valor)}d</span>`).join('');
+                widget.innerHTML = `
+                    <div style="padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(18,12,32,0.92),rgba(10,8,20,0.95));border:1px solid ${hoy.completado ? 'rgba(34,197,94,0.45)' : 'rgba(249,115,22,0.35)'};box-shadow:0 3px 14px rgba(0,0,0,0.3);">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="font-size:1.05rem;line-height:1;">🔥</span>
+                            <span style="font-weight:800;font-size:0.82rem;color:#fff;white-space:nowrap;">${dias} ${dias === 1 ? 'día' : 'días'}</span>
+                            <span style="font-size:0.64rem;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;white-space:nowrap;">Hoy ${hechos}/${totalReq}</span>
+                            <span style="font-size:0.64rem;color:#94a3b8;margin-left:auto;white-space:nowrap;">Récord ${maxDias}d</span>
+                            <button type="button" onclick="window.descargarTarjetaRachaGlobal && window.descargarTarjetaRachaGlobal()" title="Descargar imagen WhatsApp" style="padding:2px 7px;border-radius:999px;border:1px solid rgba(250,204,21,0.45);background:rgba(250,204,21,0.12);color:#fde047;font-size:0.68rem;font-weight:700;cursor:pointer;line-height:1.4;">📸</button>
+                        </div>
+                        <div style="margin-top:7px;height:5px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden;"><div style="width:${pctC}%;height:100%;background:linear-gradient(90deg,#f97316,#facc15);border-radius:999px;"></div></div>
+                        <div style="margin-top:6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${chipsC}</div>
+                        <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${hitosChipsC}</div>
+                            <span style="font-size:0.62rem;color:#94a3b8;">${metaC}</span>
+                        </div>
+                    </div>`;
+                return;
+            }
+
             const hitos = Array.isArray(data.hitos) ? data.hitos : [];
             const prox = data.proximo_hito || null;
 

@@ -5,14 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Amigos Jugones 🎲 — Críptico del Día 🧠</title>
-    <meta name="description" content="Críptico del Día: Resuelve el acertijo mental diario, escala en el podio por intentos y acumula rachas de +10 PTS cada semana.">
+    <meta name="description"
+        content="Críptico del Día: Resuelve el acertijo mental diario, escala en el podio por intentos y acumula rachas de +10 PTS cada semana.">
     <meta name="theme-color" content="#080814">
     <link rel="manifest" href="manifest.json">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css?v=19.3">
@@ -367,21 +370,26 @@
             .criptico-container {
                 padding: 10px 8px;
             }
+
             .criptico-card {
                 padding: 16px 12px;
             }
+
             .letter-box {
                 width: 36px;
                 height: 44px;
                 font-size: 1.15rem;
             }
+
             .clue-text {
                 font-size: 1.05rem;
             }
+
             .btn-submit {
                 padding: 0 14px;
                 font-size: 0.82rem;
             }
+
             .answer-input {
                 padding: 10px 12px;
                 font-size: 0.92rem;
@@ -400,7 +408,8 @@
             <a href="index.html" class="btn-back-home" title="Volver a la página principal">
                 <span style="font-size:1.1rem; line-height:1;">←</span> <span>Volver al Inicio</span>
             </a>
-            <span style="font-size:0.75rem; color:#64748b; font-weight:700; letter-spacing:0.5px;">🎲 AMIGOS JUGONES</span>
+            <span style="font-size:0.75rem; color:#64748b; font-weight:700; letter-spacing:0.5px;">🎲 AMIGOS
+                JUGONES</span>
         </div>
 
         <div class="criptico-header">
@@ -418,13 +427,21 @@
         </div>
 
         <!-- Tarjeta de Bloqueo por Sesión (Si no está autenticado) -->
-        <div class="criptico-card card-locked-auth glow" id="card-auth-locked" style="display:none; text-align:center; padding:36px 20px; border:1px solid rgba(168, 85, 247, 0.45); background:linear-gradient(145deg, #121028 0%, #0d0d1e 100%);">
-            <div style="font-size:3.5rem; margin-bottom:12px; filter:drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));">🔒</div>
-            <h2 style="color:#ffffff; font-size:1.35rem; font-weight:800; margin-bottom:8px;">Críptico Exclusivo para Miembros</h2>
-            <p style="color:var(--text-muted); font-size:0.9rem; max-width:440px; margin:0 auto 20px auto; line-height:1.55;">
-                Para resolver el acertijo del día, acumular puntos de temporada y mantener tu racha de victorias, debes identificarte con tu WhatsApp de la comunidad.
+        <div class="criptico-card card-locked-auth glow" id="card-auth-locked"
+            style="display:none; text-align:center; padding:36px 20px; border:1px solid rgba(168, 85, 247, 0.45); background:linear-gradient(145deg, #121028 0%, #0d0d1e 100%);">
+            <div style="font-size:3.5rem; margin-bottom:12px; filter:drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));">🔒
+            </div>
+            <h2 style="color:#ffffff; font-size:1.35rem; font-weight:800; margin-bottom:8px;">Críptico Exclusivo para
+                Miembros</h2>
+            <p
+                style="color:var(--text-muted); font-size:0.9rem; max-width:440px; margin:0 auto 20px auto; line-height:1.55;">
+                Para resolver el acertijo del día, acumular puntos de temporada y mantener tu racha de victorias, debes
+                identificarte con tu WhatsApp de la comunidad.
             </p>
-            <button type="button" onclick="if(window.AuthManager) window.AuthManager.showModal({ reason: 'Identifícate con tus credenciales de miembro para ingresar al Críptico del Día.' })" class="btn-submit" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; padding:13px 28px; font-size:0.95rem; font-weight:800; border-radius:12px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 4px 18px rgba(124, 58, 237, 0.35); margin:0 auto;">
+            <button type="button"
+                onclick="if(window.AuthManager) window.AuthManager.showModal({ reason: 'Identifícate con tus credenciales de miembro para ingresar al Críptico del Día.' })"
+                class="btn-submit"
+                style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; padding:13px 28px; font-size:0.95rem; font-weight:800; border-radius:12px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 4px 18px rgba(124, 58, 237, 0.35); margin:0 auto;">
                 <span>🔑</span> <span>Identifícate para Jugar</span>
             </button>
             <div style="margin-top:18px; font-size:0.75rem; color:#64748b;">
@@ -448,7 +465,8 @@
 
             <!-- Escala de Puntos según intento actual -->
             <div class="points-hud" id="points-hud">
-                <div class="hud-step active" id="step-1"><span class="pts">10</span><span class="lbl">1º Int.</span></div>
+                <div class="hud-step active" id="step-1"><span class="pts">10</span><span class="lbl">1º Int.</span>
+                </div>
                 <div class="hud-step" id="step-2"><span class="pts">8</span><span class="lbl">2º Int.</span></div>
                 <div class="hud-step" id="step-3"><span class="pts">6</span><span class="lbl">3º Int.</span></div>
                 <div class="hud-step" id="step-4"><span class="pts">4</span><span class="lbl">4º Int.</span></div>
@@ -458,7 +476,8 @@
             <!-- Formulario de Intento -->
             <div class="input-form">
                 <div class="input-group">
-                    <input type="text" id="input-respuesta" class="answer-input" placeholder="Tu respuesta..." autocomplete="off" autocorrect="off" spellcheck="false">
+                    <input type="text" id="input-respuesta" class="answer-input" placeholder="Tu respuesta..."
+                        autocomplete="off" autocorrect="off" spellcheck="false">
                     <button type="button" id="btn-adivinar" class="btn-submit">ADIVINAR</button>
                 </div>
                 <div id="feedback-msg" style="font-size:0.85rem; font-weight:700; min-height:18px;"></div>
@@ -471,7 +490,8 @@
             </div>
 
             <!-- Pista Extra Desplegable -->
-            <div id="box-extra-pista" style="display:none; background:rgba(255,255,255,0.03); border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#cbd5e1; border-left:3px solid var(--cyan);">
+            <div id="box-extra-pista"
+                style="display:none; background:rgba(255,255,255,0.03); border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#cbd5e1; border-left:3px solid var(--cyan);">
                 💡 <strong style="color:var(--cyan);">Pista Extra:</strong> <span id="texto-pista-extra"></span>
             </div>
         </div>
@@ -491,20 +511,24 @@
             <div style="font-size:3rem;">🎉</div>
             <h2 style="margin:0; font-size:1.5rem; color:#ffffff; font-weight:900;">¡ACIERTO TOTAL!</h2>
             <p id="victoria-resumen" style="color:#cbd5e1; font-size:0.9rem; margin:0; line-height:1.4;"></p>
-            
+
             <!-- Vista Previa de la Tarjeta Gráfica AMOLED -->
             <div id="preview-tarjeta-box" style="margin:10px 0; text-align:center;">
-                <canvas id="canvas-logro-preview" style="max-width:260px; width:100%; height:auto; border-radius:14px; box-shadow:0 0 20px rgba(124,58,237,0.35); border:1px solid rgba(168,85,247,0.4); display:none;"></canvas>
+                <canvas id="canvas-logro-preview"
+                    style="max-width:260px; width:100%; height:auto; border-radius:14px; box-shadow:0 0 20px rgba(124,58,237,0.35); border:1px solid rgba(168,85,247,0.4); display:none;"></canvas>
             </div>
 
-            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px;">
+            <div
+                style="background:rgba(255,255,255,0.05); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px;">
                 <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">PUNTOS OBTENIDOS</div>
                 <div style="font-size:1.8rem; font-weight:900; color:var(--gold);" id="victoria-pts">+10 PTS</div>
-                <div style="font-size:0.8rem; color:var(--cyan); font-weight:700;" id="victoria-racha">🔥 Racha: 1 día</div>
+                <div style="font-size:0.8rem; color:var(--cyan); font-weight:700;" id="victoria-racha">🔥 Racha: 1 día
+                </div>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px; width:100%;">
-                <button type="button" id="btn-descargar-tarjeta" class="btn" style="width:100%; padding:12px; font-weight:800; font-size:0.92rem; border-radius:12px; background:linear-gradient(135deg, #7c3aed, #2563eb); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <button type="button" id="btn-descargar-tarjeta" class="btn"
+                    style="width:100%; padding:12px; font-weight:800; font-size:0.92rem; border-radius:12px; background:linear-gradient(135deg, #7c3aed, #2563eb); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                     📥 Descargar Tarjeta de Logro (PNG)
                 </button>
                 <button type="button" id="btn-compartir-ws" class="btn-share" style="width:100%; margin:0;">
@@ -512,7 +536,8 @@
                 </button>
             </div>
 
-            <a href="index.html" class="btn btn-ghost" style="padding:8px; font-size:0.85rem; text-decoration:none; color:#94a3b8; margin-top:4px;">
+            <a href="index.html" class="btn btn-ghost"
+                style="padding:8px; font-size:0.85rem; text-decoration:none; color:#94a3b8; margin-top:4px;">
                 Volver al Inicio
             </a>
         </div>
@@ -526,7 +551,7 @@
     <script src="js/auth-modals.js?v=1.0"></script>
     <script src="js/logro-card.js?v=1.1"></script>
     <script>
-        (function() {
+        (function () {
             let intentoActual = 1;
             let segundos = 0;
             let timerInterval = null;
@@ -545,8 +570,8 @@
 
             function estaAutenticado() {
                 return Boolean(
-                    window.AuthManager && 
-                    typeof window.AuthManager.isAuthenticated === 'function' && 
+                    window.AuthManager &&
+                    typeof window.AuthManager.isAuthenticated === 'function' &&
                     window.AuthManager.isAuthenticated()
                 );
             }
@@ -621,7 +646,7 @@
                 } catch (e) {
                     console.warn("[Criptico] Error de conexión con el Orquestador:", e);
                     document.getElementById('label-fecha').textContent = new Date().toLocaleDateString('es-CL');
-                    document.getElementById('pista-texto').innerHTML = 
+                    document.getElementById('pista-texto').innerHTML =
                         '<span style="color:#ef4444;font-weight:700;">⚠️ Sin conexión con el oráculo</span><br><span style="font-size:0.85rem;color:var(--text-muted);">Comprueba tu conexión a internet para cargar el acertijo oficial de hoy.</span>';
                     badgeLong.textContent = 'ESTADO: DESCONECTADO';
                     lettersBox.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:12px;">El juego requiere conexión activa para registrar tus puntos en la comunidad.</div>';
@@ -685,11 +710,11 @@
                     const token = (window.AuthManager && typeof window.AuthManager.getToken === 'function')
                         ? window.AuthManager.getToken()
                         : (window.AuthManager && window.AuthManager.session ? (window.AuthManager.session.session_token || "") : "");
-                    const nick  = window.AuthManager ? (window.AuthManager.getNick() || "") : "";
+                    const nick = window.AuthManager ? (window.AuthManager.getNick() || "") : "";
                     const orqUrl = (window.AJ_CONFIG && window.AJ_CONFIG.ORQUESTADOR_URL)
                         || "https://script.google.com/macros/s/AKfycbzYRXiS0j2gBLGDVKexjz_ke7GCSLrD_H9DCVPvPn4FewukHYzHInLOM7Yknsa8f5oyLQ/exec";
                     const url = `${orqUrl}?action=criptico_submit&session_token=${encodeURIComponent(token)}&nick=${encodeURIComponent(nick)}&respuesta=${encodeURIComponent(resp)}&intentos=${intentoActual}&tiempo=${segundos}`;
-                    
+
                     const res = await fetch(url);
                     const data = await res.json();
 
@@ -742,7 +767,7 @@
             function actualizarFallos() {
                 const box = document.getElementById('box-fallos');
                 const list = document.getElementById('list-fallos');
-                const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+                const _esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
                 box.style.display = 'flex';
                 list.innerHTML = intentosFallidos.map(f => `<span class="attempt-chip">${_esc(f)}</span>`).join('');
             }
@@ -809,14 +834,14 @@
                 const shareText = `🧠 ¡Resolví el Críptico del Día en Amigos Jugones! 🎯 Intentos: ${data.intentos || intentoActual} · ⏱️ ${m}:${s}s · 🔥 Racha: ${data.racha_actual || 1} días (+${data.pts_ganados || 10} PTS) · 👉 Juega tú también en: https://amigosjugonesymas.github.io/criptico.html`;
 
                 // Descargar tarjeta gráfica
-                document.getElementById('btn-descargar-tarjeta').onclick = function() {
+                document.getElementById('btn-descargar-tarjeta').onclick = function () {
                     if (window.LogroCard && canvasLogro) {
                         window.LogroCard.descargarCanvas(canvasLogro, filename);
                     }
                 };
 
                 // Compartir en WhatsApp con imagen adjunta (vía WebShare o descarga + link)
-                document.getElementById('btn-compartir-ws').onclick = function() {
+                document.getElementById('btn-compartir-ws').onclick = function () {
                     if (window.LogroCard && canvasLogro) {
                         window.LogroCard.compartirCanvas(canvasLogro, filename, shareText);
                     } else {
@@ -836,8 +861,7 @@
             }
         })();
     </script>
-<script src="js/racha-global.js?v=1.4"></script>
+    <script src="js/racha-global.js?v=1.5"></script>
 </body>
 
 </html>
-
