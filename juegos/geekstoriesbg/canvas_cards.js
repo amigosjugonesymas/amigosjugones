@@ -311,10 +311,10 @@
         ctx.fillRect(0, footerY, w, 2);
 
         // 1. Tarjeta QR grande a la izquierda (estilo suite oficial)
-        const qrCardW = isVertical ? 230 : 190;
-        const qrCardH = isVertical ? 230 : 190;
+        const qrCardW = isVertical ? 230 : 160;
+        const qrCardH = isVertical ? 230 : 160;
         const qrCardX = isVertical ? 22 : 14;
-        const qrCardY = isVertical ? (footerY - 105) : (h - qrCardH - 8);
+        const qrCardY = isVertical ? (footerY - 105) : (h - qrCardH - 26);
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -676,8 +676,7 @@
         const badgeW = Math.min(canvasW - 108, Math.max(400, textMetrics.width + 48));
         const badgeX = (canvasW - badgeW) / 2;
 
-        const qrCardY = isVertical ? (footerY - 105) : (canvasH - 190 - 8);
-        const badgeY = qrCardY - badgeH - 14;
+        const badgeY = footerY + (isVertical ? 126 : 104);
 
         ctx.shadowColor = 'rgba(255, 209, 0, 0.35)';
         ctx.shadowBlur = 12;
@@ -736,8 +735,8 @@
 
         y = drawQuestionBlock(ctx, w, y, data.rounds[r - 1], r, data.rounds.length);
 
-        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
 
         canvas._geekOverflow = y > getContentBottom(h);
         return canvas;
@@ -777,8 +776,8 @@
             window: data.revealWindow
         });
 
-        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
 
         canvas._geekOverflow = y > getContentBottom(h);
         return canvas;
@@ -807,8 +806,8 @@
             explanation: data.explanation
         });
 
-        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
         drawFooter(ctx, w, h, data.creator, data.assets);
+        drawCreatorBadge(ctx, w, h, isStory ? '9:16' : '1:1', data.creator);
 
         canvas._geekOverflow = y > getContentBottom(h);
         return canvas;
