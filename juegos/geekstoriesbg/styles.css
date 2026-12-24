@@ -409,6 +409,27 @@ select.form-control {
     transform: translateY(-2px);
 }
 
+.btn-danger-ghost {
+    flex: 0 0 auto;
+    padding: 16px 20px;
+    white-space: nowrap;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.42);
+    color: #fca5a5;
+    border-radius: 14px;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-danger-ghost:hover {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: rgba(239, 68, 68, 0.7);
+    transform: translateY(-2px);
+}
+
 /* -------------------------------------------------------------------------- */
 /* LOADER                                                                     */
 /* -------------------------------------------------------------------------- */

@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // General Controls
     const generateBtn = document.getElementById('generateBtn');
     const regenerateBtn = document.getElementById('regenerateBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
     const loader = document.getElementById('loader');
     const resultsSection = document.getElementById('resultsSection');
     const cardsGrid = document.getElementById('cardsGrid');
@@ -830,6 +831,54 @@ document.addEventListener('DOMContentLoaded', () => {
             requestAnimationFrame(() => {
                 setTimeout(generateCards, 100);
             });
+        });
+    }
+
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', () => {
+            if (creatorNameInput) creatorNameInput.value = '';
+            if (creatorIgInput) creatorIgInput.value = '';
+            if (categoryInput) categoryInput.value = '';
+            if (storyTitleInput) storyTitleInput.value = '';
+            if (storyContentInput) storyContentInput.value = '';
+            if (explanationInput) explanationInput.value = '';
+            if (revealTimeInput) revealTimeInput.value = '';
+
+            // Clear images
+            cycleImageLoaded = null;
+            if (cycleImageInput) cycleImageInput.value = '';
+            if (cycleImagePreview) {
+                cycleImagePreview.src = '';
+                cycleImagePreview.classList.add('hidden');
+            }
+            if (cycleDropzoneEmpty) cycleDropzoneEmpty.classList.remove('hidden');
+            if (cycleImageClear) cycleImageClear.classList.add('hidden');
+
+            solutionImageLoaded = null;
+            if (solutionImageInput) solutionImageInput.value = '';
+            if (solutionImagePreview) {
+                solutionImagePreview.src = '';
+                solutionImagePreview.classList.add('hidden');
+            }
+            if (solutionDropzoneEmpty) solutionDropzoneEmpty.classList.remove('hidden');
+            if (solutionImageClear) solutionImageClear.classList.add('hidden');
+
+            // Reset rounds to default 1 round
+            roundsData = [
+                {
+                    question: '',
+                    optA: { emoji: '🎬', label: '' },
+                    optB: { emoji: '🎮', label: '' },
+                    correct: 'A',
+                    note: ''
+                }
+            ];
+            renderRounds();
+
+            if (resultsSection) resultsSection.classList.add('hidden');
+            if (regenerateBtn) regenerateBtn.classList.add('hidden');
+            updateGenerateButton();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
 

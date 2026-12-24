@@ -340,9 +340,16 @@
                             <button type="button" id="generateBtn" class="btn-primary" disabled>
                                 💡 Generar Pack de Tarjetas (N+2)
                             </button>
-                            <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled>
-                                🔄 Volver a Generar
-                            </button>
+                            <div class="form-actions-secondary" style="display: flex; gap: 10px; width: 100%;">
+                                <button type="button" id="regenerateBtn" class="btn-secondary hidden" disabled
+                                    style="flex: 1;">
+                                    🔄 Volver a Generar
+                                </button>
+                                <button type="button" id="clearAllBtn" class="btn-secondary btn-danger-ghost"
+                                    title="Borrar todo el formulario y tarjetas generadas">
+                                    <span>🗑️ Limpiar Todo</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
