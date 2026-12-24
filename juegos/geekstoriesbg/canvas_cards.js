@@ -582,21 +582,21 @@
         ctx.font = '900 26px Outfit, sans-serif';
         const prefixW = ctx.measureText(prefix).width;
         const answerW = ctx.measureText(answer).width;
-        const titleFits = (prefixW + answerW) <= textMaxW;
+        const titleFits = (prefixW + 12 + answerW) <= textMaxW;
 
         // Explicación
         ctx.font = '500 17px Outfit, sans-serif';
         const expLines = wrapText(ctx, explanation, textMaxW);
-        const expLH = 24;
+        const expLH = 26;
 
         let boxH = innerPadY * 2 + 30;
         if (titleFits) {
-            boxH += 30;
+            boxH += 34;
         } else {
-            boxH += 64;
+            boxH += 68;
         }
         if (expLines.length) {
-            boxH += expLines.length * expLH + 12;
+            boxH += expLines.length * expLH + 18;
         }
 
         const boxX = padX;
@@ -609,30 +609,31 @@
 
         let curY = y + innerPadY + 26;
         if (titleFits) {
-            const startX = w / 2 - (prefixW + answerW) / 2;
+            const totalW = prefixW + 12 + answerW;
+            const startX = w / 2 - totalW / 2;
             ctx.textAlign = 'left';
             ctx.font = '900 26px Outfit, sans-serif';
             ctx.fillStyle = '#ffffff';
             ctx.fillText(prefix, startX, curY);
             ctx.fillStyle = COLOR_GOLD;
-            ctx.fillText(answer, startX + prefixW, curY);
-            curY += 30;
+            ctx.fillText(answer, startX + prefixW + 12, curY);
+            curY += 38;
         } else {
             ctx.textAlign = 'center';
             ctx.font = '900 26px Outfit, sans-serif';
             ctx.fillStyle = '#ffffff';
             ctx.fillText(prefix, w / 2, curY);
-            curY += 32;
+            curY += 34;
             ctx.fillStyle = COLOR_GOLD;
             ctx.fillText(answer, w / 2, curY);
-            curY += 32;
+            curY += 36;
         }
 
         if (expLines.length) {
             ctx.font = '500 17px Outfit, sans-serif';
             ctx.fillStyle = '#e2e8f0';
             ctx.textAlign = 'center';
-            curY += 6;
+            curY += 4;
             expLines.forEach(line => {
                 ctx.fillText(line, w / 2, curY);
                 curY += expLH;
