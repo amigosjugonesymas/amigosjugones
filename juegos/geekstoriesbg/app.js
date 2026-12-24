@@ -20,8 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const showSceneRadios = document.querySelectorAll('input[name="showScene"]');
     const showSceneOptions = showSceneGroup ? showSceneGroup.querySelectorAll('.mode-option') : [];
 
-    // Ventana de Cierre
-    const revealWindowOptions = document.querySelectorAll('input[name="revealWindow"]');
 
     // Dropzones e Imágenes
     const cycleImageInput = document.getElementById('cycleImageInput');
@@ -159,20 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Ventana de Cierre (30 min vs 1 hora)
-        document.querySelectorAll('input[name="revealWindow"]').forEach(radio => {
-            const parent = radio.closest('.mode-option');
-            if (parent) {
-                parent.addEventListener('click', () => {
-                    document.querySelectorAll('input[name="revealWindow"]').forEach(r => {
-                        const p = r.closest('.mode-option');
-                        if (p) p.classList.remove('active');
-                    });
-                    parent.classList.add('active');
-                    radio.checked = true;
-                });
-            }
-        });
     }
 
     initSegmentedControls();
@@ -630,7 +614,6 @@ document.addEventListener('DOMContentLoaded', () => {
             category,
             explanation,
             revealTime,
-            revealWindow,
             creator: { name: creatorName, ig: creatorIg },
             images: { cycle: cycleImg, solution: solutionImg },
             assets: {

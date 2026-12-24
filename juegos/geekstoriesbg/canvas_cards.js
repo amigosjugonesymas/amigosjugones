@@ -513,12 +513,11 @@
         const textMaxW = boxW - innerPadX * 2;
 
         const revealTime = opts.revealTime || '--:--';
-        const windowLabel = opts.window === 30 ? '30 minutos' : '1 hora';
 
         const lines = [
             '🧠 YA TIENES TODAS LAS PIEZAS',
-            `Deja tu ÚNICA teoría en el chat antes de las ${revealTime}`,
-            `La respuesta se revela en ${windowLabel}`
+            'Deja tu ÚNICA teoría en el chat',
+            `La respuesta se revela a las ${revealTime} hrs`
         ];
 
         ctx.font = '700 20px Outfit, sans-serif';
