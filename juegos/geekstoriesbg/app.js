@@ -4,6 +4,118 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // ── 1. SISTEMA DE SEGURIDAD Y NOMBRES RESERVADOS ──────────────────────────
+    const PROTECTED_NAMES = ['amigosjugonesymas', 'amigosjugones', 'black', 'jessy'];
+    const PROTECTED_SECRET_PASS = 'admin123';
+
+    function isProtectedName(str) {
+        if (!str) return false;
+        const clean = str.toLowerCase().trim().replace(/^@+/, '').replace(/[\s_\-\.]/g, '');
+        return PROTECTED_NAMES.some(name => {
+            const cleanName = name.toLowerCase().trim().replace(/^@+/, '').replace(/[\s_\-\.]/g, '');
+            return clean.includes(cleanName);
+        });
+    }
+
+    function getMatchedProtectedName(nameStr, igStr) {
+        if (isProtectedName(nameStr)) return nameStr.trim();
+        if (isProtectedName(igStr)) return igStr.trim();
+        return null;
+    }
+
+    function checkProtectedNameAccess(nameStr, igStr) {
+        const matched = getMatchedProtectedName(nameStr, igStr);
+        if (!matched) return Promise.resolve(true);
+
+        return new Promise((resolve) => {
+            let modalEl = document.getElementById('protected-name-modal');
+            if (!modalEl) {
+                modalEl = document.createElement('div');
+                modalEl.id = 'protected-name-modal';
+                modalEl.style.cssText = `
+          position: fixed; inset: 0; z-index: 99999;
+          background: rgba(10, 15, 25, 0.88); backdrop-filter: blur(8px);
+          display: flex; align-items: center; justify-content: center; padding: 20px;
+          font-family: 'Outfit', sans-serif;
+        `;
+                document.body.appendChild(modalEl);
+            }
+
+            modalEl.innerHTML = `
+        <div style="
+          background: #151d2a; border: 1px solid rgba(255, 209, 0, 0.4);
+          border-radius: 16px; padding: 28px; max-width: 420px; width: 100%;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); color: #fff; text-align: center;
+        ">
+          <div style="font-size: 42px; margin-bottom: 12px;">🔒</div>
+          <h3 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: #ffd100;">
+            Nombre Reservado Detectado
+          </h3>
+          <p style="margin: 0 0 16px 0; font-size: 14px; color: #cbd5e1; line-height: 1.5;">
+            El nombre o IG <strong style="color: #ffd100;">"${matched}"</strong> pertenece al equipo oficial de <strong>Amigos Jugones</strong>.
+          </p>
+          <p style="margin: 0 0 16px 0; font-size: 13px; color: #94a3b8;">
+            Ingresa la contraseña de administrador para continuar:
+          </p>
+          <input type="password" id="protected-pass-input" placeholder="Contraseña de administrador" style="
+            width: 100%; box-sizing: border-box; padding: 12px 14px; margin-bottom: 12px;
+            border-radius: 8px; border: 1px solid rgba(255,209,0,0.3); background: #0f172a;
+            color: #fff; font-size: 15px; outline: none; text-align: center;
+          " />
+          <div id="protected-pass-error" style="
+            color: #ff4d4d; font-size: 13px; margin-bottom: 12px; display: none; font-weight: 600;
+          ">
+            ❌ Contraseña incorrecta. Intento no autorizado.
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <button id="protected-cancel-btn" type="button" style="
+              flex: 1; padding: 10px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+              background: transparent; color: #cbd5e1; font-weight: 600; cursor: pointer;
+            ">Cancelar</button>
+            <button id="protected-verify-btn" type="button" style="
+              flex: 1; padding: 10px 16px; border-radius: 8px; border: none;
+              background: #ffd100; color: #000; font-weight: 700; cursor: pointer;
+            ">Verificar</button>
+          </div>
+        </div>
+      `;
+
+            modalEl.style.display = 'flex';
+            const passInput = modalEl.querySelector('#protected-pass-input');
+            const errorEl = modalEl.querySelector('#protected-pass-error');
+            const verifyBtn = modalEl.querySelector('#protected-verify-btn');
+            const cancelBtn = modalEl.querySelector('#protected-cancel-btn');
+
+            passInput.focus();
+
+            function cleanup() {
+                modalEl.style.display = 'none';
+                modalEl.innerHTML = '';
+            }
+
+            verifyBtn.onclick = () => {
+                if (passInput.value === PROTECTED_SECRET_PASS) {
+                    cleanup();
+                    resolve(true);
+                } else {
+                    errorEl.style.display = 'block';
+                    passInput.style.borderColor = '#ff4d4d';
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            };
+
+            passInput.onkeydown = (e) => {
+                if (e.key === 'Enter') verifyBtn.onclick();
+            };
+
+            cancelBtn.onclick = () => {
+                cleanup();
+                resolve(false);
+            };
+        });
+    }
+
     // DOM Elements - Identificación y Datos Globales
     const creatorNameInput = document.getElementById('creatorNameInput');
     const creatorIgInput = document.getElementById('creatorIgInput');
@@ -815,7 +927,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // --------------------------------------------------------------------------
 
     if (generateBtn) {
-        generateBtn.addEventListener('click', () => {
+        generateBtn.addEventListener('click', async () => {
+            const creatorName = creatorNameInput ? creatorNameInput.value.trim() : '';
+            const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+
+            const isAuthorized = await checkProtectedNameAccess(creatorName, creatorIg);
+            if (!isAuthorized) return;
+
             loader.classList.remove('hidden');
             resultsSection.classList.add('hidden');
             requestAnimationFrame(() => {
@@ -825,7 +943,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (regenerateBtn) {
-        regenerateBtn.addEventListener('click', () => {
+        regenerateBtn.addEventListener('click', async () => {
+            const creatorName = creatorNameInput ? creatorNameInput.value.trim() : '';
+            const creatorIg = creatorIgInput ? creatorIgInput.value.trim() : '';
+
+            const isAuthorized = await checkProtectedNameAccess(creatorName, creatorIg);
+            if (!isAuthorized) return;
+
             loader.classList.remove('hidden');
             resultsSection.classList.add('hidden');
             requestAnimationFrame(() => {
