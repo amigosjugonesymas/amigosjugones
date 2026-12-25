@@ -219,28 +219,19 @@
                 </div>
               </div>
 
-              <!-- Panel de Control de Desenfoque (Slider + Presets) -->
-              <div id="blurControlBox" class="blur-control-box hidden">
-                <div class="blur-header-row">
-                  <div class="blur-label-group">
-                    <label for="blurRangeInput" class="blur-main-label">🔮 Intensidad del Desenfoque:</label>
-                    <span id="blurValueLabel" class="blur-value-badge">16px — Medio</span>
-                  </div>
-                  <div class="blur-presets-group">
-                    <button type="button" class="btn-blur-preset" data-blur="8">Suave (8px)</button>
-                    <button type="button" class="btn-blur-preset active" data-blur="16">Medio (16px)</button>
-                    <button type="button" class="btn-blur-preset" data-blur="26">Fuerte (26px)</button>
-                    <button type="button" class="btn-blur-preset" data-blur="38">Extremo (38px)</button>
+              <!-- Panel Informativo de Secuencia de Desenfoque -->
+              <div id="blurNoticeBox" class="silhouette-notice-box hidden"
+                style="border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.08);">
+                <div class="notice-header">
+                  <span class="notice-icon">🔮</span>
+                  <div>
+                    <strong class="notice-title" style="color: #c084fc;">Modo Desenfoque Automático Activado:</strong>
+                    <p class="notice-subtitle">
+                      Se generarán 3 tarjetas de desafío progresivas (<strong>16px</strong>, <strong>13px</strong> y
+                      <strong>10px</strong> de desenfoque) más la tarjeta final con la respuesta revelada a todo color.
+                    </p>
                   </div>
                 </div>
-                <div class="slider-track-wrap">
-                  <span class="slider-bound-label">Ligero</span>
-                  <input type="range" id="blurRangeInput" min="4" max="45" value="16" step="1" class="blur-slider">
-                  <span class="slider-bound-label">Muy Oculto</span>
-                </div>
-                <p class="slider-hint">
-                  Desliza o pulsa un botón para ajustar qué tan visible o misteriosa queda la imagen del desafío.
-                </p>
               </div>
             </div>
 
@@ -286,9 +277,9 @@
               <label for="explanationInput" class="form-label">
                 💡 Dato Curioso o Explicación para la Solución <span class="label-optional">(Opcional)</span>
               </label>
-              <input type="text" id="explanationInput" class="form-control"
-                placeholder="Ej. Diseñado por Klaus Teuber en 1995. Ha vendido más de 40 millones de copias."
-                maxlength="140">
+              <textarea id="explanationInput" class="form-control textarea-explanation"
+                placeholder="Ej. Diseñado por Klaus Teuber en 1995. Ha vendido más de 40 millones de copias." rows="4"
+                maxlength="1000"></textarea>
             </div>
 
             <!-- Format / Aspect Ratio Selector -->

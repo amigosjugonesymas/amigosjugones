@@ -9,7 +9,7 @@
   --bg-dark: #120b22;
   --bg-surface: #190f30;
   --bg-card: rgba(28, 17, 54, 0.75);
-  
+
   --primary: #a855f7;
   --primary-glow: rgba(168, 85, 247, 0.45);
   --accent-pink: #ec4899;
@@ -24,18 +24,20 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-neon: rgba(168, 85, 247, 0.4);
   --border-gold: rgba(250, 204, 21, 0.4);
-  
+
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-full: 9999px;
-  
+
   --shadow-main: 0 16px 36px rgba(0, 0, 0, 0.6);
   --shadow-neon: 0 0 25px rgba(168, 85, 247, 0.35);
   --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -44,7 +46,7 @@
 body {
   font-family: 'Outfit', sans-serif;
   background-color: var(--bg-deep);
-  background-image: 
+  background-image:
     radial-gradient(ellipse at 15% 15%, rgba(168, 85, 247, 0.15) 0%, transparent 45%),
     radial-gradient(ellipse at 85% 75%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
     linear-gradient(180deg, var(--bg-deep) 0%, #0d071b 100%);
@@ -260,6 +262,12 @@ body {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25);
   background: rgba(15, 9, 30, 0.85);
+}
+
+textarea.textarea-explanation {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
 }
 
 .quick-title-tags {
@@ -864,7 +872,9 @@ body {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loader-text {
@@ -1099,8 +1109,15 @@ body {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ── Responsive ── */
@@ -1108,6 +1125,7 @@ body {
   .steps-banner {
     grid-template-columns: 1fr;
   }
+
   .cards-grid {
     grid-template-columns: 1fr;
   }
@@ -1118,15 +1136,19 @@ body {
     flex-direction: column;
     text-align: center;
   }
+
   .card-glass {
     padding: 20px 16px;
   }
+
   .options-grid {
     grid-template-columns: 1fr;
   }
+
   .form-actions {
     flex-direction: column;
   }
+
   .web-footer-content {
     flex-direction: column;
     text-align: center;

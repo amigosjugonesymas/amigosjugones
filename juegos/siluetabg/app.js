@@ -27,10 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const silhouetteNoticeBox = document.getElementById('silhouetteNoticeBox');
   const solidBgWarning = document.getElementById('solidBgWarning');
   const autoRemoveBgCheck = document.getElementById('autoRemoveBgCheck');
-  const blurControlBox = document.getElementById('blurControlBox');
-  const blurRangeInput = document.getElementById('blurRangeInput');
-  const blurValueLabel = document.getElementById('blurValueLabel');
-  const blurPresetBtns = document.querySelectorAll('.btn-blur-preset');
+  const blurNoticeBox = document.getElementById('blurNoticeBox');
 
   // Opciones Múltiples
   const toggleOptionsBtn = document.getElementById('toggleOptionsBtn');
@@ -373,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const effectMode = document.querySelector('input[name="imageEffect"]:checked')?.value || 'normal';
 
     if (silhouetteNoticeBox) silhouetteNoticeBox.classList.toggle('hidden', effectMode !== 'silhouette');
-    if (blurControlBox) blurControlBox.classList.toggle('hidden', effectMode !== 'blur');
+    if (blurNoticeBox) blurNoticeBox.classList.toggle('hidden', effectMode !== 'blur');
 
     if (effectMode === 'silhouette') {
       const isSolid = isImageSolidBackground(loadedChallengeImg);
@@ -388,9 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         imagePreviewImg.style.filter = 'brightness(0) drop-shadow(0 0 6px #ec4899)';
         if (silhouetteOverlay) silhouetteOverlay.classList.remove('hidden');
       } else if (effectMode === 'blur') {
-        const blurVal = parseInt(blurRangeInput?.value || 16, 10);
-        const thumbBlur = Math.max(2, Math.round(blurVal / 3.5));
-        imagePreviewImg.style.filter = `blur(${thumbBlur}px)`;
+        imagePreviewImg.style.filter = 'blur(5px)';
         if (silhouetteOverlay) silhouetteOverlay.classList.add('hidden');
       } else {
         imagePreviewImg.style.filter = 'none';
@@ -582,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── RENDER TARJETA 1: EL DESAFÍO VISUAL ──
-  function renderSiluetaQuestionCanvas(aspectRatio = '1:1') {
+  function renderSiluetaQuestionCanvas(aspectRatio = '1:1', blurPx = null) {
     const isVertical = (aspectRatio === '9:16');
     const canvasW = isVertical ? 1080 : 1000;
     const canvasH = isVertical ? 1920 : 1000;
@@ -741,7 +736,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Modo Silueta estilo Pokémon (con auto-remoción opcional de fondo)
         const autoBg = autoRemoveBgCheck && autoRemoveBgCheck.checked;
         const silCanvas = createSilhouetteCanvas(loadedChallengeImg, drawW, drawH, autoBg);
-        
+
         // Halo de resplandor exterior detrás de la silueta
         ctx.save();
         ctx.shadowColor = 'rgba(236, 72, 153, 0.9)';
@@ -752,10 +747,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Silueta limpia superpuesta
         ctx.drawImage(silCanvas, drawX, drawY, drawW, drawH);
       } else if (effectMode === 'blur') {
-        // Modo Blur Misterioso Ajustable por Slider
-        const blurVal = parseInt(blurRangeInput?.value || 16, 10);
+        // Modo Desenfoque Automático
+        const baseBlur = (blurPx !== null && blurPx !== undefined) ? blurPx : 16;
         const blurScale = isVertical ? 2.2 : 1.4;
-        const finalBlurPx = Math.round(blurVal * blurScale);
+        const finalBlurPx = Math.round(baseBlur * blurScale);
 
         ctx.save();
         ctx.filter = `blur(${finalBlurPx}px)`;
@@ -1051,12 +1046,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const explanation = (explanationInput.value || '').trim();
     if (explanation) {
       const expBoxW = isVertical ? 920 : 680;
-      const expBoxH = isVertical ? 140 : 80;
+      const paddingX = 40;
+      const maxTextW = expBoxW - paddingX;
       const expBoxX = (canvasW - expBoxW) / 2;
       const expBoxY = isVertical ? 1015 : 555;
+      const availableMaxH = isVertical ? 450 : 250;
+
+      let fontSize = isVertical ? 24 : 15;
+      let lineHeight = isVertical ? 32 : 20;
+      let lines = [];
+
+      ctx.save();
+      while (fontSize >= (isVertical ? 13 : 9)) {
+        ctx.font = `500 ${fontSize}px "Outfit", sans-serif`;
+        lines = getWrappedLines(ctx, explanation, maxTextW);
+        const headerH = isVertical ? 36 : 24;
+        const totalContentH = headerH + lines.length * lineHeight + (isVertical ? 24 : 16);
+        if (totalContentH <= availableMaxH) {
+          break;
+        }
+        fontSize -= 1;
+        lineHeight = Math.round(fontSize * 1.35);
+      }
+
+      const headerHeight = isVertical ? 36 : 24;
+      const computedBoxH = Math.max(isVertical ? 140 : 80, headerHeight + lines.length * lineHeight + (isVertical ? 24 : 16));
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-      drawRoundRect(ctx, expBoxX, expBoxY, expBoxW, expBoxH, 14);
+      drawRoundRect(ctx, expBoxX, expBoxY, expBoxW, computedBoxH, 14);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 1;
@@ -1067,10 +1084,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillText('💡 DATO CURIOSO:', canvasW / 2, expBoxY + (isVertical ? 36 : 24));
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = `500 ${isVertical ? '24px' : '15px'} "Outfit", sans-serif`;
-      
-      // Ajuste de texto en líneas
-      wrapCanvasText(ctx, explanation, canvasW / 2, expBoxY + (isVertical ? 72 : 48), expBoxW - 40, isVertical ? 32 : 20);
+      ctx.font = `500 ${fontSize}px "Outfit", sans-serif`;
+
+      let startTextY = expBoxY + (isVertical ? 72 : 48);
+      lines.forEach(lineText => {
+        ctx.fillText(lineText, canvasW / 2, startTextY);
+        startTextY += lineHeight;
+      });
+      ctx.restore();
     }
 
     // Badge Creador Prominente (Arriba del footer y arriba del QR)
@@ -1082,23 +1103,34 @@ document.addEventListener('DOMContentLoaded', () => {
     return canvas;
   }
 
-  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  function getWrappedLines(ctx, text, maxWidth) {
     const words = text.split(' ');
-    let line = '';
-    let currentY = y;
+    const lines = [];
+    let currentLine = '';
 
     for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
+      const testLine = currentLine + words[n] + ' ';
       const metrics = ctx.measureText(testLine);
       if (metrics.width > maxWidth && n > 0) {
-        ctx.fillText(line.trim(), x, currentY);
-        line = words[n] + ' ';
-        currentY += lineHeight;
+        lines.push(currentLine.trim());
+        currentLine = words[n] + ' ';
       } else {
-        line = testLine;
+        currentLine = testLine;
       }
     }
-    ctx.fillText(line.trim(), x, currentY);
+    if (currentLine.trim().length > 0) {
+      lines.push(currentLine.trim());
+    }
+    return lines;
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const lines = getWrappedLines(ctx, text, maxWidth);
+    let currentY = y;
+    lines.forEach(lineText => {
+      ctx.fillText(lineText, x, currentY);
+      currentY += lineHeight;
+    });
   }
 
   // ── MANEJO DE IMÁGENES (DRAG DROP / PASTE / FILE / URL) ──
@@ -1285,17 +1317,29 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       try {
         const aspectRatio = document.querySelector('input[name="aspectRatio"]:checked')?.value || '1:1';
+        const effectMode = document.querySelector('input[name="imageEffect"]:checked')?.value || 'normal';
 
-        const qCanvas = renderSiluetaQuestionCanvas(aspectRatio);
-        const aCanvas = renderSiluetaAnswerCanvas(aspectRatio);
+        if (effectMode === 'blur') {
+          const q1Canvas = renderSiluetaQuestionCanvas(aspectRatio, 16);
+          const q2Canvas = renderSiluetaQuestionCanvas(aspectRatio, 13);
+          const q3Canvas = renderSiluetaQuestionCanvas(aspectRatio, 10);
+          const aCanvas = renderSiluetaAnswerCanvas(aspectRatio);
 
-        const qUrl = qCanvas.toDataURL('image/png');
-        const aUrl = aCanvas.toDataURL('image/png');
+          generatedResults = [
+            { type: 'question', title: 'Tarjeta 1: Desafío (16px)', url: q1Canvas.toDataURL('image/png'), filename: 'siluetabg_desafio_blur16.png' },
+            { type: 'question', title: 'Tarjeta 2: Desafío (13px)', url: q2Canvas.toDataURL('image/png'), filename: 'siluetabg_desafio_blur13.png' },
+            { type: 'question', title: 'Tarjeta 3: Desafío (10px)', url: q3Canvas.toDataURL('image/png'), filename: 'siluetabg_desafio_blur10.png' },
+            { type: 'answer', title: 'Tarjeta 4: Solución Revelada', url: aCanvas.toDataURL('image/png'), filename: 'siluetabg_solucion.png' }
+          ];
+        } else {
+          const qCanvas = renderSiluetaQuestionCanvas(aspectRatio);
+          const aCanvas = renderSiluetaAnswerCanvas(aspectRatio);
 
-        generatedResults = [
-          { type: 'question', title: 'Tarjeta 1: El Desafío Visual', url: qUrl, filename: 'siluetabg_desafio.png' },
-          { type: 'answer', title: 'Tarjeta 2: Solución Revelada', url: aUrl, filename: 'siluetabg_solucion.png' }
-        ];
+          generatedResults = [
+            { type: 'question', title: 'Tarjeta 1: El Desafío Visual', url: qCanvas.toDataURL('image/png'), filename: 'siluetabg_desafio.png' },
+            { type: 'answer', title: 'Tarjeta 2: Solución Revelada', url: aCanvas.toDataURL('image/png'), filename: 'siluetabg_solucion.png' }
+          ];
+        }
 
         displayResults(generatedResults, aspectRatio);
 
@@ -1342,7 +1386,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Descarga de Imagen
-  window.downloadImage = function(url, filename) {
+  window.downloadImage = function (url, filename) {
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
@@ -1352,11 +1396,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   downloadAllBtn.addEventListener('click', () => {
-    if (generatedResults.length < 2) return;
-    downloadImage(generatedResults[0].url, generatedResults[0].filename);
-    setTimeout(() => {
-      downloadImage(generatedResults[1].url, generatedResults[1].filename);
-    }, 400);
+    if (generatedResults.length === 0) return;
+    generatedResults.forEach((res, idx) => {
+      setTimeout(() => {
+        downloadImage(res.url, res.filename);
+      }, idx * 350);
+    });
   });
 
   generateBtn.addEventListener('click', handleGenerate);
