@@ -76,6 +76,8 @@ function renderInicio(el, d) {
           ${renderTCGDailyWidget(ptsDelDia)}
           ${renderPersonalMissionCard()}
         </div>
+        <!-- Banner promocional aleatorio (cambia en cada recarga) -->
+        ${renderRandomPromoBanner()}
       </div>
 
       <!-- ── COLUMNA B: Tríptico de Rankings ── -->
@@ -123,6 +125,63 @@ function renderInicio(el, d) {
 function getRandomItem(arr) {
   if (!arr || arr.length === 0) return null;
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ── Banner promocional aleatorio del Inicio (Columna A, bajo las tarjetas) ──
+// Cada recarga muestra un destino distinto del sitio (juegos o secciones).
+const HOME_PROMO_BANNERS = [
+  { url: 'criptico.html', icon: '🧠', tag: 'JUEGO DIARIO', title: 'Críptico del Día', desc: 'Un acertijo mental nuevo cada 24 horas. Menos intentos, más puntos y racha.', cta: 'Resolverlo', color: '#f97316' },
+  { url: 'trivia.html', icon: '🧩', tag: 'JUEGO DIARIO', title: 'Trivia Geek del Día', desc: 'Responde rápido: la velocidad también suma para tu temporada.', cta: 'Jugar la trivia', color: '#0ea5e9' },
+  { url: 'darkpool.html', icon: '🃏', tag: 'TABLERO OCULTO', title: 'DARKPOOL', desc: '5 nodos, 5 rondas, apuestas a ciegas. Nadie ve el tablero hasta el cierre.', cta: 'Entrar al pool', color: '#ef4444' },
+  { url: 'juegos.html', icon: '🕹️', tag: 'ARCADE', title: 'Arcade Jugón', desc: 'Circuito Black, Cyber Ninja, GeekStories y más minijuegos listos para jugar ya.', cta: 'Jugar gratis', color: '#a855f7' },
+  { url: 'crea-juego.html', icon: '✨', tag: 'TÚ CREAS', title: 'Crea un Juego', desc: 'Inventa un reto, mándalo y la comunidad lo juega. Tu nombre queda en la tarjeta.', cta: 'Crear el mío', color: '#22c55e' },
+  { url: 'torneos.html', icon: '🏆', tag: 'COMPETENCIA', title: 'Torneos BGA', desc: 'Bracket oficial, tableros en vivo y puntos de temporada para los mejores.', cta: 'Ver torneos', color: '#facc15' },
+  { url: 'concursos.html', icon: '🥇', tag: 'PREMIOS', title: 'Concursos', desc: 'Sorteos y retos con premios reales para la comunidad activa.', cta: 'Participar', color: '#f472b6' },
+  { url: 'eventos.html', icon: '🌟', tag: 'AGENDA', title: 'Eventos Destacados', desc: 'Jugadas grupales, streams y fechas que no te podés perder.', cta: 'Ver eventos', color: '#38bdf8' },
+  { url: 'juntas.html', icon: '🎲', tag: 'COMUNIDAD', title: 'Juntas & Partidas', desc: 'Levantá la mano y armá mesa hoy mismo con quien esté disponible.', cta: 'Buscar junta', color: '#2dd4bf' },
+  { url: 'calendario.html', icon: '📅', tag: 'AGENDA', title: 'Calendario', desc: 'Cumpleaños, torneos y eventos de Amigos Jugones en un solo vistazo.', cta: 'Ver calendario', color: '#fb923c' },
+  { url: 'radar.html', icon: '🎯', tag: 'DISPONIBILIDAD', title: 'Radar Jugón', desc: '¿Quién se motiva a jugar hoy? Marcá tu estado y encontrá mesa.', cta: 'Abrir el radar', color: '#f43f5e' },
+  { url: 'mercado.html', icon: '🛍️', tag: 'MERCADO', title: 'El Mercado Jugón', desc: 'Comprá, vendé o regalá juegos de mesa entre amigos jugones.', cta: 'Recorrerlo', color: '#c084fc' },
+  { url: 'encuestas.html', icon: '🗳️', tag: 'TU OPINIÓN', title: 'Encuestas Geek', desc: 'Votá y decidí qué jugamos, qué premios hay y qué reglas cambian.', cta: 'Votar ahora', color: '#60a5fa' },
+  { url: 'miembros.html', icon: '⭐', tag: 'PERSONAJES', title: 'Miembros Destacados', desc: 'La realeza de la comunidad y sus hazañas del último mes.', cta: 'Conocerlos', color: '#fbbf24' },
+  { url: 'ranking.html', icon: '📊', tag: 'PODIO', title: 'Rankings Comunidad', desc: 'Interacción, Triviaverso y rachas en una sola tabla: escalá posiciones.', cta: 'Ver la tabla', color: '#34d399' },
+  { url: 'sala-de-la-fama.html', icon: '🏛️', tag: 'HISTORIA', title: 'Sala de la Fama', desc: 'Campeones mensuales, récords y medallas que quedaron para siempre.', cta: 'Entrar al olimpo', color: '#f59e0b' },
+  { url: 'salon-de-honor.html', icon: '🎖️', tag: 'RECONOCIMIENTO', title: 'Salón de Honor', desc: 'Quienes hicieron grande a Amigos Jugones, reconocidos por la comunidad.', cta: 'Ver leyendas', color: '#e879f9' },
+  { url: 'instagram.html', icon: '📸', tag: 'NOVEDADES', title: 'Novedades IG', desc: 'Lo último de @amigosjugonesymas, directo desde Instagram.', cta: 'Ver posts', color: '#ec4899' },
+  { url: 'documentos.html', icon: '📄', tag: 'RECURSOS', title: 'Documentos', desc: 'Reglas, listas y plantillas de la comunidad siempre actualizadas.', cta: 'Abrirlos', color: '#94a3b8' },
+  { url: 'formularios.html', icon: '📝', tag: 'RECURSOS', title: 'Formularios', desc: 'Altas, propuestas y reportes resueltos en un par de clics.', cta: 'Llenar uno', color: '#a3e635' }
+];
+
+function _promoRgba(hex, alpha) {
+  const h = String(hex || '#7c3aed').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h;
+  const n = parseInt(full, 16) || 0;
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+}
+
+function renderRandomPromoBanner() {
+  const pool = HOME_PROMO_BANNERS.filter(function (b) { return b && b.url && b.title; });
+  if (!pool.length) return '';
+  let idx = Math.floor(Math.random() * pool.length);
+  try {
+    const last = Number(localStorage.getItem('aj_home_promo_idx'));
+    if (pool.length > 1 && last === idx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+    }
+    localStorage.setItem('aj_home_promo_idx', String(idx));
+  } catch (e) { /* localStorage bloqueado: da igual, sigue aleatorio */ }
+  const b = pool[idx];
+  const c = b.color || '#7c3aed';
+  return `
+    <div class="home-promo-banner" style="--promo:${c};--promo-soft:${_promoRgba(c, 0.10)};--promo-line:${_promoRgba(c, 0.45)};--promo-glow:${_promoRgba(c, 0.28)};">
+      <div class="home-promo-icon" aria-hidden="true">${b.icon}</div>
+      <div class="home-promo-body">
+        <span class="home-promo-tag">${b.tag}</span>
+        <div class="home-promo-title">${b.title}</div>
+        <p class="home-promo-desc">${b.desc}</p>
+      </div>
+      <a class="home-promo-cta" href="${b.url}">${b.cta}<span class="home-promo-arrow">→</span></a>
+    </div>`;
 }
 
 function renderStatCardH(icon, value, label, colorType = 'primary') {

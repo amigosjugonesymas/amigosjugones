@@ -11,7 +11,7 @@
  * ============================================================================
  */
 
-const CACHE_VERSION = 'aj-cache-v1.0';
+const CACHE_VERSION = 'aj-cache-v1.1';
 const OFFLINE_URL = 'offline.html';
 
 // App Shell esencial para arranque instantáneo (< 200ms)
@@ -21,7 +21,7 @@ const PRECACHE_ASSETS = [
   './criptico.html',
   './trivia.html',
   './juegos.html',
-  './css/style.css?v=15.4',
+  './css/style.css?v=19.7',
   './css/skins.css?v=1.7',
   './js/components.js?v=11.8',
   './js/auth.js?v=1.2',
