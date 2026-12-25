@@ -20,6 +20,10 @@ database/*.db
 database/*.sqlite
 database/*.sqlite3
 
+# Datos privados generados desde la BD (nicks + fechas de cumpleaños de la comunidad)
+# Se sirven vía API /api/cumpleanos/* y se regeneran con exportar_cumpleanos.py
+cumpleanos.json
+
 # Scripts auxiliares locales de mantenimiento
 bust_cache.py
 crear_portadas_genericas.py
