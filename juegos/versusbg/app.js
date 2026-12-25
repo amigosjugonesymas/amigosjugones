@@ -835,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return badgeH;
   }
 
-  function drawCreatorBadge(ctx, canvasW, footerY, nameStr, igStr, isVertical) {
+  function drawCreatorBadge(ctx, canvasW, badgeY, nameStr, igStr, isVertical) {
     const cleanIg = (igStr || '').replace(/^@+/, '');
     let creatorText = '';
     if (cleanIg && nameStr) creatorText = `👤 Desafío creado por ${nameStr} (@${cleanIg})`;
@@ -850,12 +850,14 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.save();
     ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
     const textMetrics = ctx.measureText(creatorText);
-    const badgeW = Math.min(canvasW - (isVertical ? 80 : 50), Math.max(isVertical ? 660 : 520, textMetrics.width + 60));
-    const badgeX = (canvasW - badgeW) / 2;
+    const qrCardW = isVertical ? 230 : 180;
+    const qrCardX = isVertical ? 22 : 14;
+    const safeLeft = qrCardW + qrCardX + (isVertical ? 24 : 16);
+    const badgeW = Math.max(isVertical ? 560 : 440, textMetrics.width + 50);
+    const badgeX = isVertical
+      ? (canvasW - badgeW) / 2
+      : Math.max(safeLeft, (canvasW - badgeW) / 2);
 
-    // Posición Y estrictamente por encima de la tarjeta QR flotante para que NUNCA se tapen
-    const qrTopY = isVertical ? (footerY - 105) : (footerY - 93);
-    const badgeY = qrTopY - badgeH - (isVertical ? 18 : 14);
     ctx.fillStyle = 'rgba(30, 18, 50, 0.92)';
     ctx.strokeStyle = 'rgba(255, 209, 0, 0.7)';
     ctx.lineWidth = 2;
@@ -867,7 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.font = `700 ${fontSize}px "Outfit", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(creatorText, canvasW / 2, badgeY + badgeH / 2 + 1);
+    ctx.fillText(creatorText, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
     ctx.restore();
   }
 
@@ -1057,7 +1059,9 @@ document.addEventListener('DOMContentLoaded', () => {
       drawVsCircle(ctx, canvasW / 2, curY + cardH + 25, 84);
     }
 
-    drawCreatorBadge(ctx, canvasW, footerY, data.creatorName, data.creatorIg, isVertical);
+    const badgeH1 = isVertical ? 56 : 42;
+    const badgeY1 = footerY - badgeH1 - (isVertical ? 15 : 10);
+    drawCreatorBadge(ctx, canvasW, badgeY1, data.creatorName, data.creatorIg, isVertical);
     drawCardFooterOnCanvas(ctx, canvasW, canvasH, aspectRatio);
   }
 
@@ -1207,7 +1211,9 @@ document.addEventListener('DOMContentLoaded', () => {
     drawResultOptionSummary(ctx, barX, curY, optBoxW, optBoxH, 'OPCIÓN A', data.optionAText, `${data.voteA}%`, data.imgA, '#ff2e4c', isVertical);
     drawResultOptionSummary(ctx, barX + optBoxW + 20, curY, optBoxW, optBoxH, 'OPCIÓN B', data.optionBText, `${data.voteB}%`, data.imgB, '#00c2a8', isVertical);
 
-    drawCreatorBadge(ctx, canvasW, footerY, data.creatorName, data.creatorIg, isVertical);
+    const badgeH2 = isVertical ? 56 : 42;
+    const badgeY2 = footerY - badgeH2 - (isVertical ? 15 : 10);
+    drawCreatorBadge(ctx, canvasW, badgeY2, data.creatorName, data.creatorIg, isVertical);
     drawCardFooterOnCanvas(ctx, canvasW, canvasH, aspectRatio);
   }
 
@@ -1275,12 +1281,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const fontSize = isVertical ? 32 : 22;
       ctx.font = `900 ${fontSize}px "Outfit", sans-serif`;
-      
+
       const maxTextW = width - 64;
       const lines = getWrappedTextLines(ctx, titleText, maxTextW);
       const lineHeight = isVertical ? 38 : 28;
       const textHeight = lines.length * lineHeight;
-      
+
       const bannerPaddingV = isVertical ? 18 : 12;
       const bannerH = textHeight + (bannerPaddingV * 2);
       const bannerW = width - 32;
@@ -1442,12 +1448,12 @@ document.addEventListener('DOMContentLoaded', () => {
       // Bottom Floating Text Pill
       const fontSize = isVertical ? 30 : 20;
       ctx.font = `900 ${fontSize}px "Outfit", sans-serif`;
-      
+
       const maxTextW = width - 48;
       const lines = getWrappedTextLines(ctx, textStr, maxTextW);
       const lineHeight = isVertical ? 36 : 26;
       const textHeight = lines.length * lineHeight;
-      
+
       const bannerPaddingV = isVertical ? 16 : 10;
       const bannerH = textHeight + (bannerPaddingV * 2);
       const bannerW = width - 32;
