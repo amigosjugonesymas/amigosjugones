@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Controles de Efectos (Silueta y Desenfoque)
   const silhouetteNoticeBox = document.getElementById('silhouetteNoticeBox');
   const solidBgWarning = document.getElementById('solidBgWarning');
-  const autoRemoveBgCheck = document.getElementById('autoRemoveBgCheck');
+  const fallbackRemoveBgBtn = document.getElementById('fallbackRemoveBgBtn');
   const blurNoticeBox = document.getElementById('blurNoticeBox');
   const blurControlBox = document.getElementById('blurControlBox');
   const blurRangeInput = document.getElementById('blurRangeInput');
@@ -379,9 +379,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (effectMode === 'silhouette') {
       const isSolid = isImageSolidBackground(loadedChallengeImg);
-      const isAutoBg = autoRemoveBgCheck && autoRemoveBgCheck.checked;
       if (solidBgWarning) {
-        solidBgWarning.classList.toggle('hidden', !isSolid || isAutoBg);
+        solidBgWarning.classList.toggle('hidden', !isSolid);
+      }
+      if (fallbackRemoveBgBtn) {
+        fallbackRemoveBgBtn.classList.toggle('hidden', !isSolid);
       }
     }
 
@@ -739,9 +741,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const drawY = frameY + padding + (innerH - drawH) / 2;
 
       if (effectMode === 'silhouette') {
-        // Modo Silueta estilo Pokémon (con auto-remoción opcional de fondo)
-        const autoBg = autoRemoveBgCheck && autoRemoveBgCheck.checked;
-        const silCanvas = createSilhouetteCanvas(loadedChallengeImg, drawW, drawH, autoBg);
+        // Modo Silueta estilo Pokémon (auto-remoción de fondo siempre activa)
+        const silCanvas = createSilhouetteCanvas(loadedChallengeImg, drawW, drawH, true);
 
         // Halo de resplandor exterior detrás de la silueta
         ctx.save();
@@ -1015,9 +1016,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── CAJA DE LA RESPUESTA CORRECTA ──
     const answerText = (answerInput.value || 'Respuesta').trim().toUpperCase();
     const ansBoxW = isVertical ? 920 : 680;
-    const ansBoxH = isVertical ? 130 : 80;
     const ansBoxX = (canvasW - ansBoxW) / 2;
     const ansBoxY = isVertical ? 865 : 460;
+
+    // Calcular altura dinámica de la caja según el fontSize de la respuesta
+    const answerPaddingX = isVertical ? 30 : 20;
+    const answerMaxW = ansBoxW - answerPaddingX * 2;
+    let answerFontSize = isVertical ? 50 : 32;
+    let answerMinFontSize = isVertical ? 16 : 10;
+
+    // Iterar reduciendo el fontSize hasta que el texto quepa
+    while (answerFontSize >= answerMinFontSize) {
+      ctx.font = `900 ${answerFontSize}px "Outfit", sans-serif`;
+      const textW = ctx.measureText(answerText).width;
+      if (textW <= answerMaxW) {
+        break;
+      }
+      answerFontSize -= 1;
+    }
+
+    // Altura dinámica: etiqueta + respuesta + padding
+    const labelH = isVertical ? 36 : 24;
+    const answerH = answerFontSize + 10;
+    const boxPadding = isVertical ? 16 : 10;
+    const ansBoxH = labelH + answerH + boxPadding * 2;
 
     // Fondo Caja de Respuesta
     const ansGrad = ctx.createLinearGradient(ansBoxX, ansBoxY, ansBoxX + ansBoxW, ansBoxY + ansBoxH);
@@ -1041,12 +1063,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6ee7b7';
     ctx.font = `800 ${isVertical ? '22px' : '14px'} "Outfit", sans-serif`;
-    ctx.fillText('🏆 ERA NADA MÁS Y NADA MENOS QUE:', canvasW / 2, ansBoxY + (isVertical ? 38 : 25));
+    ctx.fillText('🏆 ERA NADA MÁS Y NADA MENOS QUE:', canvasW / 2, ansBoxY + labelH);
 
     // Texto de la Respuesta Ganadora
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${isVertical ? '50px' : '32px'} "Outfit", sans-serif`;
-    ctx.fillText(answerText, canvasW / 2, ansBoxY + (isVertical ? 94 : 62));
+    const answerBaseline = ansBoxY + labelH + answerH;
+    ctx.font = `900 ${answerFontSize}px "Outfit", sans-serif`;
+    ctx.fillText(answerText, canvasW / 2, answerBaseline);
 
     // ── DATO CURIOSO / EXPLICACIÓN (OPCIONAL) ──
     const explanation = (explanationInput.value || '').trim();
@@ -1055,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const paddingX = 40;
       const maxTextW = expBoxW - paddingX;
       const expBoxX = (canvasW - expBoxW) / 2;
-      const expBoxY = isVertical ? 1015 : 555;
+      const expBoxY = ansBoxY + ansBoxH + (isVertical ? 20 : 15);
       const availableMaxH = isVertical ? 450 : 250;
 
       let fontSize = isVertical ? 24 : 15;
@@ -1268,11 +1291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (autoRemoveBgCheck) {
-    autoRemoveBgCheck.addEventListener('change', () => {
-      updateEffectUI();
-    });
-  }
+  // Auto-remoción de fondo siempre activa por defecto
 
   // Selector de Formato (Aspect Ratio)
   document.querySelectorAll('input[name="aspectRatio"]').forEach(radio => {

@@ -204,18 +204,14 @@
 
                 <!-- Alerta dinámica si se detecta fondo sólido -->
                 <div id="solidBgWarning" class="solid-bg-warning hidden">
-                  ⚠️ <strong>Fondo opaco detectado:</strong> Tu imagen no tiene transparencia. Quedará como un bloque
-                  rectangular a menos que le quites el fondo o actives la auto-remoción abajo.
+                  ⚠️ <strong>Fondo opaco detectado:</strong> Tu imagen no tiene transparencia. Se intentará remover
+                  automáticamente. Si el resultado no es el deseado, usa el botón de abajo.
                 </div>
 
-                <div class="notice-tools-row">
+                <div id="fallbackRemoveBgBtn" class="fallback-remove-bg hidden">
                   <a href="https://www.remove.bg" target="_blank" rel="noopener noreferrer" class="btn-external-tool">
-                    ✂️ Quitar fondo gratis en Remove.bg ↗
+                    ✂️ Quitar fondo con Remove.bg ↗
                   </a>
-                  <label class="auto-bg-toggle">
-                    <input type="checkbox" id="autoRemoveBgCheck">
-                    <span class="toggle-label">⚡ Intentar remover fondo blanco/claro automáticamente</span>
-                  </label>
                 </div>
               </div>
 
