@@ -1079,15 +1079,6 @@ textarea.textarea-explanation {
   object-fit: contain;
 }
 
-.web-qr-label {
-  font-size: 0.55rem;
-  font-weight: 800;
-  color: #1a1a2e;
-  text-align: center;
-  margin-top: 2px;
-  letter-spacing: 0.5px;
-}
-
 .web-copy-text {
   color: #ffffff;
   font-size: 0.95rem;
