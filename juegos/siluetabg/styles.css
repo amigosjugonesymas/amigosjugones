@@ -1028,10 +1028,15 @@ textarea.textarea-explanation {
 }
 
 /* ── Footer ── */
-.app-footer {
-  margin-top: auto;
-  padding-top: 36px;
-  border-top: 1px solid var(--border-subtle);
+.app-footer.glass-footer {
+  background: rgba(10, 4, 20, 0.94);
+  border: 1px solid rgba(217, 70, 239, 0.25);
+  border-top: 2px solid rgba(255, 209, 0, 0.45);
+  border-radius: 20px;
+  padding: 16px 24px;
+  margin-top: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  width: 100%;
 }
 
 .web-footer-content {
@@ -1039,7 +1044,7 @@ textarea.textarea-explanation {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .web-footer-left {
@@ -1049,13 +1054,14 @@ textarea.textarea-explanation {
 }
 
 .web-qr-card {
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   width: 120px;
   height: 120px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -1073,41 +1079,66 @@ textarea.textarea-explanation {
   object-fit: contain;
 }
 
+.web-qr-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  text-align: center;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+}
+
 .web-copy-text {
-  font-size: 0.82rem;
-  color: var(--text-dim);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.web-copy-text strong,
+.web-copy-highlight {
+  color: var(--accent-yellow);
 }
 
 .web-footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  gap: 3px;
 }
 
 .web-ig-title {
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--accent-pink);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1.05rem;
+  text-shadow: 0 0 12px rgba(255, 209, 0, 0.45);
 }
 
 .web-ig-sub {
-  font-size: 0.74rem;
-  color: var(--text-faint);
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 0.8rem;
 }
 
 .web-footer-right {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .web-black-label {
-  font-size: 0.74rem;
-  color: var(--text-faint);
-  text-transform: uppercase;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
 .web-black-logo {
-  height: 26px;
-  object-fit: contain;
+  height: 38px;
+  width: auto;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
 }
 
 /* ── Helpers ── */
