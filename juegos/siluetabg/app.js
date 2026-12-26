@@ -670,16 +670,33 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     }
 
-    // Título Principal del Desafío ("¿CUÁL ES ESTE JUEGO?")
+    // Título Principal del Desafío ("¿CUÁL ES ESTE JUEGO?") — con auto-shrink
     const challengeTitle = (challengeTitleInput.value || '¿CUÁL ES ESTE JUEGO?').trim().toUpperCase();
-    const promptY = isVertical ? 280 : 175;
+    const titleMaxW = canvasW - 40;
+    let titleFontSize = isVertical ? 54 : 36;
+    const titleMinFontSize = isVertical ? 16 : 12;
+
+    // Iterar reduciendo el fontSize hasta que el texto quepa
+    while (titleFontSize >= titleMinFontSize) {
+      ctx.font = `900 ${titleFontSize}px "Outfit", sans-serif`;
+      const textW = ctx.measureText(challengeTitle).width;
+      if (textW <= titleMaxW) {
+        break;
+      }
+      titleFontSize -= 1;
+    }
+
+    // Y dinámico: el título debe quedar entre el header y el badge de categoría
+    const titleBaseline = isVertical ? 280 : 175;
+    const titleY = titleBaseline - (isVertical ? 54 : 36) + titleFontSize;
+
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${isVertical ? '54px' : '36px'} "Outfit", sans-serif`;
+    ctx.font = `900 ${titleFontSize}px "Outfit", sans-serif`;
     ctx.shadowColor = 'rgba(168, 85, 247, 0.8)';
     ctx.shadowBlur = 15;
-    ctx.fillText(challengeTitle, canvasW / 2, promptY);
+    ctx.fillText(challengeTitle, canvasW / 2, titleY);
     ctx.restore();
 
     // ── ÁREA CENTRAL DE LA IMAGEN DESAFÍO ──
@@ -688,7 +705,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const frameW = isVertical ? 920 : 680;
     const frameH = isVertical ? 720 : 400;
     const frameX = (canvasW - frameW) / 2;
-    const frameY = isVertical ? 320 : 205;
+    // frameY dinámico: se posiciona justo debajo del título (con su fontSize actual)
+    const frameY = titleY + titleFontSize + (isVertical ? 20 : 15);
 
     // Resplandor del marco
     ctx.save();
