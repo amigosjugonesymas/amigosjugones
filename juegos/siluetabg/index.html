@@ -235,6 +235,27 @@
               </div>
             </div>
 
+            <!-- Blur Control Panel -->
+            <div id="blurControlBox" class="blur-control-box hidden">
+              <div class="blur-header-row">
+                <div class="blur-label-group">
+                  <span class="blur-main-label">🔮 Nivel de Desenfoque:</span>
+                </div>
+                <span id="blurValueLabel" class="blur-value-badge">16px — Medio</span>
+              </div>
+              <div class="slider-track-wrap">
+                <span class="slider-bound-label">0px</span>
+                <input type="range" id="blurRangeInput" class="blur-slider" min="0" max="30" value="16">
+                <span class="slider-bound-label">30px</span>
+              </div>
+              <div class="blur-presets-group" style="margin-top: 10px;">
+                <button type="button" class="btn-blur-preset" data-blur="10">🌫️ Suave (10px)</button>
+                <button type="button" class="btn-blur-preset active" data-blur="16">🌫️ Medio (16px)</button>
+                <button type="button" class="btn-blur-preset" data-blur="22">🌫️ Fuerte (22px)</button>
+                <button type="button" class="btn-blur-preset" data-blur="30">🌫️ Extremo (30px)</button>
+              </div>
+            </div>
+
             <!-- Optional Multiple Choice Options -->
             <div class="options-toggle-group">
               <button type="button" id="toggleOptionsBtn" class="btn-toggle-options">

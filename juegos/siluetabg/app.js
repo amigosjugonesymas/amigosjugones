@@ -28,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const solidBgWarning = document.getElementById('solidBgWarning');
   const autoRemoveBgCheck = document.getElementById('autoRemoveBgCheck');
   const blurNoticeBox = document.getElementById('blurNoticeBox');
+  const blurControlBox = document.getElementById('blurControlBox');
+  const blurRangeInput = document.getElementById('blurRangeInput');
+  const blurValueLabel = document.getElementById('blurValueLabel');
+  const blurPresetBtns = document.querySelectorAll('.btn-blur-preset');
 
   // Opciones Múltiples
   const toggleOptionsBtn = document.getElementById('toggleOptionsBtn');
@@ -371,6 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (silhouetteNoticeBox) silhouetteNoticeBox.classList.toggle('hidden', effectMode !== 'silhouette');
     if (blurNoticeBox) blurNoticeBox.classList.toggle('hidden', effectMode !== 'blur');
+    if (blurControlBox) blurControlBox.classList.toggle('hidden', effectMode !== 'blur');
 
     if (effectMode === 'silhouette') {
       const isSolid = isImageSolidBackground(loadedChallengeImg);
@@ -385,7 +390,8 @@ document.addEventListener('DOMContentLoaded', () => {
         imagePreviewImg.style.filter = 'brightness(0) drop-shadow(0 0 6px #ec4899)';
         if (silhouetteOverlay) silhouetteOverlay.classList.remove('hidden');
       } else if (effectMode === 'blur') {
-        imagePreviewImg.style.filter = 'blur(5px)';
+        const blurVal = blurRangeInput ? (parseInt(blurRangeInput.value, 10) || 16) : 16;
+        imagePreviewImg.style.filter = `blur(${blurVal}px)`;
         if (silhouetteOverlay) silhouetteOverlay.classList.add('hidden');
       } else {
         imagePreviewImg.style.filter = 'none';
@@ -1242,21 +1248,25 @@ document.addEventListener('DOMContentLoaded', () => {
       else desc = 'Extremo';
       if (blurValueLabel) blurValueLabel.textContent = `${v}px — ${desc}`;
 
-      blurPresetBtns.forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.dataset.blur, 10) === v);
-      });
+      if (blurPresetBtns) {
+        blurPresetBtns.forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.blur, 10) === v);
+        });
+      }
       updateEffectUI();
     });
   }
 
-  blurPresetBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (blurRangeInput) {
-        blurRangeInput.value = btn.dataset.blur;
-        blurRangeInput.dispatchEvent(new Event('input'));
-      }
+  if (blurPresetBtns) {
+    blurPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (blurRangeInput) {
+          blurRangeInput.value = btn.dataset.blur;
+          blurRangeInput.dispatchEvent(new Event('input'));
+        }
+      });
     });
-  });
+  }
 
   if (autoRemoveBgCheck) {
     autoRemoveBgCheck.addEventListener('change', () => {
