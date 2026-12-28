@@ -730,6 +730,30 @@ body {
   box-shadow: 0 8px 24px rgba(255, 209, 0, 0.4);
 }
 
+.btn-download-main {
+  background: linear-gradient(135deg, var(--accent-yellow) 0%, var(--accent-pink) 100%);
+  color: #120822;
+  font-weight: 900;
+  font-size: 1rem;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(255, 209, 0, 0.35);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-download-main:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(255, 209, 0, 0.55);
+}
+
+.btn-download-main:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* -------------------------------------------------------------------------- */
 /* LOADER                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -1076,7 +1100,8 @@ body {
 
   .btn-primary,
   .btn-secondary,
-  .btn-download-all {
+  .btn-download-all,
+  .btn-download-main {
     width: 100%;
   }
 

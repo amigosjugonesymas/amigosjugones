@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, radii);
         return;
-      } catch (e) {}
+      } catch (e) { }
     }
     let r = 0;
     if (typeof radii === 'number') {
@@ -109,10 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── ESTADO & MARCA ────────────────────────────────────────────────────────
   const MAX_SLOTS = 5;
   const MIN_SLOTS = 1;
-  let currentMode         = 'multi';
-  let currentPreviewTab   = 'clues';
-  let generatedResults    = [];
-  let liveDebounceTimer   = null;
+  let currentMode = 'multi';
+  let currentPreviewTab = 'clues';
+  let generatedResults = [];
+  let liveDebounceTimer = null;
 
   // Slot data: { clue: string, answer: string }
   let slots = [{ clue: '', answer: '' }];
@@ -183,29 +183,30 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // DOM refs
-  const tabModeMulti          = document.getElementById('tabModeMulti');
-  const tabModeSingle         = document.getElementById('tabModeSingle');
-  const clueSlotsList         = document.getElementById('clueSlotsList');
-  const addClueBtn            = document.getElementById('addClueBtn');
-  const slotsCounter          = document.getElementById('slotsCounter');
+  const tabModeMulti = document.getElementById('tabModeMulti');
+  const tabModeSingle = document.getElementById('tabModeSingle');
+  const clueSlotsList = document.getElementById('clueSlotsList');
+  const addClueBtn = document.getElementById('addClueBtn');
+  const slotsCounter = document.getElementById('slotsCounter');
   const singleAnswerContainer = document.getElementById('singleAnswerContainer');
-  const ratioSquareLabel     = document.getElementById('ratioSquareLabel');
-  const ratioVerticalLabel   = document.getElementById('ratioVerticalLabel');
-  const ratioInputs          = document.getElementsByName('aspectRatio');
-  const creatorNameInput     = document.getElementById('creatorNameInput');
-  const creatorIgInput       = document.getElementById('creatorIgInput');
-  const categoryInput        = document.getElementById('categoryInput');
-  const generateBtn          = document.getElementById('generateBtn');
-  const regenerateBtn        = document.getElementById('regenerateBtn');
-  const loader               = document.getElementById('loader');
-  const resultsSection       = document.getElementById('resultsSection');
-  const cardsGrid            = document.getElementById('cardsGrid');
-  const downloadAllBtn       = document.getElementById('downloadAllBtn');
-  const livePreviewCanvas    = document.getElementById('livePreviewCanvas');
-  const prevTabClues         = document.getElementById('prevTabClues');
-  const prevTabAnswers       = document.getElementById('prevTabAnswers');
-  const cluesCanvas          = document.getElementById('cluesCanvas');
-  const answersCanvas        = document.getElementById('answersCanvas');
+  const ratioSquareLabel = document.getElementById('ratioSquareLabel');
+  const ratioVerticalLabel = document.getElementById('ratioVerticalLabel');
+  const ratioInputs = document.getElementsByName('aspectRatio');
+  const creatorNameInput = document.getElementById('creatorNameInput');
+  const creatorIgInput = document.getElementById('creatorIgInput');
+  const categoryInput = document.getElementById('categoryInput');
+  const generateBtn = document.getElementById('generateBtn');
+  const regenerateBtn = document.getElementById('regenerateBtn');
+  const downloadMainBtn = document.getElementById('downloadMainBtn');
+  const loader = document.getElementById('loader');
+  const resultsSection = document.getElementById('resultsSection');
+  const cardsGrid = document.getElementById('cardsGrid');
+  const downloadAllBtn = document.getElementById('downloadAllBtn');
+  const livePreviewCanvas = document.getElementById('livePreviewCanvas');
+  const prevTabClues = document.getElementById('prevTabClues');
+  const prevTabAnswers = document.getElementById('prevTabAnswers');
+  const cluesCanvas = document.getElementById('cluesCanvas');
+  const answersCanvas = document.getElementById('answersCanvas');
 
   // ── RENDERIZADO DE SLOTS EN EL DOM ────────────────────────────────────────
   function renderSlots() {
@@ -271,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function escHtml(str) {
-    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function attachSlotListeners() {
@@ -345,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Single answer inputs
-  ['singleAnsInput','singleCatInput'].forEach(id => {
+  ['singleAnsInput', 'singleCatInput'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', scheduleLiveUpdate);
   });
@@ -951,7 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       if (currentPreviewTab === 'clues') renderClues(livePreviewCanvas, ratio);
       else renderAnswers(livePreviewCanvas, ratio);
-    } catch(e) { console.warn('Preview error:', e); }
+    } catch (e) { console.warn('Preview error:', e); }
   }
 
   function scheduleLiveUpdate() {
@@ -976,7 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── GENERATE ──────────────────────────────────────────────────────────────
   async function handleGenerate() {
     const name = creatorNameInput ? creatorNameInput.value.trim() : '';
-    const ig   = creatorIgInput ? creatorIgInput.value.trim() : '';
+    const ig = creatorIgInput ? creatorIgInput.value.trim() : '';
 
     // Validar campos requeridos de identidad
     if (!name || !ig) {
@@ -985,18 +986,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const ok   = await checkProtectedNameAccess(name, ig);
+    const ok = await checkProtectedNameAccess(name, ig);
     if (!ok) return;
 
-    const ratio   = getAspectRatio();
-    const suffix  = ratio === '1:1' ? '1x1' : '9x16';
+    const ratio = getAspectRatio();
+    const suffix = ratio === '1:1' ? '1x1' : '9x16';
 
     loader.classList.remove('hidden');
     generateBtn.disabled = true;
     await new Promise(r => setTimeout(r, 120));
 
     try {
-      const cluesUrl   = renderClues(cluesCanvas, ratio);
+      const cluesUrl = renderClues(cluesCanvas, ratio);
       const answersUrl = renderAnswers(answersCanvas, ratio);
 
       generatedResults = [
@@ -1016,22 +1017,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       displayResults(generatedResults);
 
-      // Auto-download both
-      generatedResults.forEach((item, i) => {
-        setTimeout(() => {
-          const a = document.createElement('a');
-          a.href = item.dataUrl; a.download = item.filename;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        }, i * 350);
-      });
+      // Mostrar botón de descarga manual
+      if (downloadMainBtn) {
+        downloadMainBtn.disabled = false;
+        downloadMainBtn.classList.remove('hidden');
+      }
 
-    } catch(err) {
+    } catch (err) {
       console.error(err);
       alert('Error al generar las tarjetas:\n' + (err.message || err));
     } finally {
       loader.classList.add('hidden');
       generateBtn.disabled = false;
       if (regenerateBtn) { regenerateBtn.disabled = false; regenerateBtn.classList.remove('hidden'); }
+      // Si hubo error, ocultar el botón de descarga
+      if (downloadMainBtn) downloadMainBtn.classList.add('hidden');
     }
   }
 
@@ -1074,7 +1074,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── INIT ──────────────────────────────────────────────────────────────────
-  slots[0].clue   = 'El zumbido de los transformadores apenas oculta el olor a carbón quemado. Las ciudades exigen luz a gritos...';
+  slots[0].clue = 'El zumbido de los transformadores apenas oculta el olor a carbón quemado. Las ciudades exigen luz a gritos...';
   slots[0].answer = 'Alta Tensión (Power Grid)';
 
   slots.push({ clue: "Espumas que se alzan en la trastienda, un maletín abierto sobre la mesa y la tensión constante...", answer: "Cash'n Guns" });
@@ -1082,8 +1082,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSlots();
 
   generateBtn.addEventListener('click', handleGenerate);
-  if (regenerateBtn)  regenerateBtn.addEventListener('click', handleGenerate);
+  if (regenerateBtn) regenerateBtn.addEventListener('click', handleGenerate);
   if (downloadAllBtn) downloadAllBtn.addEventListener('click', handleDownloadAll);
+  if (downloadMainBtn) downloadMainBtn.addEventListener('click', handleDownloadAll);
 
   const yearEl = document.getElementById('currentYear');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
