@@ -854,9 +854,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function validateForm() {
     const hasFile = currentFile !== null;
     const hasName = creatorNameInput ? creatorNameInput.value.trim().length > 0 : true;
-    const hasIg = creatorIgInput ? creatorIgInput.value.trim().length > 0 : true;
     const hasImageName = imageNameInput ? imageNameInput.value.trim().length > 0 : true;
-    generateBtn.disabled = !hasFile || !hasName || !hasIg || !hasImageName;
+    generateBtn.disabled = !hasFile || !hasName || !hasImageName;
   }
 
   if (creatorNameInput) creatorNameInput.addEventListener('input', validateForm);
