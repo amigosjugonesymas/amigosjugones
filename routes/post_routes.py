@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import hmac
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 
@@ -40,6 +41,38 @@ class PostRoutesMixin(HandlerBase):
         for k, v in query_params.items():
             if k not in params:
                 params[k] = v[0] if len(v) == 1 else v
+
+        # ─── API: JUEGOS - VALIDAR CONTRASEÑA MAESTRA DESDE EL CLIENTE ────────
+        if parsed.path == '/api/juegos/validar-clave':
+            try:
+                pass_input = str(params.get('password', '') or '').strip()
+                sec_data = gestor_db.obtener_seguridad_juegos()
+                clave_real = str(sec_data.get("clave_maestra", "admin123")).strip()
+                if hmac.compare_digest(pass_input.encode('utf-8'), clave_real.encode('utf-8')):
+                    self._send_json({"ok": True, "mensaje": "Contraseña correcta"})
+                else:
+                    self._send_json({"ok": False, "error": "Contraseña incorrecta para nombre protegido."}, 401)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
+            return
+
+        # ─── API: ADMIN - GUARDAR CONFIGURACIÓN DE SEGURIDAD DE JUEGOS ────────
+        if parsed.path == '/admin/juegos-seguridad':
+            token_hdr = self.headers.get('x-admin-token', '') or self.headers.get('Authorization', '').replace('Bearer ', '')
+            if not token_hdr or token_hdr != ADMIN_SECRET_TOKEN:
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
+            try:
+                nueva_clave = str(params.get('clave_maestra', '') or '').strip()
+                bloqueados = params.get('frases_bloqueadas', [])
+                if not nueva_clave:
+                    self._send_json({"ok": False, "error": "La clave maestra no puede estar vacía."}, 400)
+                    return
+                res = gestor_db.guardar_seguridad_juegos(nueva_clave, list(bloqueados) if isinstance(bloqueados, (list, tuple)) else [str(bloqueados)])
+                self._send_json(res, 200 if res.get("ok") else 500)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
+            return
 
         # ─── API: PUNTOS TRIVIA / CRÍPTICO — registro en historial_transacciones ─
         # Solo acepta TRIVIA_CORRECTA y CRIPTICO_RESUELTO para evitar abuso.

@@ -5,14 +5,52 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   // ── SEGURIDAD: NOMBRES RESERVADOS ─────────────────────────────────────────
-  const PROTECTED_NAMES = ['amigosjugonesymas', 'amigosjugones', 'black', 'jessy'];
-  const PROTECTED_SECRET_PASS = 'admin123';
+  // Marcas registradas: cualquier coincidencia parcial se considera suplantación.
+  let PROTECTED_BRANDS = ['amigosjugonesymas', 'amigosjugones'];
+  let PROTECTED_NICKS = ['black', 'jessy'];
+  let PROTECTED_PHRASES = [];
+  const PROTECTED_MIN_NICK_EXTRA = 3; // letras extra pegadas que ya lo hacen distinto
+
+  async function initSecurityConfig() {
+    try {
+      const res = await fetch('/api/juegos/seguridad-config');
+      const data = await res.json();
+      if (data && data.ok) {
+        if (Array.isArray(data.brands)) PROTECTED_BRANDS = data.brands.map(b => String(b).trim().toLowerCase());
+        if (Array.isArray(data.nicks)) PROTECTED_NICKS = data.nicks.map(n => String(n).trim().toLowerCase());
+        if (Array.isArray(data.bloqueados)) PROTECTED_PHRASES = data.bloqueados.map(p => String(p).trim().toLowerCase());
+      }
+    } catch (e) { }
+  }
+  initSecurityConfig();
+
+  function normalizeProtected(str) {
+    return String(str || '')
+      .toLowerCase()
+      .trim()
+      .replace(/^@+/, '')
+      .replace(/[.\-_]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
   function isProtectedName(str) {
-    if (!str) return false;
-    const clean = str.toLowerCase().trim().replace(/^@+/, '').replace(/[\s_\-\.]/g, '');
-    return PROTECTED_NAMES.some(n => {
-      return clean.includes(n.toLowerCase().replace(/[\s_\-\.]/g, ''));
+    const norm = normalizeProtected(str);
+    if (!norm) return false;
+    const compact = norm.replace(/\s+/g, '');
+    if (PROTECTED_PHRASES.some(phrase => phrase && (norm.includes(phrase) || compact.includes(phrase.replace(/\s+/g, ''))))) {
+      return true;
+    }
+    if (PROTECTED_BRANDS.some(brand => brand && compact.includes(brand))) return true;
+    return PROTECTED_NICKS.some(nick => {
+      const extra = compact.length - nick.length;
+      if (extra < 0) return false;
+      // Variante casi identica al apodo reservado (menos de 3 caracteres agregados):
+      // se considera suplantacion. Con 3 o mas ya es un nombre distinto y se permite.
+      if (extra < PROTECTED_MIN_NICK_EXTRA) {
+        return compact.startsWith(nick) || compact.endsWith(nick);
+      }
+      return false;
     });
   }
 
@@ -65,12 +103,35 @@ document.addEventListener('DOMContentLoaded', () => {
       const inp = document.getElementById('protected-pass-input');
       const err = document.getElementById('protected-pass-error');
       inp.focus();
-      function check() {
-        if (inp.value.trim() === PROTECTED_SECRET_PASS) {
-          modalEl.style.display = 'none'; resolve(true);
-        } else {
-          err.style.display = 'block'; inp.style.borderColor = '#ff4d4d';
-          inp.value = ''; inp.focus();
+      async function check() {
+        const val = inp.value.trim();
+        if (!val) return;
+        const btn = document.getElementById('btn-verify-protected');
+        btn.disabled = true;
+        btn.textContent = 'Verificando...';
+        try {
+          const resp = await fetch('/api/juegos/validar-clave', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: val })
+          });
+          const result = await resp.json();
+          if (result && result.ok) {
+            modalEl.style.display = 'none';
+            resolve(true);
+          } else {
+            err.textContent = '❌ ' + (result.error || 'Contraseña incorrecta.');
+            err.style.display = 'block';
+            inp.style.borderColor = '#ff4d4d';
+            inp.value = '';
+            inp.focus();
+          }
+        } catch (e) {
+          err.textContent = '❌ Error de conexión al verificar clave.';
+          err.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Verificar y Continuar';
         }
       }
       document.getElementById('btn-verify-protected').onclick = check;

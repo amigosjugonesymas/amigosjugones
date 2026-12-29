@@ -274,6 +274,38 @@ class GetRoutesMixin(HandlerBase):
             })
             return
 
+        # ─── API: CONFIGURACIÓN DE SEGURIDAD PÚBLICA DE JUEGOS (SIN CLAVE) ─────
+        if parsed.path == '/api/juegos/seguridad-config':
+            try:
+                sec_data = gestor_db.obtener_seguridad_juegos()
+                frases = sec_data.get("frases_bloqueadas", [])
+                self._send_json({
+                    "ok": True,
+                    "bloqueados": frases,
+                    "brands": ["amigosjugonesymas", "amigosjugones"],
+                    "nicks": ["black", "jessy"]
+                })
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
+            return
+
+        # ─── API: ADMIN - OBTENER CONFIGURACIÓN COMPLETA DE SEGURIDAD DE JUEGOS ─
+        if parsed.path == '/api/admin/juegos-seguridad':
+            token_hdr = self.headers.get('x-admin-token', '') or self.headers.get('Authorization', '').replace('Bearer ', '')
+            if not token_hdr or token_hdr != ADMIN_SECRET_TOKEN:
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
+            try:
+                sec_data = gestor_db.obtener_seguridad_juegos()
+                self._send_json({
+                    "ok": True,
+                    "clave_maestra": sec_data.get("clave_maestra", "admin123"),
+                    "frases_bloqueadas": sec_data.get("frases_bloqueadas", [])
+                })
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
+            return
+
         # ─── API: ESTADO DE LA BASE DE DATOS ───────────────────────────────────
         if parsed.path == '/api/status':
             with gestor_db.get_db() as conn:

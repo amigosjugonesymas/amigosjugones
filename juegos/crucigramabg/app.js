@@ -302,30 +302,61 @@ document.addEventListener('DOMContentLoaded', () => {
     const protectedPassError = document.getElementById('protectedPassError');
     const protectedNameDetected = document.getElementById('protectedNameDetected');
 
-    const PROTECTED_NAMES = ['amigosjugonesymas', 'amigosjugones', 'black', 'jessy'];
-    const PROTECTED_PASS = 'admin123';
+    // Marcas registradas: cualquier coincidencia parcial se considera suplantación.
+    let PROTECTED_BRANDS = ['amigosjugonesymas', 'amigosjugones'];
+    let PROTECTED_NICKS = ['black', 'jessy'];
+    let PROTECTED_PHRASES = [];
+    const PROTECTED_MIN_NICK_EXTRA = 3; // letras extra pegadas que ya lo hacen distinto
     let pendingGenerationCallback = null;
+
+    async function initSecurityConfig() {
+        try {
+            const res = await fetch('/api/juegos/seguridad-config');
+            const data = await res.json();
+            if (data && data.ok) {
+                if (Array.isArray(data.brands)) PROTECTED_BRANDS = data.brands.map(b => String(b).trim().toLowerCase());
+                if (Array.isArray(data.nicks)) PROTECTED_NICKS = data.nicks.map(n => String(n).trim().toLowerCase());
+                if (Array.isArray(data.bloqueados)) PROTECTED_PHRASES = data.bloqueados.map(p => String(p).trim().toLowerCase());
+            }
+        } catch (e) { }
+    }
+    initSecurityConfig();
 
     function normalizeForProtection(str) {
         return String(str || '')
             .toLowerCase()
             .trim()
             .replace(/^@+/, '')
-            .replace(/[\s_\-\.]/g, '');
+            .replace(/[.\-_]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function matchesProtectedValue(value) {
+        const norm = normalizeForProtection(value);
+        if (!norm) return false;
+        const compact = norm.replace(/\s+/g, '');
+        if (PROTECTED_PHRASES.some(phrase => phrase && (norm.includes(phrase) || compact.includes(phrase.replace(/\s+/g, ''))))) {
+            return true;
+        }
+        if (PROTECTED_BRANDS.some(brand => brand && compact.includes(brand))) return true;
+        return PROTECTED_NICKS.some(nick => {
+            const extra = compact.length - nick.length;
+            if (extra < 0) return false;
+            // Variante casi identica al apodo reservado (menos de 3 caracteres agregados):
+            // se considera suplantacion. Con 3 o mas ya es un nombre distinto y se permite.
+            if (extra < PROTECTED_MIN_NICK_EXTRA) {
+                return compact.startsWith(nick) || compact.endsWith(nick);
+            }
+            return false;
+        });
     }
 
     function getProtectedDetectedName() {
         const nameVal = (creatorNameInput ? creatorNameInput.value : '').trim();
-        const igVal = (creatorIgInput ? creatorIgInput.value : '').trim().replace(/^@/, '');
-        const lowerName = normalizeForProtection(nameVal);
-        const lowerIg = normalizeForProtection(igVal);
-        if (!lowerName && !lowerIg) return null;
-
-        const match = PROTECTED_NAMES.find(p => {
-            const target = normalizeForProtection(p);
-            return (target && lowerName.includes(target)) || (target && lowerIg.includes(target));
-        });
-        if (!match) return null;
+        const igVal = (creatorIgInput ? creatorIgInput.value : '').trim().replace(/^@+/, '');
+        if (!nameVal && !igVal) return null;
+        if (!matchesProtectedValue(nameVal) && !matchesProtectedValue(igVal)) return null;
         return nameVal || ('@' + igVal);
     }
 
@@ -351,21 +382,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if (protectedPassInput) protectedPassInput.focus();
     }
 
-    function verifyProtectedPass() {
-        const pass = protectedPassInput ? protectedPassInput.value.trim() : '';
-        if (pass === PROTECTED_PASS) {
-            hideProtectedModal();
-            if (typeof pendingGenerationCallback === 'function') {
-                pendingGenerationCallback();
-            }
-            pendingGenerationCallback = null;
-        } else {
-            if (protectedPassError) {
-                protectedPassError.classList.remove('hidden');
+    async function verifyProtectedPass() {
+        const pass = protectedPassInput ? protectedPassInput.value : '';
+        if (!pass) return;
+        if (protectedSubmitBtn) protectedSubmitBtn.disabled = true;
+        try {
+            const resp = await fetch('/api/juegos/validar-clave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            });
+            const result = await resp.json();
+            if (result && result.ok) {
+                hideProtectedModal();
+                if (typeof pendingGenerationCallback === 'function') {
+                    pendingGenerationCallback();
+                }
+                pendingGenerationCallback = null;
             } else {
-                alert('Contraseña incorrecta para nombre protegido.');
+                if (protectedPassError) {
+                    protectedPassError.textContent = '❌ ' + (result.error || 'Contraseña incorrecta.');
+                    protectedPassError.classList.remove('hidden');
+                } else {
+                    alert('Contraseña incorrecta para nombre protegido.');
+                }
+                if (protectedPassInput) protectedPassInput.focus();
             }
-            if (protectedPassInput) protectedPassInput.focus();
+        } catch (err) {
+            if (protectedPassError) {
+                protectedPassError.textContent = '❌ Error de conexión al verificar clave.';
+                protectedPassError.classList.remove('hidden');
+            }
+        } finally {
+            if (protectedSubmitBtn) protectedSubmitBtn.disabled = false;
         }
     }
 

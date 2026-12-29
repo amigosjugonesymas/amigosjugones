@@ -1497,6 +1497,97 @@ def actualizar_limite_dispositivos(nuevo_limite: object) -> dict:
         return {"ok": False, "error": str(e)}
 
 
+def obtener_seguridad_juegos() -> dict:
+    """Devuelve la configuración de seguridad para los generadores de juegos."""
+    clave_maestra = "admin123"
+    frases_bloqueadas = ["amigosjugonesymas", "amigosjugones", "black", "jessy"]
+    try:
+        with get_db() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS config_seguridad (
+                    clave TEXT PRIMARY KEY,
+                    valor TEXT NOT NULL,
+                    actualizado_en TEXT DEFAULT (datetime('now'))
+                )
+            """)
+            row_clave = conn.execute(
+                "SELECT valor FROM config_seguridad WHERE clave = 'juegos_clave_maestra'"
+            ).fetchone()
+            if row_clave and row_clave["valor"]:
+                clave_maestra = str(row_clave["valor"]).strip()
+
+            row_bloqueados = conn.execute(
+                "SELECT valor FROM config_seguridad WHERE clave = 'juegos_frases_bloqueadas'"
+            ).fetchone()
+            if row_bloqueados and row_bloqueados["valor"]:
+                val_raw = row_bloqueados["valor"]
+                try:
+                    candidato = json.loads(val_raw)
+                    if isinstance(candidato, list):
+                        frases_bloqueadas = [str(x).strip().lower() for x in candidato if str(x).strip()]
+                except Exception:
+                    frases_bloqueadas = [str(x).strip().lower() for x in str(val_raw).split(",") if str(x).strip()]
+    except Exception:
+        pass
+
+    return {
+        "clave_maestra": clave_maestra,
+        "frases_bloqueadas": frases_bloqueadas
+    }
+
+
+def guardar_seguridad_juegos(clave_maestra: str, frases_bloqueadas: list) -> dict:
+    """Guarda la clave maestra y la lista de frases/palabras bloqueadas para los juegos."""
+    clave = (clave_maestra or "").strip()
+    if not clave:
+        return {"ok": False, "error": "clave_vacia", "mensaje": "La clave maestra no puede estar vacía."}
+
+    norm_frases = []
+    if isinstance(frases_bloqueadas, list):
+        for item in frases_bloqueadas:
+            t = str(item or "").strip().lower()
+            if t and t not in norm_frases:
+                norm_frases.append(t)
+    elif isinstance(frases_bloqueadas, str):
+        for item in frases_bloqueadas.split("\n"):
+            t = str(item or "").strip().lower()
+            if t and t not in norm_frases:
+                norm_frases.append(t)
+
+    try:
+        with get_db() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS config_seguridad (
+                    clave TEXT PRIMARY KEY,
+                    valor TEXT NOT NULL,
+                    actualizado_en TEXT DEFAULT (datetime('now'))
+                )
+            """)
+            conn.execute("""
+                INSERT INTO config_seguridad (clave, valor, actualizado_en)
+                VALUES ('juegos_clave_maestra', ?, datetime('now'))
+                ON CONFLICT(clave) DO UPDATE SET
+                    valor = excluded.valor,
+                    actualizado_en = datetime('now')
+            """, (clave,))
+            conn.execute("""
+                INSERT INTO config_seguridad (clave, valor, actualizado_en)
+                VALUES ('juegos_frases_bloqueadas', ?, datetime('now'))
+                ON CONFLICT(clave) DO UPDATE SET
+                    valor = excluded.valor,
+                    actualizado_en = datetime('now')
+            """, (json.dumps(norm_frases, ensure_ascii=False),))
+
+        return {
+            "ok": True,
+            "clave_maestra": clave,
+            "frases_bloqueadas": norm_frases,
+            "mensaje": "✅ Seguridad de juegos actualizada correctamente."
+        }
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 def obtener_intentos_acceso_fallidos(limit: int = 100) -> list:
     """Devuelve el catastro de intentos de acceso con teléfonos no registrados."""
     try:
